@@ -1,0 +1,154 @@
+/* Shearpoint interview engine: builds the question plan, picks follow-ups and
+   scores answers. Runs entirely in the browser; nothing is sent anywhere. */
+(function (root) {
+  const FILLERS = ["um", "uh", "uhm", "erm", "er", "you know", "kind of", "sort of", "basically", "actually", "literally", "i mean"];
+  const words = t => (t.toLowerCase().match(/[a-z0-9%'.-]+/g) || []);
+  const countPhrase = (t, p) => {
+    const re = new RegExp("(^|[^a-z])" + p.replace(/ /g, "\\s+") + "(?=[^a-z]|$)", "g");
+    return (t.toLowerCase().match(re) || []).length;
+  };
+  const fillerCount = t => FILLERS.reduce((n, f) => n + countPhrase(t, f), 0);
+  const hasNumber = t => /\d|percent|twice|half|double|thousand|million/i.test(t);
+
+  const STAR = {
+    situation: /\b(when|while|during|at my|in my|last (year|summer|semester)|we were|i was working|there was|our team)\b/i,
+    action: /\b(i (built|made|wrote|led|decided|fixed|talked|asked|designed|tested|created|organized|started|changed|proposed|learned|worked|took|set up|planned))\b/i,
+    result: /\b(result|so we|in the end|finally|which (meant|led)|ended up|saved|reduced|increased|improved|won|shipped|launched|learned|grade|percent|%)\b/i
+  };
+  const starParts = t => Object.fromEntries(Object.entries(STAR).map(([k, re]) => [k, re.test(t)]));
+  const orderWords = t => (t.toLowerCase().match(/\b(first|second|then|next|because|so|after that|finally|for example|that means)\b/g) || []).length;
+
+  function keywordHits(t, ks) {
+    const low = t.toLowerCase();
+    return (ks || []).filter(k => low.includes(k.toLowerCase()));
+  }
+
+  /* Decide one follow-up for an answer, or null. */
+  function followUp(item, answer) {
+    const n = words(answer).length;
+    if (n < 18) return "Can you explain that in a bit more detail?";
+    if (item.kind === "behavioral" || item.kind === "resume" || item.kind === "about") {
+      const s = starParts(answer);
+      if (!s.result) return item.f || "What was the result? Any numbers you can share?";
+      if (!/\bi\b/i.test(answer) && /\bwe\b/i.test(answer)) return "What was your part specifically?";
+      if (!s.action) return "What did you do yourself, step by step?";
+      return null;
+    }
+    if (item.kind === "tech") {
+      const hits = keywordHits(answer, item.k);
+      if (hits.length < 2) return item.f || "Can you go one level deeper on how that works?";
+      if (!/\b(because|so|since|that's why|which means)\b/i.test(answer)) return "Why does it work that way?";
+      return null;
+    }
+    if (item.kind === "why") {
+      if (keywordHits(answer, [item.company.toLowerCase().split(" ")[0]]).length === 0 && n < 50)
+        return item.f;
+      return null;
+    }
+    return null;
+  }
+
+  /* Score one answer (main answer plus its follow-up answer). */
+  function scoreAnswer(item, text, seconds) {
+    const w = words(text), n = w.length;
+    const fill = fillerCount(text);
+    const per100 = n ? fill / n * 100 : 0;
+    const wpm = seconds > 3 && n ? Math.round(n / (seconds / 60)) : null;
+    let clarity = 100 - per100 * 6;
+    if (wpm && (wpm < 100 || wpm > 180)) clarity -= 12;
+    if (n < 15) clarity -= 15;
+    let structure, depth, missing = [];
+    if (item.kind === "tech") {
+      const hits = keywordHits(text, item.k);
+      structure = 45 + Math.min(orderWords(text), 5) * 11;
+      depth = Math.min(100, 30 + Math.min(n, 120) / 120 * 35 + (item.k && item.k.length ? hits.length / Math.min(item.k.length, 4) * 35 : 20));
+      if (item.k && hits.length < 2) missing.push("key ideas like " + item.k.slice(0, 3).join(", "));
+    } else {
+      const s = starParts(text);
+      const parts = Object.values(s).filter(Boolean).length;
+      structure = 35 + parts * 20 + Math.min(orderWords(text), 3) * 2;
+      depth = Math.min(100, 30 + Math.min(n, 150) / 150 * 50 + (hasNumber(text) ? 20 : 0));
+      if (item.kind !== "small" && item.kind !== "closing") {
+        if (!s.situation) missing.push("the situation");
+        if (!s.action) missing.push("what you did yourself");
+        if (!s.result) missing.push("the result");
+        if (!hasNumber(text)) missing.push("a number that shows impact");
+      }
+    }
+    const clamp = x => Math.max(0, Math.min(100, Math.round(x)));
+    return {words: n, fillers: fill, wpm, clarity: clamp(clarity), structure: clamp(structure), depth: clamp(depth), missing};
+  }
+
+  function summarize(results) {
+    const scored = results.filter(r => r.item.kind !== "small" && r.item.kind !== "closing" && r.text.trim());
+    if (!scored.length) return null;
+    const avg = k => Math.round(scored.reduce((a, r) => a + r.score[k], 0) / scored.length);
+    const clarity = avg("clarity"), structure = avg("structure"), depth = avg("depth");
+    const overall = Math.round((clarity + structure + depth) / 3);
+    const fillers = scored.reduce((a, r) => a + r.score.fillers, 0);
+    const wpms = scored.map(r => r.score.wpm).filter(Boolean);
+    const wpm = wpms.length ? Math.round(wpms.reduce((a, b) => a + b, 0) / wpms.length) : null;
+    const low = [["clarity", clarity], ["structure", structure], ["depth", depth]].sort((a, b) => a[1] - b[1])[0][0];
+    const tips = {
+      clarity: fillers >= 2 ? "Cut the filler words. Pause silently instead of saying \"um\" or \"like\"." : "Slow down a little and finish each sentence before starting the next.",
+      structure: "Give every story a shape: the situation, what you did, and the result, in that order.",
+      depth: "Go one level deeper. Explain why it works and add a real number from your own work."
+    };
+    return {overall, clarity, structure, depth, fillers, wpm, fix: tips[low], weakest: low};
+  }
+
+  /* Pull projects, roles and skills out of resume text. */
+  function parseResume(text) {
+    const lines = text.split(/\r?\n/).map(l => l.replace(/^[\s•●▪◦\-*–]+/, "").trim()).filter(Boolean);
+    const out = {projects: [], roles: [], skills: []};
+    let sec = "";
+    for (const l of lines) {
+      const h = l.toLowerCase().replace(/[:\s]+$/, "");
+      if (/^(projects?|personal projects|academic projects)$/.test(h)) { sec = "projects"; continue; }
+      if (/^(experience|work experience|professional experience|employment|internships?|research experience)$/.test(h)) { sec = "roles"; continue; }
+      if (/^(skills|technical skills|skills & interests|tools)$/.test(h)) { sec = "skills"; continue; }
+      if (/^(education|awards|honors|activities|leadership|certifications|interests|summary|objective)$/.test(h)) { sec = ""; continue; }
+      if (sec === "projects" && l.length <= 90 && out.projects.length < 3 && !/^(built|designed|developed|created|used|wrote|led)\b/i.test(l)) out.projects.push(l.replace(/\s+[|–]\s+.*$/, "").replace(/\s+-\s+.*\d{4}.*$/, "").replace(/\s*\(?\b(19|20)\d{2}\b.*$/, "").trim());
+      if (sec === "roles" && l.length <= 90 && out.roles.length < 3 && /(intern|engineer|assistant|researcher|developer|analyst|lead|manager|technician)/i.test(l)) out.roles.push(l.replace(/\s+\d{4}.*$/, "").trim());
+      if (sec === "skills") l.split(/[,;|]/).map(s => s.replace(/^[a-z ]+:\s*/i, "").trim()).filter(s => s && s.length < 30).forEach(s => out.skills.length < 8 && out.skills.push(s));
+    }
+    if (!out.projects.length) {
+      lines.filter(l => /^(built|designed|developed|created|led)\b/i.test(l) && l.length < 140).slice(0, 2).forEach(l => out.projects.push(l.replace(/\.$/, "")));
+    }
+    return out;
+  }
+
+  function pick(arr, n, seed) {
+    const a = arr.slice(); let s = seed || Date.now();
+    for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.slice(0, n);
+  }
+
+  /* Build the interview plan. */
+  function buildPlan(SP, opts) {
+    const co = opts.company || "the company";
+    const ind = SP.industries[opts.industry] || null;
+    const role = SP.roles[opts.role] || SP.roles.general;
+    const seed = opts.seed || Date.now();
+    const plan = [];
+    const lead = "Maya", tech = "Dev";
+    plan.push({kind: "small", who: lead, q: `Hi, thanks for joining! I'm Maya, and this is Dev. We're both AI interviewers for this practice round. How's your day going so far?`});
+    plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
+    plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
+    const r = opts.resume;
+    if (r) {
+      if (r.projects[0]) plan.push({kind: "resume", who: tech, q: `I see "${r.projects[0]}" on your resume. Walk me through what you built and what your part was.`, f: "What was the hardest problem in it, and how did you solve it?"});
+      if (r.roles[0]) plan.push({kind: "resume", who: lead, q: `Tell me about your work as ${r.roles[0].replace(/,\s*/, " at ")}. What did you work on?`, f: "What was the result of your work there?"});
+      else if (r.skills[0]) plan.push({kind: "resume", who: tech, q: `You list ${r.skills[0]} on your resume. Tell me about a time you actually used it.`, f: "What would you do differently if you did it again?"});
+    }
+    const techPool = [].concat(role.qs || [], ind ? ind.qs : []);
+    const techN = opts.role === "general" ? 0 : 2;
+    pick(techPool, techN, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
+    pick(SP.behavioral, opts.role === "general" ? 3 : 1, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
+    plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});
+    return plan;
+  }
+
+  const api = {buildPlan, followUp, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
+  if (typeof module !== "undefined") module.exports = api; else root.SPEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);

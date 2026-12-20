@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice interview · Shearpoint AI</title>
+<link rel="icon" href="../shearpoint-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#E4572E;--ok:#2fbf71;--call:#121214;--tile:#1f1f23;--line:#2c2c31;--soft:#a3a3ad}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.small{font-size:14px;color:var(--soft)}
+
+/* setup */
+.setup{max-width:640px;margin:0 auto;padding:28px max(5vw,18px) 48px}
+.top{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;margin-bottom:28px}
+.top svg{height:30px;width:auto}
+.setup h1{font-size:clamp(30px,6vw,42px);line-height:1.08}
+.setup p.lead{color:var(--soft);margin:10px 0 24px;font-size:17px}
+.card{background:#141416;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card label{display:block;font-weight:600;margin-bottom:8px}
+.card input[type=text],.card select,.card textarea{width:100%;background:#0b0b0c;border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
+.card textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;font-weight:600;text-decoration:none}
+.btn.main{background:var(--acc);color:#fff}
+.btn.main:hover{background:#f06a42}
+.btn.alt{background:#26262b;color:#fff}
+.btn.alt:hover{background:#303036}
+.btn.big{width:100%;min-height:56px;font-size:17px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:500}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.parsed{margin-top:10px;font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.warn{background:#2a1610;border:1px solid #5a2a18;color:#ffc2a8;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+
+/* call */
+.call{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto auto;background:var(--call);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.cbar{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:14px;color:var(--soft)}
+.cbar b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .tm{margin-left:auto;font-variant-numeric:tabular-nums}
+.rec{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px;align-content:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.tile.me{grid-column:span 2;aspect-ratio:auto;height:22vh}}
+.tile{position:relative;background:var(--tile);border-radius:16px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;border:2px solid transparent;transition:border-color .2s}
+.tile.speaking{border-color:var(--acc)}
+.av{width:clamp(64px,30%,120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(26px,5vw,44px) Manrope,sans-serif;color:#fff;position:relative}
+.tile.speaking .av::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--acc);animation:pulse 1s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tile.speaking .av::after{animation:none}}
+.tag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;max-width:calc(100% - 20px)}
+.ai{background:var(--acc);border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700}
+.camoff{position:absolute;right:10px;top:10px;font-size:12px;color:var(--soft);background:rgba(0,0,0,.45);border-radius:6px;padding:2px 8px}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.mic{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+.mic.on{background:var(--ok)}
+.caps{margin:10px 12px 0;background:rgba(0,0,0,.55);border-radius:14px;padding:12px 16px;min-height:84px;max-height:30vh;overflow:auto;font-size:17px}
+.caps .who{font-weight:700;color:var(--soft);margin-right:6px}
+.caps .live{color:#fff}
+.caps .interim{color:var(--soft)}
+.typebox{margin:8px 12px 0;display:flex;gap:8px}
+.typebox textarea{flex:1;background:#0b0b0c;border:1px solid var(--line);border-radius:12px;color:#fff;padding:10px 12px;min-height:52px;font-size:16px}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 12px 16px;flex-wrap:wrap}
+.cb{width:52px;height:52px;border-radius:50%;border:0;background:#2a2a30;color:#fff;display:grid;place-items:center}
+.cb:hover{background:#34343b}
+.cb.off{background:#5a2a18}
+.cb.end{background:#d93a2b;width:64px;border-radius:26px}
+.cb svg{width:22px;height:22px}
+.done{min-height:52px;padding:0 22px;border-radius:26px;border:0;background:var(--acc);color:#fff;font-weight:700}
+.done:disabled{opacity:.45;cursor:default}
+.status{text-align:center;font-size:13px;color:var(--soft);padding:0 12px}
+
+/* results */
+.res{max-width:760px;margin:0 auto;padding:28px max(5vw,18px) 60px}
+.score{display:flex;gap:20px;align-items:center;margin:16px 0 22px;flex-wrap:wrap}
+.ring{width:110px;height:110px;flex:none}
+.bars{display:grid;gap:12px;margin:8px 0 22px}
+.bars div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.4em;gap:12px;align-items:center}
+.bars .t{height:10px;background:#26262b;border-radius:6px;overflow:hidden}
+.bars .t b{display:block;height:100%;background:#fff;border-radius:6px}
+.bars .t b.lo{background:var(--acc)}
+.bars em{font-style:normal;font-weight:700;text-align:right}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.facts div{background:#141416;border:1px solid var(--line);border-radius:14px;padding:14px}
+.facts b{display:block;font:800 24px Manrope,sans-serif}
+.facts span{font-size:14px;color:var(--soft)}
+@media(max-width:560px){.facts{grid-template-columns:1fr 1fr}}
+.fix{background:#2a1610;border:1px solid #5a2a18;border-radius:14px;padding:14px 16px;margin-bottom:22px}
+.fix b{color:#ffb59c}
+.qa{background:#141416;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.qa h3{font-size:16px;line-height:1.35}
+.qa .a{color:var(--soft);margin-top:8px;font-size:15px;white-space:pre-wrap}
+.qa .m{margin-top:8px;font-size:14px}
+.qa .m span{display:inline-block;background:#26262b;border-radius:999px;padding:2px 10px;margin:4px 6px 0 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+</style>
+</head>
+<body>
+
+<main class="setup" id="setup">
+  <a class="top" href="../" aria-label="Back to Shearpoint AI">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffffff"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#0a0a0a"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>
+    Shearpoint
+  </a>
+  <h1>Practice interview</h1>
+  <p class="lead">Two AI interviewers ask you questions out loud. Answer with your voice, and they follow up like a real interview. You get feedback at the end. Free.</p>
+
+  <div class="warn" id="noVoice" hidden>Your browser can't turn speech into text, so you'll type your answers. For voice answers, use Chrome or Edge on a computer or Android, or Safari on iPhone or Mac.</div>
+
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label for="co">Company</label>
+        <input id="co" type="text" list="coList" placeholder="Type any company" autocomplete="off">
+        <datalist id="coList"></datalist>
+      </div>
+      <div>
+        <label for="role">Your field</label>
+        <select id="role"></select>
+      </div>
+    </div>
+    <p class="small" id="coInfo" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card">
+    <label>Your resume (optional)</label>
+    <div class="file">
+      <input id="pdf" type="file" accept="application/pdf" hidden>
+      <button class="btn alt" type="button" id="pdfBtn">Upload PDF</button>
+      <span class="small">or paste it below</span>
+    </div>
+    <textarea id="cv" placeholder="Paste your resume text here"></textarea>
+    <p class="parsed" id="parsed"></p>
+    <p class="note">Your resume stays in this browser tab. It's never uploaded or saved anywhere. If you turn on your camera, it only shows to you.</p>
+  </div>
+
+  <div class="card">
+    <label class="toggle"><input id="voiceOn" type="checkbox" checked> Interviewers speak out loud</label>
+    <label class="toggle" style="margin-top:10px"><input id="micOn" type="checkbox" checked> Answer with my voice</label>
+  </div>
+
+  <button class="btn main big" id="start" type="button">Start interview</button>
+  <p class="note">Voice answers work in Chrome and Edge on computers and Android, and in Safari on iPhone and Mac (Siri must be on). Your browser turns your speech into text, and some browsers use their maker's speech service for that. In other browsers you can type your answers.</p>
+</main>
+
+<section class="call" id="call" hidden aria-label="Interview call">
+  <div class="cbar"><span class="rec"></span><b id="callTitle">Interview</b><span class="tm" id="timer">00:00</span></div>
+  <div class="grid">
+    <div class="tile" id="tMaya"><div class="av" style="background:#7c3aed">M</div><span class="camoff">Camera off</span><span class="tag">Maya <span class="ai">AI</span></span></div>
+    <div class="tile" id="tDev"><div class="av" style="background:#0e7490">D</div><span class="camoff">Camera off</span><span class="tag">Dev <span class="ai">AI</span></span></div>
+    <div class="tile me" id="tMe"><div class="av" style="background:#3f3f46" id="meAv">You</div><video id="cam" playsinline muted autoplay hidden></video><span class="camoff" id="meCam">Camera off</span><span class="tag">You</span><span class="mic" id="meMic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#fff" stroke-width="2" fill="none"/></svg></span></div>
+  </div>
+  <div>
+    <div class="caps" id="caps" aria-live="polite"></div>
+    <div class="typebox" id="typebox" hidden><textarea id="typed" placeholder="Type your answer"></textarea></div>
+  </div>
+  <div>
+    <div class="ctrl">
+      <button class="cb" id="micBtn" type="button" aria-label="Turn microphone off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="cb" id="camBtn" type="button" aria-label="Turn camera on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+      <button class="cb" id="capBtn" type="button" aria-label="Hide captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></button>
+      <button class="cb" id="kbBtn" type="button" aria-label="Type your answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg></button>
+      <button class="cb" id="repBtn" type="button" aria-label="Repeat the question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
+      <button class="done" id="doneBtn" type="button" disabled>I'm done answering</button>
+      <button class="cb end" id="endBtn" type="button" aria-label="End interview"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-2v-2.5a12 12 0 0 0-7 0V15l-3 2z"/></svg></button>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+</section>
+
+<main class="res" id="res" hidden>
+  <a class="top" href="../">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ffffff"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#0a0a0a"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>
+    Shearpoint
+  </a>
+  <h1 id="resTitle">Your interview feedback</h1>
+  <div id="resBody"></div>
+  <div class="acts">
+    <button class="btn main" id="again" type="button">Practice again</button>
+    <a class="btn alt" href="../#questions">More practice questions</a>
+  </div>
+  <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
+</main>
+
+<script src="../data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const SP = window.SP, E = window.SPEngine;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const TTS = "speechSynthesis" in window;
+  if (!SR) { $("noVoice").hidden = false; $("micOn").checked = false; $("micOn").disabled = true; }
+  if (!TTS) { $("voiceOn").checked = false; $("voiceOn").disabled = true; }
+
+  /* setup form */
+  $("coList").innerHTML = SP.companies.map(c => `<option value="${esc(c.n)}"></option>`).join("");
+  $("role").innerHTML = Object.entries(SP.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("");
+  const params = new URLSearchParams(location.search);
+  const findCo = name => SP.companies.find(c => c.n.toLowerCase() === String(name || "").trim().toLowerCase());
+  const showCo = () => {
+    const c = findCo($("co").value);
+    $("coInfo").textContent = c ? `${c.w}. ${SP.industries[c.i].format}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
+  };
+  $("co").addEventListener("input", () => {
+    showCo();
+    const c = findCo($("co").value);
+    if (c && !params.get("r")) $("role").value = SP.roleFor(c.i);
+  });
+  if (params.get("c")) $("co").value = params.get("c");
+  const c0 = findCo($("co").value);
+  $("role").value = params.get("r") && SP.roles[params.get("r")] ? params.get("r") : (c0 ? SP.roleFor(c0.i) : "software");
+  showCo();
+
+  /* resume */
+  let resume = null;
+  const showParsed = () => {
+    const t = $("cv").value.trim();
+    resume = t ? E.parseResume(t) : null;
+    if (!resume) { $("parsed").textContent = ""; return; }
+    const bits = [];
+    if (resume.projects.length) bits.push(`Projects: ${resume.projects.join(", ")}`);
+    if (resume.roles.length) bits.push(`Experience: ${resume.roles.join(", ")}`);
+    if (resume.skills.length) bits.push(`Skills: ${resume.skills.slice(0, 5).join(", ")}`);
+    $("parsed").textContent = bits.length ? "The interviewers will ask about these. " + bits.join(" · ") : "We couldn't find Projects, Experience or Skills headings. Add those headings and we'll ask about them.";
+  };
+  $("cv").addEventListener("input", showParsed);
+  $("pdfBtn").addEventListener("click", () => $("pdf").click());
+  const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  $("pdf").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    $("parsed").textContent = "Reading your PDF in this browser…";
+    try {
+      if (!window.pdfjsLib) {
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+      const doc = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise;
+      let text = "";
+      for (let i = 1; i <= Math.min(doc.numPages, 4); i++) {
+        const page = await doc.getPage(i), tc = await page.getTextContent();
+        let lastY = null;
+        for (const it of tc.items) {
+          const y = it.transform[5];
+          if (lastY !== null && Math.abs(y - lastY) > 2) text += "\n";
+          text += it.str + (it.hasEOL ? "\n" : "");
+          lastY = y;
+        }
+        text += "\n";
+      }
+      $("cv").value = text.replace(/\n{3,}/g, "\n\n").trim();
+      showParsed();
+    } catch (err) {
+      $("parsed").textContent = "We couldn't read that PDF. Paste your resume text instead.";
+    }
+    e.target.value = "";
+  });
+
+  /* speech */
+  let voices = [];
+  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang)) : []; };
+  if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  const voiceFor = who => {
+    if (!voices.length) return null;
+    const us = voices.filter(v => /en(-|_)US/i.test(v.lang));
+    const list = us.length ? us : voices;
+    const fem = list.find(v => /samantha|female|zira|aria|jenny|google us english/i.test(v.name));
+    const male = list.find(v => /daniel|alex|male|guy|david|fred|aaron/i.test(v.name));
+    return who === "Maya" ? (fem || list[0]) : (male || list[1] || list[0]);
+  };
+  const say = (who, text) => new Promise(done => {
+    setSpeaking(who, true);
+    if (!$("voiceOn").checked || !TTS) { setTimeout(() => { setSpeaking(who, false); done(); }, Math.min(2500, 400 + text.length * 25)); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceFor(who); if (v) u.voice = v;
+    u.rate = 1; u.pitch = who === "Maya" ? 1.05 : 0.92;
+    let finished = false;
+    const end = () => { if (finished) return; finished = true; setSpeaking(who, false); done(); };
+    u.onend = end; u.onerror = end;
+    setTimeout(end, 4000 + text.length * 90);
+    speechSynthesis.speak(u);
+  });
+  const setSpeaking = (who, on) => { $("t" + who).classList.toggle("speaking", on); };
+
+  /* call state */
+  let plan = [], idx = 0, results = [], current = null, rec = null, listening = false, micMuted = false;
+  let finalText = "", startedAt = 0, phase = "main", callStart = 0, timerId = null, capsOn = true, camStream = null;
+  const log = [];
+  const renderCaps = (interim) => {
+    const last = log.slice(-3).map(l => `<div><span class="who">${esc(l.who)}${l.who === "You" ? "" : " (AI)"}</span><span class="live">${esc(l.t)}</span></div>`).join("");
+    const live = finalText || interim ? `<div><span class="who">You</span><span class="live">${esc(finalText)}</span> <span class="interim">${esc(interim || "")}</span></div>` : "";
+    $("caps").innerHTML = last + live;
+    $("caps").scrollTop = 1e6;
+  };
+  const status = t => { $("status").textContent = t; };
+  const useVoice = () => $("micOn").checked && SR && !micMuted;
+
+  function startListening() {
+    finalText = ""; startedAt = Date.now();
+    $("doneBtn").disabled = false;
+    if (!useVoice()) { $("typebox").hidden = false; $("typed").value = ""; $("typed").focus(); status("Type your answer, then press I'm done answering."); renderCaps(""); return; }
+    listening = true;
+    $("meMic").classList.add("on"); $("tMe").classList.add("speaking");
+    status("Listening… speak your answer, then press I'm done answering.");
+    rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText += (finalText ? " " : "") + r[0].transcript.trim(); else interim += r[0].transcript;
+      }
+      renderCaps(interim);
+    };
+    rec.onerror = e => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        listening = false; micMuted = true; $("micBtn").classList.add("off");
+        $("typebox").hidden = false; status("Microphone access was blocked, so you can type your answer instead.");
+      }
+    };
+    rec.onend = () => { if (listening) { try { rec.start(); } catch (_) {} } };
+    try { rec.start(); } catch (_) {}
+  }
+  function stopListening() {
+    listening = false;
+    $("meMic").classList.remove("on"); $("tMe").classList.remove("speaking");
+    if (rec) { try { rec.stop(); } catch (_) {} rec = null; }
+  }
+
+  async function ask(item, text) {
+    $("doneBtn").disabled = true; $("typebox").hidden = true; status("");
+    log.push({who: item.who, t: text}); renderCaps("");
+    await say(item.who, text);
+    startListening();
+  }
+
+  async function next() {
+    if (idx >= plan.length) return finish();
+    current = plan[idx]; phase = "main";
+    current.answer = ""; current.secs = 0;
+    const lead = current.pre || "";
+    await ask(current, lead + current.q);
+  }
+
+  async function answered() {
+    const typed = $("typebox").hidden ? "" : $("typed").value;
+    const text = [finalText, typed].filter(Boolean).join(" ").trim();
+    stopListening();
+    const secs = (Date.now() - startedAt) / 1000;
+    $("doneBtn").disabled = true; $("typebox").hidden = true;
+    log.push({who: "You", t: text || "(no answer)"}); finalText = ""; renderCaps("");
+    current.answer += (current.answer ? "\n" : "") + text;
+    if (useVoice()) current.secs += secs;
+    if (phase === "main" && current.kind !== "small" && current.kind !== "closing") {
+      const fu = E.followUp(current, text);
+      if (fu) { phase = "follow"; current.followUp = fu; return ask(current, fu); }
+    }
+    results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)});
+    idx++;
+    if (current.kind === "small") plan[idx].pre = /bad|tired|stress|not (good|great)|rough/i.test(text) ? "Sorry to hear that. Let's keep this relaxed. " : "Glad to hear it. ";
+    if (current.kind === "closing") {
+      const reply = /\?|what|how|why|could|can/i.test(text) && text.split(/\s+/).length > 3 ? "Great question. In a real interview that's exactly the kind of thing to ask. " : "No problem. ";
+      await say(current.who, reply + "Thanks so much for your time today. We'll put your feedback together now.");
+      return finish();
+    }
+    next();
+  }
+
+  function finish() {
+    stopListening(); if (TTS) speechSynthesis.cancel();
+    clearInterval(timerId);
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    $("call").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
+    const sum = E.summarize(results);
+    if (!sum) { $("resBody").innerHTML = `<p class="small" style="margin-top:12px">You ended before answering any questions, so there's no feedback yet.</p>`; return; }
+    const ring = v => `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Score ${v} out of 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#26262b" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(v / 100 * 263.9).toFixed(1)} 263.9" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="#fff">${v}</text></svg>`;
+    const bar = (n, v) => `<div><span>${n}</span><span class="t"><b class="${v < 60 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`;
+    const pace = sum.wpm ? `${sum.wpm}` : "Typed";
+    const paceNote = sum.wpm ? (sum.wpm < 110 ? "words a minute, a bit slow" : sum.wpm > 170 ? "words a minute, a bit fast" : "words a minute, a good pace") : "answers, no pace";
+    const qa = results.filter(r => r.item.kind !== "small").map(r => {
+      const m = r.score.missing.length ? `<div class="m">Missing: ${r.score.missing.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+      const s = r.item.kind === "closing" ? "" : `<div class="m"><span>Clarity ${r.score.clarity}</span><span>Structure ${r.score.structure}</span><span>Depth ${r.score.depth}</span>${r.score.fillers ? `<span>${r.score.fillers} filler word${r.score.fillers > 1 ? "s" : ""}</span>` : ""}</div>`;
+      return `<div class="qa"><h3>${esc(r.item.q)}</h3>${r.item.followUp ? `<p class="small">Follow-up: ${esc(r.item.followUp)}</p>` : ""}<p class="a">${esc(r.text || "(no answer)")}</p>${s}${m}</div>`;
+    }).join("");
+    $("resBody").innerHTML = `
+      <div class="score">${ring(sum.overall)}<div><h2 style="font-size:24px">Overall ${sum.overall} / 100</h2><p class="small">${esc($("callTitle").textContent)}</p></div></div>
+      <div class="bars">${bar("Clarity", sum.clarity)}${bar("Structure", sum.structure)}${bar("Depth", sum.depth)}</div>
+      <div class="facts"><div><b>${sum.fillers}</b><span>filler words</span></div><div><b>${pace}</b><span>${paceNote}</span></div><div><b>${results.filter(r => r.item.followUp).length}</b><span>follow-ups asked</span></div></div>
+      <div class="fix"><b>Top thing to fix:</b> ${esc(sum.fix)}</div>
+      <h2 style="font-size:20px;margin-bottom:12px">Your answers</h2>${qa}`;
+  }
+
+  /* buttons */
+  $("start").addEventListener("click", () => {
+    const coName = $("co").value.trim() || "the company";
+    const c = findCo(coName);
+    const role = $("role").value;
+    showParsed();
+    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, seed: Date.now()});
+    idx = 0; results = []; log.length = 0; micMuted = !useVoice();
+    $("micBtn").classList.toggle("off", micMuted);
+    $("callTitle").textContent = `${c ? c.n : coName} · ${SP.roles[role].name} interview`;
+    $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
+    callStart = Date.now(); clearInterval(timerId);
+    timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+    if (TTS && $("voiceOn").checked) { const w = new SpeechSynthesisUtterance(""); speechSynthesis.speak(w); }
+    next();
+  });
+  $("doneBtn").addEventListener("click", answered);
+  $("endBtn").addEventListener("click", () => { if (current && (finalText || $("typed").value)) { current.answer += (current.answer ? "\n" : "") + (finalText || $("typed").value); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } finish(); });
+  $("micBtn").addEventListener("click", () => {
+    if (!SR || !$("micOn").checked) { $("typebox").hidden = false; status("Voice answers aren't on, so type your answer."); return; }
+    micMuted = !micMuted; $("micBtn").classList.toggle("off", micMuted);
+    $("micBtn").setAttribute("aria-label", micMuted ? "Turn microphone on" : "Turn microphone off");
+    if (!$("doneBtn").disabled) { stopListening(); startListening(); }
+  });
+  $("kbBtn").addEventListener("click", () => { $("typebox").hidden = !$("typebox").hidden; if (!$("typebox").hidden) $("typed").focus(); });
+  $("capBtn").addEventListener("click", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
+  $("repBtn").addEventListener("click", async () => {
+    if (!current || $("doneBtn").disabled) return;
+    const q = phase === "follow" ? current.followUp : current.q;
+    stopListening(); $("doneBtn").disabled = true;
+    await say(current.who, q); startListening();
+  });
+  $("camBtn").addEventListener("click", async () => {
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; $("cam").hidden = true; $("meCam").hidden = false; $("meAv").hidden = false; $("camBtn").setAttribute("aria-label", "Turn camera on"); return; }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+      $("cam").srcObject = camStream; $("cam").hidden = false; $("meCam").hidden = true; $("meAv").hidden = true;
+      $("camBtn").setAttribute("aria-label", "Turn camera off");
+    } catch (_) { status("Your camera isn't available. You can keep going with it off."); }
+  });
+  $("again").addEventListener("click", () => { $("res").hidden = true; $("setup").hidden = false; window.scrollTo(0, 0); });
+}
+</script>
+</body>
+</html>
