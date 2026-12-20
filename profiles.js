@@ -1469,5 +1469,165 @@ window.SP_PROFILES = {
   "t": "Resume project deep dive|Technical basics for the role|Behavioral fit",
   "n": "Start from a resume project and dive deep, then ask basics for the role, such as coding fundamentals for software or core engineering for hardware. Finish with a few behavioral questions about fit with the job.",
   "src": "Candidate reports (73 on Glassdoor) describe a screen and a hiring manager round. Interviewers start from projects, go to basics, then dive deep. Some software roles add a short coding test and a recorded interview."
+ },
+ "Lyft": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Practical coding task|Computer science fundamentals|Domain round for the team",
+  "n": "A practical coding interview, close to a real work task, followed by computer science fundamentals. If the candidate names a domain like mobile or backend, add a short domain question. Keep behavioral questions to one at the end.",
+  "src": "Only a few candidate reports (22 on Glassdoor). They describe an online assessment, a project style coding task, a general technical round and a domain specific technical round."
+ },
+ "Instacart": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Long coding session|Behavioral|Light system design",
+  "n": "A long coding session with one practical problem that grows in parts, then a short behavioral section. For stronger candidates add a light system design question. Expect clean, working code, not only an idea.",
+  "src": "Candidate reports (39 on Glassdoor) describe long rounds: one or two coding sessions of an hour or more, a behavioral round, and an easier system design round."
+ },
+ "PayPal": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Data structures and algorithms|Resume projects|Behavioral",
+  "n": "Mostly coding at an easy to medium level, with data structures and algorithms. Start with a short talk about a resume project, then give one or two problems, and end with a behavioral question.",
+  "src": "Candidate reports (34 on Glassdoor) describe an easy online assessment, a recruiter screen, then two technical rounds with easy to medium coding problems and a talk about past projects."
+ },
+ "Visa": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Motivation and competency|Quick coding and data structures|Language and web basics",
+  "n": "A short interview. Open with why Visa and a competency question, then give one quick coding task like building a basic data structure. Add theory questions on their main language, APIs or web basics, and ask about one project.",
+  "src": "Candidate reports (149 on Glassdoor) describe short interviews of about 30 minutes: motivation and competency questions, a quick coding task, basic data structure work, and theory on languages and web technology."
+ },
+ "Robinhood": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Algorithm problem|Project discussion|Behavioral",
+  "n": "One longer final style interview. Discuss a project in depth, give one algorithm problem, then ask behavioral questions. Keep the pace steady and ask why they made each choice.",
+  "src": "Candidate reports (37 on Glassdoor) describe an online assessment, a recruiter call, then a final round of about an hour and a half with a project talk, an algorithm problem and behavioral questions."
+ },
+ "Coinbase": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Hiring manager questions|Team fit|Why crypto and Coinbase",
+  "n": "Mostly behavioral, after a reasoning test the candidate already took. Ask hiring manager style questions about past work and ownership, then why crypto and Coinbase. Ask one follow up on a technical project if they bring it up.",
+  "src": "Only a few candidate reports (8 on Glassdoor) for general intern roles. They describe a cognitive test, a short recruiter screen, then 30 minute hiring manager and team interviews. Software roles likely add coding."
+ },
+ "Pinterest": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Warm up coding problem|Harder algorithm problem|Graphs and dynamic programming",
+  "n": "A pure coding interview. Start with a short warm up problem, then a harder one that can involve graphs, search or dynamic programming. Ask for a working solution first, then improvements. Keep behavioral questions very short.",
+  "src": "Candidate reports (32 on Glassdoor) describe a timed coding assessment, a recruiter call, then a technical interview with a warm up question and a harder algorithm problem."
+ },
+ "Snap": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Short behavioral intro|Graph problems with search|Backtracking",
+  "n": "Start with about ten minutes of behavioral questions, then a coding problem, often a grid or graph problem solved with depth first search or backtracking. Expect a follow up that changes the problem.",
+  "src": "Only a few candidate reports (23 on Glassdoor). They describe two back to back 45 minute interviews that open with brief behavioral questions, then mostly graph problems with depth first search and backtracking."
+ },
+ "Spotify": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Coding and data structures|System design basics|Culture and values",
+  "n": "Split the time between coding with data structures and a short system design basics question. End with culture and values questions about teamwork and how the candidate learns.",
+  "src": "Only a few candidate reports (10 on Glassdoor). They describe an online coding test, then two team interviews: one on coding and data structures or system design basics, one on culture and values."
+ },
+ "Roblox": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Problem solving puzzles|Coding|Behavioral and work scenarios",
+  "n": "Open with a behavioral question and a work scenario, then a coding problem. Add a short logic puzzle and ask the candidate to explain their thinking out loud, since problem solving is weighed heavily.",
+  "src": "Candidate reports (61 on Glassdoor) describe a long online assessment with coding, problem solving games and work scenarios, then one day of interviews: behavioral first, then technical."
+ },
+ "Datadog": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Medium coding problems|Reading an unfamiliar codebase|Why Datadog",
+  "n": "Mostly coding at a medium level. Include a task where the candidate reads and extends a small piece of existing code, then ask why Datadog and what they want to build.",
+  "src": "Only a few candidate reports (21 on Glassdoor). They describe a timed test with two medium problems, a recruiter screen asking why Datadog, and a technical round that can include exploring an existing codebase."
+ },
+ "TSMC": {
+  "f": "proj",
+  "d": 30,
+  "p": false,
+  "t": "Resume deep dive|Lab and equipment experience|Process engineering basics",
+  "n": "A short technical talk with a manager about the resume. Pick one engineering or lab project and dig deep: what equipment they used, how it works, what went wrong and how they fixed it. Add a semiconductor process basics question. No behavioral questions.",
+  "src": "Only a few candidate reports (29 on Glassdoor). They describe one 30 minute round with a manager that is a deep dive into resume and engineering experience, often with no behavioral questions."
+ },
+ "ASML": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "General questions|Technical questions for the role|Hiring manager fit",
+  "n": "Mix general motivation questions with technical questions tied to the role, such as optics, mechatronics, control or software. Ask how a project worked in detail and how they would test it. End with why ASML.",
+  "src": "Candidate reports (47 on Glassdoor) describe a recorded screen or a call, then one or two rounds with the hiring manager and group lead that mix general and technical questions."
+ },
+ "Arm": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Computer architecture and C|Problem solving explained clearly|Behavioral",
+  "n": "Mix technical and behavioral. Ask about computer architecture, caches or pipelines for hardware roles and C or C++ for software roles. Push the candidate to explain each step clearly. Add one or two behavioral questions.",
+  "src": "Candidate reports (76 on Glassdoor) describe a recorded assessment with some behavioral and technical questions, then a team interview with engineers that mixes technical and behavioral questions and expects clear explanations."
+ },
+ "Halliburton": {
+  "f": "proj",
+  "d": 30,
+  "p": false,
+  "t": "Present a project|Oil and gas basics|Reasoning and HR questions",
+  "n": "Ask the candidate to present one project and answer follow ups like how they would improve it. Add a few petroleum or mechanical basics, such as flow through porous rock or well completion. Keep it short with a couple of HR questions.",
+  "src": "Candidate reports (54 on Glassdoor) describe short interviews where candidates present a project, basic oil and gas technical questions, and in some regions a written test of English, mechanics and reasoning."
+ },
+ "Intuitive": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Resume walk through|Conflict and teamwork|Quality and process basics",
+  "n": "Mostly behavioral and personal. Walk through the resume, ask about a disagreement with a peer, and what the candidate values. Add a quality or process question such as root cause analysis or improvement methods.",
+  "src": "Only a few candidate reports (14 on Glassdoor). They describe a recruiter screen then several calls with the hiring manager and team, focused on character and resume, with some process and quality questions."
+ },
+ "Johnson & Johnson MedTech": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Teamwork and conflict|Problem solving stories|Why healthcare",
+  "n": "Fully behavioral. Ask about teamwork, conflict, solving a hard problem and why medical devices. Keep answers to about two minutes each, since the first round is often recorded.",
+  "src": "Only a few candidate reports (22 on Glassdoor for engineering co-ops). They describe a recorded video interview with three questions, then a call with the team that is all behavioral."
+ },
+ "Seagate": {
+  "f": "proj",
+  "d": 45,
+  "p": false,
+  "t": "Project presentation|Know your own work deeply|Role fit",
+  "n": "Ask the candidate to present a project they did and run through it in detail. Probe whether they truly understand every part, such as why a design choice was made and what the data showed. Finish with a couple of fit questions.",
+  "src": "Candidate reports (46 on Glassdoor) describe a short recruiter screen, then a technical interview where candidates present projects they have done and must know them well."
+ },
+ "Baker Hughes": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Tell me about yourself|University project walk through|Experience and fit",
+  "n": "Start with background and motivation, then ask the candidate to describe a university project from their resume in some technical detail. Keep it friendly and focused on experience and fit for the role.",
+  "src": "Candidate reports (109 on Glassdoor) describe friendly interviews with hiring managers about background and experience, often asking the candidate to describe a university project from their resume."
+ },
+ "Edwards Lifesciences": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Conflict resolution|Resume questions|Teamwork",
+  "n": "A 30 minute behavioral interview with managers. Ask about the resume, a conflict and how it was resolved, and teamwork. Add one light technical follow up only if they mention a relevant project.",
+  "src": "Only a few candidate reports (22 on Glassdoor). They describe 30 minute interviews with one or more managers, mostly behavioral, with questions on conflict resolution and the resume."
  }
 };

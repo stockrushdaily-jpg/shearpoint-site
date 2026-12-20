@@ -59,6 +59,8 @@ nav ul a:hover{color:var(--ink);background:var(--tint)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
 .tag{display:inline-block;background:var(--sun-soft);color:var(--blue-ink);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:20px}
 .hero h1 span{display:block}
+.hero .proof{margin-top:18px;font-size:14px;font-weight:600;color:var(--soft);max-width:34em}.hero .proof b{color:var(--ink)}
+footer .legal{flex-basis:100%;font-size:12px;color:var(--soft);margin-top:10px;max-width:60em}
 .hero p.lede{font-size:20px;color:var(--soft);margin-top:20px;max-width:30em}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -276,13 +278,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <header class="hero band" id="top">
   <div class="wrap">
     <div>
-      <span class="tag">For engineering interviews</span>
-      <h1><span>Crack in practice.</span><span>Not in the interview.</span></h1>
-      <p class="lede">Pick the company you're interviewing with. Practice out loud with AI interviewers. Get a score and the one thing to fix after every session.</p>
+      <span class="tag">Real interview styles, not generic questions</span>
+      <h1><span>Practice the interview</span><span>they actually give.</span></h1>
+      <p class="lede">Every company interviews differently. One is 45 minutes of straight technical, another is all behavioral. Our mock interviews follow what past candidates report for each company: the rounds, the length and the kinds of questions. Practice out loud and get a score after every session.</p>
       <div class="cta">
         <a class="btn main" href="interview/">Start a free interview</a>
         <a class="btn alt" href="#company">Pick your company</a>
       </div>
+      <p class="proof"><b id="realCount">130+</b> companies built from real candidate reports · Question topics past candidates were asked · Every question written in our own words</p>
     </div>
 
     <div class="stage-card">
@@ -313,7 +316,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <h2>Which company are you interviewing with?</h2>
-      <p>Over 270 companies across tech, chips, aerospace and defense, cars, energy, robotics, manufacturing, construction, medical devices, consulting and finance. Pick one, or type any company, and start a voice interview.</p>
+      <p>Pick a company to see how its interview usually runs, based on what past candidates report. Over 270 companies across tech, chips, aerospace and defense, cars, energy, robotics, manufacturing, construction, medical devices, consulting and finance. Pick one, or type any company, and start a voice interview.</p>
     </div>
     <div class="picker">
       <div class="pick-l">
@@ -324,7 +327,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         <div class="chips" id="indTabs" role="group" aria-label="Industries"></div>
         <div class="chips" id="chips" role="group" aria-label="Companies"></div>
         <p class="reqlink">Don't see your company? <a href="https://ig.me/m/shearpoint.ai" target="_blank" rel="noopener">Message @shearpoint.ai on Instagram</a></p>
-        <p class="small">Interview formats are general patterns for each industry, and all questions are written by us. They aren't real questions from these companies, and Shearpoint isn't affiliated with them.</p>
+        <p class="small">Interview formats and question topics are based on public reports from past candidates, plus our own interview experience. Every practice question is written by us in our own words. We don't copy, sell or share any company's actual or confidential questions. Shearpoint AI is not affiliated with, endorsed by or sponsored by any company named on this site. Company names are used only to describe the interviews you can practice for.</p>
       </div>
       <div class="bank" id="bank" aria-live="polite"></div>
     </div>
@@ -495,17 +498,19 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>© 2026 Shearpoint AI</span>
     <span><a href="#how">How it works</a> · <a href="#pricing">Pricing</a> · <a href="#early">Early access</a></span>
+    <p class="legal">Shearpoint AI is an independent practice tool. It is not affiliated with, endorsed by or sponsored by any company named on this site. All company names and trademarks belong to their owners. Interview formats are based on public candidate reports, and all practice questions are original.</p>
   </div>
 </footer>
 
-<script src="site-config.js?v=20261220r"></script>
-<script src="profiles.js?v=20261220r"></script>
-<script src="data.js?v=20261220r"></script>
+<script src="site-config.js?v=20261220s"></script>
+<script src="profiles.js?v=20261220s"></script>
+<script src="data.js?v=20261220s"></script>
 <script>
 {
 
   const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const SPD = window.SP;
+  { const rc = document.getElementById("realCount"); if (rc) rc.textContent = SPD.companies.filter(c => c.rep).length; }
   const indKeys = Object.keys(SPD.industries);
   let curInd = "tech", current = "Google";
   const chips = document.getElementById("chips"), bank = document.getElementById("bank"), q = document.getElementById("coSearch"), tabs = document.getElementById("indTabs");
@@ -543,6 +548,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
       <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
       <div class="round"><b>Interviewers</b><p>${esc(c.style)} Your practice call matches this.</p></div>
+      ${c.rep && c.topics.length ? `<div class="round"><b>Topics past candidates report</b><p>${c.topics.map(esc).join(" · ")}</p></div>` : ""}
       ${c.len ? `<div class="round"><b>Call length</b><p id="callLen">${esc(level === "ng" ? c.ng.len : c.len)}</p></div>` : ""}
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
     wireStart(c.n);
