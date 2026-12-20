@@ -71,7 +71,7 @@
     if (wpm && (wpm < 100 || wpm > 180)) clarity -= 12;
     if (n < 15) clarity -= 15;
     let structure, depth, missing = [];
-    if (item.kind === "tech") {
+    if (item.kind === "tech" || item.kind === "code") {
       const hits = keywordHits(text, item.k);
       structure = 45 + Math.min(orderWords(text), 5) * 11;
       depth = Math.min(100, 30 + Math.min(n, 120) / 120 * 35 + (item.k && item.k.length ? hits.length / Math.min(item.k.length, 4) * 35 : 20));
@@ -184,10 +184,15 @@
     }
     const techPool = [].concat(role.qs || [], ind ? ind.qs : []);
     if (opts.role !== "general") {
-      const probs = (SP.problems || []).filter(p => p.r === opts.role);
+      const coding = (opts.role === "software" || opts.role === "data") && root.SPCode && root.SPCode.problems.length;
+      const probs = coding ? [] : (SP.problems || []).filter(p => p.r === opts.role);
       const prob = pick(probs, 1, seed + 3)[0];
-      if (prob) plan.push({kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?"});
-      pick(techPool, prob ? 1 : 2, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
+      if (coding) {
+        const cp = pick(root.SPCode.problems, 1, seed + 5)[0];
+        plan.push({kind: "code", who: tech, prob: cp, k: cp.k, q: `Let's do a coding problem. I've put it in the code pad on your screen. ${cp.say} Talk me through your idea first, then code it in any language you like.`, f: "What's the time and space complexity of your solution?"});
+      }
+      else if (prob) plan.push({kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?"});
+      pick(techPool, (prob || coding) ? 1 : 2, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
     }
     pick(SP.behavioral, opts.role === "general" ? 3 : 1, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
     plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});

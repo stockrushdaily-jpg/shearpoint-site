@@ -85,6 +85,37 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .done:disabled{opacity:.45;cursor:default}
 .status{text-align:center;font-size:13px;color:var(--soft);padding:0 12px}
 
+
+/* code pad */
+.pad{display:flex;flex-direction:column;margin:8px 12px 0;background:#0f0f11;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:0}
+.padhead{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.padhead b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.padhead select{background:#1f1f23;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
+.pbtn{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:#26262b;color:#fff;font-weight:600;font-size:14px}
+.pbtn:hover{background:#303036}.pbtn.main{background:var(--acc)}.pbtn.main:hover{background:#f06a42}.pbtn:disabled{opacity:.45;cursor:default}
+.padq{padding:6px 12px;border-bottom:1px solid var(--line);font-size:14px;max-height:24vh;overflow:auto}
+.padq summary{cursor:pointer;font-weight:600}
+.padq p{margin:6px 0}.padq pre{margin:4px 0;white-space:pre-wrap;font:13px ui-monospace,Menlo,Consolas,monospace;color:#d4d4d8}
+.ed{display:flex;flex:1;min-height:110px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ed .gut{margin:0;padding:10px 8px;text-align:right;color:#52525b;background:#0b0b0c;overflow:hidden;user-select:none;white-space:pre;font:inherit;min-width:2.8em}
+.ed textarea{flex:1;margin:0;border:0;resize:none;background:#0b0b0c;color:#f4f4f5;padding:10px;font:inherit;white-space:pre;overflow:auto;tab-size:4;outline:none}
+@media(pointer:coarse){.ed{font-size:16px}}
+.padbar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.padbar .sp{flex:1}
+.padout{max-height:22vh;overflow:auto;padding:2px 12px;font-size:14px;border-top:1px solid var(--line)}.padout:empty{display:none}
+.padout ul{margin:4px 0 8px;padding-left:18px}.padout li{margin:3px 0}.padout li.ok b{color:var(--ok)}.padout li.bad b,.padout .bad{color:#ff8a6b}
+.padout code,.padout pre{font:13px ui-monospace,Menlo,Consolas,monospace}.padout pre{white-space:pre-wrap;margin:4px 0}
+.call.coding{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.call.coding .grid{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0}
+.call.coding .tile,.call.coding .tile.me{aspect-ratio:auto;height:60px;min-height:0;border-radius:12px;grid-column:auto}
+.call.coding .av{width:36px;font-size:15px}
+.call.coding .camoff,.call.coding .mic{display:none}
+.call.coding .tag{font-size:11px;left:6px;bottom:5px;padding:2px 6px}
+.call.coding .caps{min-height:0;max-height:62px;font-size:14px;padding:8px 12px;margin-top:8px}
+.call.coding .ctrl{padding:8px 12px 10px}
+.cb.on{background:#3a3a42;box-shadow:inset 0 0 0 2px var(--acc)}
+.codeblk{white-space:pre;overflow:auto;background:#0b0b0c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0}
+
 /* waiting room */
 .lobby{position:absolute;inset:0;z-index:60;background:var(--call);display:grid;place-items:center;padding:24px;text-align:center}
 .lbox{display:grid;justify-items:center;gap:10px;max-width:420px}
@@ -189,6 +220,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     <div class="tile" id="tDev"><div class="av" style="background:#0e7490">D</div><span class="camoff">Camera off</span><span class="tag">Dev <span class="ai">AI</span></span></div>
     <div class="tile me" id="tMe"><div class="av" style="background:#3f3f46" id="meAv">You</div><video id="cam" playsinline muted autoplay hidden></video><span class="camoff" id="meCam">Camera off</span><span class="tag">You</span><span class="mic" id="meMic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#fff" stroke-width="2" fill="none"/></svg></span></div>
   </div>
+  <section class="pad" id="pad" hidden aria-label="Code pad">
+    <div class="padhead"><b id="padTitle">Code pad</b>
+      <label class="small" for="padLang" style="position:absolute;left:-9999px">Language</label>
+      <select id="padLang"><option value="py">Python</option><option value="js">JavaScript</option><option value="java">Java</option><option value="cpp">C++</option></select>
+      <button class="pbtn" id="padHide" type="button">Hide</button></div>
+    <details class="padq" open><summary>Problem</summary><div id="padProb"></div></details>
+    <div class="ed"><pre class="gut" id="padGut" aria-hidden="true">1</pre><textarea id="padCode" aria-label="Your code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off"></textarea></div>
+    <div class="padout" id="padOut" aria-live="polite"></div>
+    <div class="padbar"><button class="pbtn" id="padTab" type="button" aria-label="Insert indent">Tab</button><button class="pbtn" id="padHint" type="button">Hint</button><span class="sp"></span><button class="pbtn" id="padRun" type="button">Run examples</button><button class="pbtn main" id="padSubmit" type="button">Submit</button></div>
+  </section>
   <div>
     <div class="caps" id="caps" aria-live="polite"></div>
     <div class="typebox" id="typebox" hidden><textarea id="typed" placeholder="Type your answer"></textarea></div>
@@ -199,6 +240,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       <button class="cb" id="camBtn" type="button" aria-label="Turn camera on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
       <button class="cb" id="capBtn" type="button" aria-label="Hide captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></button>
       <button class="cb" id="kbBtn" type="button" aria-label="Type your answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg></button>
+      <button class="cb" id="codeBtn" type="button" hidden aria-label="Open the code pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></button>
       <button class="cb" id="repBtn" type="button" aria-label="Repeat the question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
       <button class="done" id="doneBtn" type="button" hidden disabled>Send</button>
       <button class="cb end" id="endBtn" type="button" aria-label="End interview"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-2v-2.5a12 12 0 0 0-7 0V15l-3 2z"/></svg></button>
@@ -221,10 +263,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js?v=20261220c"></script>
-<script src="engine.js?v=20261220c"></script>
-<script src="../site-config.js?v=20261220c"></script>
-<script src="live.js?v=20261220c"></script>
+<script src="../data.js?v=20261220d"></script>
+<script src="code.js?v=20261220d"></script>
+<script src="engine.js?v=20261220d"></script>
+<script src="../site-config.js?v=20261220d"></script>
+<script src="live.js?v=20261220d"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -376,6 +419,29 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   let plan = [], idx = 0, results = [], current = null, rec = null, listening = false, micMuted = false, inCall = false, restarts = 0;
   let finalText = "", startedAt = 0, phase = "main", callStart = 0, timerId = null, capsOn = true, camStream = null;
   const log = [];
+  let codeItem = null;
+  const CODE = window.SPCode;
+  const padApi = CODE ? CODE.pad({
+    onToggle: on => { $("call").classList.toggle("coding", on); $("codeBtn").classList.toggle("on", on); $("codeBtn").setAttribute("aria-label", on ? "Hide the code pad" : "Open the code pad"); },
+    onCode: t => { if (live) live.note(t, false); },
+    onRun: t => { if (live) live.note(t, false); },
+    onSubmit: (t, last) => {
+      if (live) { live.note(t + " Give your short reaction and ask about complexity now.", true); return; }
+      if (current && current.kind === "code" && phase === "main") codeSubmitted(last);
+    },
+    onHint: (hint, n) => {
+      if (live) { live.note("(The candidate pressed the hint button in the code pad. Give them the next small hint, in one or two sentences, without code.)", true); return; }
+      if (current && current.kind === "code") { log.push({who: current.who, t: hint}); renderCaps(""); say(current.who, hint); }
+    }
+  }) : null;
+  const openPad = () => { if (padApi && codeItem) padApi.open(codeItem.prob); };
+  async function codeSubmitted(last) {
+    current.code = last;
+    const r = last.res;
+    const how = !r || r.skipped ? "Thanks. I'll read through your code." : r.error ? "Okay, it didn't run, but let's talk about your approach." : r.passed === r.total ? "Nice, all the tests pass." : `Okay, ${r.passed} of ${r.total} tests pass.`;
+    phase = "follow"; current.followUp = current.f;
+    await ask(current, how + " " + current.f);
+  }
   const renderCaps = (interim) => {
     const last = log.slice(-3).map(l => `<div><span class="who">${esc(l.who)}${l.who === "You" ? "" : " (AI)"}</span><span class="live">${esc(l.t)}</span></div>`).join("");
     const now = (typeof heard === "function" && myTurn) ? heard() : finalText;
@@ -451,6 +517,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     if (!inCall) return;
     showSend(false); $("typebox").hidden = true; status("");
     log.push({who: item.who, t: text}); renderCaps("");
+    if (item.kind === "code" && phase === "main") {
+      openPad();
+      await say(item.who, text);
+      if (inCall) status("Write your solution in the code pad, then press Submit. Press Hint if you get stuck.");
+      return;
+    }
     await say(item.who, text);
     if (inCall) startListening();
   }
@@ -511,8 +583,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     try { if (TTS) speechSynthesis.cancel(); } catch (_) {}
     clearInterval(timerId);
     try { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } } catch (_) {}
+    if (padApi) padApi.hide();
     const sum = E.summarize(results);
-    if (!sum) { $("resBody").innerHTML = `<p class="small" style="margin-top:12px">You ended before answering any questions, so there's no feedback yet.</p>`; return; }
+    const codeP = codeItem && padApi && padApi.problem() ? padApi.final() : null;
+    if (codeP) codeP.then(renderCode).catch(() => {});
+    if (!sum) { $("resBody").innerHTML = `<p class="small" style="margin-top:12px">You ended before answering any questions, so there's no feedback yet.</p><div id="codeRes"></div>`; return; }
     const ring = v => `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Score ${v} out of 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#26262b" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(v / 100 * 263.9).toFixed(1)} 263.9" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="#fff">${v}</text></svg>`;
     const bar = (n, v) => `<div><span>${n}</span><span class="t"><b class="${v < 60 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`;
     const pace = sum.wpm ? `${sum.wpm}` : "Typed";
@@ -528,7 +603,25 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       <div class="bars">${bar("Clarity", sum.clarity)}${bar("Structure", sum.structure)}${bar("Depth", sum.depth)}</div>
       <div class="facts"><div><b>${sum.fillers}</b><span>filler words</span></div><div><b>${pace}</b><span>${paceNote}</span></div><div><b>${results.filter(r => r.item.followUp).length}</b><span>follow-ups asked</span></div></div>
       <div class="fix"><b>Top thing to fix:</b> ${esc(sum.fix)}</div>
+      <div id="codeRes"></div>
       <h2 style="font-size:20px;margin-bottom:12px">Your answers</h2>${qa}`;
+  }
+  function renderCode(x) {
+    const el = $("codeRes"); if (!el || !x || !x.p) return;
+    const p = x.p, L = CODE.LANGS[x.lang], r = x.res;
+    let line;
+    if (x.empty) line = "You didn't write code for this one. Try it again, it's the part interviewers weigh most.";
+    else if (!r || r.skipped) line = `${L} can't run in the pad yet, so your code wasn't tested. Compare it with the model solution below.`;
+    else if (r.error) line = "Your code didn't run: " + r.error;
+    else line = `${r.passed} of ${r.total} tests passed in ${L}.` + (r.passed === r.total ? " Well done." : "");
+    const solLang = x.lang === "js" ? "js" : "py";
+    el.innerHTML = `<h2 style="font-size:20px;margin-bottom:12px">Coding round</h2>
+      <div class="qa"><h3>${esc(p.title)} <span class="small">(${esc(p.level)})</span></h3>
+      <p class="small" style="margin-top:6px">${esc(p.text)}</p>
+      <p style="margin:10px 0 0"><b>${esc(line)}</b>${x.unsent ? " You didn't press Submit, so these are your code's results when the call ended." : ""} Hints used: ${x.hints || 0}.</p>
+      ${x.empty ? "" : `<details class="model"><summary>Your code</summary><pre class="codeblk">${esc(x.code)}</pre></details>`}
+      <details class="model"><summary>Model solution</summary><p>${esc(p.idea)}</p><p><b>Complexity:</b> ${esc(p.big)}</p><pre class="codeblk">${esc(p.sol[solLang])}</pre></details>
+      <p class="small" style="margin-top:10px">A follow-up to practice: ${esc(p.follow[0])}</p></div>`;
   }
 
   /* live mode: natural AI voice through the Gemini Live relay */
@@ -554,7 +647,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       if (prev) { prev.text += "\n" + ans.trim(); prev.score = E.scoreAnswer(prev.item, prev.text, 0); }
       else out.push({item, text: ans.trim(), score: E.scoreAnswer(item, ans.trim(), 0)});
     };
-    turns.forEach(t => { if (t.who === "You") ans += " " + t.t; else { push(); q = t.t; ans = ""; } });
+    turns.forEach(t => { if (t.who === "Pad") return; if (t.who === "You") ans += " " + t.t; else { push(); q = t.t; ans = ""; } });
     push();
     return out;
   }
@@ -568,7 +661,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       onStatus: t => status(t),
       onActive: () => {},
       onSpeaking: (who, on) => $(who === "Me" ? "tMe" : "t" + who).classList.toggle("speaking", on),
-      onCaption: (who, t, final) => { if (final) { log.push({who, t}); liveLine = null; } else liveLine = {who, t}; liveCaps(); },
+      onCaption: (who, t, final) => {
+        if (final) { log.push({who, t}); liveLine = null; } else liveLine = {who, t};
+        if (codeItem && who !== "You" && padApi && !padApi.problem() && /code ?pad|coding pad|coding problem/i.test(t)) openPad();
+        liveCaps();
+      },
       onEnd: (reason, turns) => {
         const had = live; live = null;
         if (!had) return;
@@ -637,6 +734,9 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     inCall = true;
     const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: SP.roles[role].name, panel, title: $("callTitle").textContent};
     $("tDev").hidden = !panel;
+    codeItem = plan.find(p => p.kind === "code") || null;
+    $("codeBtn").hidden = !codeItem;
+    if (padApi) padApi.reset();
     $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
     $("timer").textContent = "00:00"; clearInterval(timerId);
     if (LIVE_OK && $("liveOn").checked) {
@@ -668,6 +768,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     if (typing()) { clearTimeout(silenceT); clearTimeout(idleT); showSend(myTurn); $("typed").focus(); status("Type your answer, then press Send."); }
     else { showSend(false); if (myTurn && heard()) armSilence(); }
   });
+  tap("codeBtn", () => { if (!padApi || !codeItem) return; if (padApi.isOpen()) padApi.hide(); else openPad(); });
   tap("capBtn", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
   tap("repBtn", async () => {
     if (live) { live.sendText("(Please repeat your last question, a little more simply.)"); return; }

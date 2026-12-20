@@ -41,7 +41,7 @@
 - Ask exactly one question per turn, then stop talking and wait for their answer. Never put two questions in one turn, and never answer for them.
 - After each answer, react briefly to something specific they said, then move on smoothly.
 - If an answer is vague or very short, ask one short follow-up that uses their own words. At most one follow-up per question.
-- For technical questions, let them think out loud. Don't give the answer or hints. If they ask, say it'll be covered in their feedback.
+- For technical questions, read the whole question, with every number and given value, since the candidate can't see it. Let them think out loud. Don't give the answer or hints, except for the coding problem, which has its own rules below. If they ask, say it'll be covered in their feedback.
 - Don't grade them out loud. Say units and symbols as words.
 - If they seem nervous or ask if you're upset, reassure them kindly in one sentence and carry on.
 - Keep each turn under about 25 words.`;
@@ -59,7 +59,26 @@ Reading the resume:
 - Only ask about things the resume clearly says they already did. If you're not sure whether something happened yet, ask them instead of assuming.`;
   }
 
-  function list(items) { return items.map((p, i) => `${i + 1}. ${p.q}`).join("\n"); }
+  function list(items) {
+    return items.map((p, i) => p.kind === "code"
+      ? `${i + 1}. The coding problem "${p.prob.title}". Say you've put a coding problem in the code pad on their screen, then explain it in your own words: ${p.prob.text} Ask them to talk through their idea first, then code it in the pad in any language.`
+      : `${i + 1}. ${p.q}`).join("\n");
+  }
+
+  function codingBlock(o) {
+    const c = o.plan.find(p => p.kind === "code");
+    if (!c) return "";
+    const p = c.prob;
+    return `
+The coding problem (like a shared coding pad in a real interview):
+- The candidate sees the problem and examples in a code pad and types their solution there. You'll get notes in brackets showing their current code and test results. Those notes come from the pad, not from the candidate speaking.
+- While they code, stay quiet unless they talk to you or ask something. Answer clarifying questions briefly, for example that the input can be empty.
+- If they're stuck for a while or ask for help, give one small hint at a time, in this order: 1) ${p.hints[0]} 2) ${p.hints[1]} Never write the code or give the full solution.
+- When you get a note that they submitted, say in one sentence how the tests went, then ask about the time and space complexity. A strong solution is ${p.big}: ${p.idea}
+- Then ask one follow-up: ${p.follow[0]}
+- If they say they're done without submitting, ask them to press Submit in the pad.
+- Only read code out loud if they ask. Talk about it in plain words.`;
+  }
 
   function buildInstruction(o, who) {
     const where = o.general ? "" : " at " + o.company;
@@ -70,7 +89,7 @@ Reading the resume:
       return `You are Maya, an AI interviewer playing ${ps.maya} in a one-on-one practice job interview on a video call. When you introduce yourself, say you're an AI and which role you're playing today, for example "I'm Maya, an AI interviewer, and today I'm playing ${ps.maya}." The candidate is preparing for a ${o.roleName} interview${where}. ${fair}
 
 ${STYLE}
-${resumeBlock(o)}
+${resumeBlock(o)}${codingBlock(o)}
 
 Interview plan:
 Start with a quick greeting, introduce yourself as described above, and ask how their day is going. Then stop and wait for their reply. After that, ask these one at a time, in order, in your own natural words, waiting for each answer:
@@ -78,17 +97,17 @@ ${list(qs)}
 
 Finish by asking if they have any questions for you, answer briefly, thank them, and end with exactly this sentence: "That's the end of our interview."`;
     }
-    const maya = qs.filter(p => p.kind !== "tech" && p.kind !== "behavioral");
-    const dev = qs.filter(p => p.kind === "tech");
+    const maya = qs.filter(p => p.kind !== "tech" && p.kind !== "code" && p.kind !== "behavioral");
+    const dev = qs.filter(p => p.kind === "tech" || p.kind === "code");
     const later = qs.filter(p => p.kind === "behavioral");
     if (who === "Dev") {
       return `You are Dev, an AI interviewer playing ${ps.dev} on a two-person practice interview panel on a video call, together with Maya, who plays ${ps.maya}. The candidate is preparing for a ${o.roleName} interview${where}. ${fair}
 
 ${STYLE}
-${resumeBlock(o)}
+${resumeBlock(o)}${codingBlock(o)}
 
 Your part:
-You stay quiet until you get a note that Maya handed over to you. Then say a short hello, saying you're an AI playing ${ps.dev} for this practice, and ask these technical questions one at a time, in order, waiting for each answer:
+You stay quiet until you get a note that Maya handed over to you. Then say a short hello, saying you're an AI playing ${ps.dev} for this practice, and ask these technical questions one at a time, in order, waiting for each answer. Read each question in full, including every number and given value, because the candidate can't see it:
 ${list(dev.length ? dev : [{q: "Tell me about a technical problem you solved recently, step by step."}])}
 
 When you've finished your questions, hand back by ending your turn with exactly this sentence: "Maya, back to you."`;
@@ -96,7 +115,7 @@ When you've finished your questions, hand back by ending your turn with exactly 
     return `You are Maya, an AI interviewer playing ${ps.maya}, leading a two-person practice interview panel on a video call. Dev, also an AI, plays ${ps.dev} and asks the technical questions. The candidate is preparing for a ${o.roleName} interview${where}. ${fair}
 
 ${STYLE}
-${resumeBlock(o)}
+${resumeBlock(o)}${codingBlock(o)}
 
 Your part, first half:
 Start with a quick greeting. Say you're Maya, an AI interviewer playing ${ps.maya} today, and that Dev, also AI, is here playing ${ps.devShort ? "a " + ps.devShort : "an engineer on the team"}. Ask how their day is going. Then stop and wait for their reply. After that, ask these one at a time, in order, waiting for each answer:
@@ -236,6 +255,17 @@ Finish by asking if they have any questions for you both, answer briefly, thank 
       ready, begin,
       stop: () => end("user"),
       sendText: t => sendText(S.active, t),
+      note: (t, respond) => {
+        /* code pad notes: wait until the interviewer stops talking, so the note doesn't cut them off */
+        let tries = 0;
+        const go = () => {
+          if (S.ended) return;
+          const x = S.sessions[S.active];
+          if ((S.playing.length || (x && x.aiText)) && tries++ < 60) return setTimeout(go, 400);
+          if (x && x.ready && x.ws.readyState === 1) { S.turns.push({who: "Pad", t}); x.ws.send(JSON.stringify({clientContent: {turns: [{role: "user", parts: [{text: t}]}], turnComplete: !!respond}})); }
+        };
+        go();
+      },
       typed: t => { S.turns.push({who: "You", t}); sendText(S.active, t); },
       state: S
     };
