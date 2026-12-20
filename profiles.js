@@ -1253,5 +1253,221 @@ window.SP_PROFILES = {
    "src": "Rotation program reports add some technical questions.",
    "pres": false
   }
+ },
+ "Databricks": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Object oriented coding|AI assisted coding|Past experience",
+  "n": "After a short recruiter chat about past internships, back to back technical rounds: an object oriented coding problem and an AI assisted coding exercise, plus a behavioral round.",
+  "src": "Candidate reports (35 software intern reports on Glassdoor) describe a short recruiter call, then back to back technical rounds with object oriented and AI assisted coding, and a behavioral round.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports add system design.",
+   "pres": false
+  }
+ },
+ "LinkedIn": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Coding|Dry running code|Behavioral",
+  "n": "An hour of coding with two medium problems where you dry run your code by hand, and an hour of behavioral with the hiring manager.",
+  "src": "Candidate reports (40 software intern reports on Glassdoor) describe a coding test, a recruiter call, then one hour technical and one hour behavioral interviews back to back.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports add more coding and a design round.",
+   "pres": false
+  }
+ },
+ "Airbnb": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Coding exercises|Culture fit|Practical problems",
+  "n": "Practical coding exercises over two rounds, then a separate culture fit round about values and working with others.",
+  "src": "Only a few candidate reports (2 software intern reports on Glassdoor) describe an online test, two coding exercise rounds and a culture fit round.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "Full time reports describe coding, design and two culture rounds.",
+   "pres": false
+  }
+ },
+ "DoorDash": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Algorithms|Working in a codebase|Behavioral",
+  "n": "An hour of algorithm coding, an hour working inside an existing codebase (often class based), then a 30 minute STAR behavioral with an engineering manager.",
+  "src": "Candidate reports (13 software intern reports on Glassdoor) describe a one hour coding round, a one hour codebase round and a 30 minute behavioral round.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports add system design.",
+   "pres": false
+  }
+ },
+ "Snowflake": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Algorithms|Light system design|Behavioral",
+  "n": "Two back to back technical interviews, one with a junior and one with a senior engineer: algorithm coding and easy to medium design questions, then a manager chat.",
+  "src": "Candidate reports (24 software intern reports on Glassdoor) describe a coding test, a recruiter call, two technical interviews and manager rounds.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe several coding and design rounds.",
+   "pres": false
+  }
+ },
+ "Intuit": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Project deep dive|Coding|Values and STAR stories",
+  "n": "A technical round on your own project with follow ups and one medium coding problem, plus a behavioral round on Intuit's values and STAR stories about roadblocks and failures.",
+  "src": "Candidate reports (29 software intern reports on Glassdoor) describe a project plus coding round and a behavioral round on values, sometimes after a logic quiz.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "New grad reports describe a similar mix with a longer coding challenge.",
+   "pres": false
+  }
+ },
+ "Capital One": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Technical case study|Coding a class|Behavioral",
+  "n": "A Power Day of three one hour interviews: a technical case study, a coding interview such as implementing a class with a hash map, and a behavioral interview.",
+  "src": "Candidate reports (12 technology intern reports on Glassdoor) describe a coding test, then a Power Day of three hour long interviews: technical case, coding and behavioral.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "New grad Power Day reports describe the same three parts.",
+   "pres": false
+  }
+ },
+ "Palo Alto Networks": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Data structures|Networking basics|Scripting",
+  "n": "A behavioral screen, then technical rounds on data structures and algorithms; some teams ask networking basics and scripting and drill into one topic in depth.",
+  "src": "Only a few candidate reports (2 software intern reports on Glassdoor) describe a behavioral screen, then two or three coding or networking rounds.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe several coding rounds.",
+   "pres": false
+  }
+ },
+ "NXP": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Core concepts|Problem solving|The company and role",
+  "n": "An HR round then a hiring manager round: know the company and role, then technical questions that start with basics and move to harder core concepts.",
+  "src": "Candidate reports (40 intern reports on Glassdoor) describe an HR round and a hiring manager round, with technical questions on core concepts for the role.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe more technical rounds.",
+   "pres": false
+  }
+ },
+ "BAE Systems": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Background|Engineering practices|Basic technical questions",
+  "n": "A recruiter call, then a one on one about background, school and work experience, with a few basic technical questions at about second year level.",
+  "src": "Candidate reports (23 BAE Systems USA intern reports on Glassdoor) describe a recruiter call and one or two interviews about background with a few basic technical questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add more role technical questions.",
+   "pres": false
+  }
+ },
+ "General Atomics": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "School and work projects|C and C++ pointers|Personality",
+  "n": "Talks about school work, past experience and hobbies; technical teams ask C and C++ memory and pointer questions, sometimes several scientists in turn.",
+  "src": "Candidate reports (23 intern reports on Glassdoor) describe a hiring manager conversation about school and past work, with technical rounds on C and C++ for some teams.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "Full time reports describe several technical interviews.",
+   "pres": false
+  }
+ },
+ "ExxonMobil": {
+  "f": "beh",
+  "d": 45,
+  "p": true,
+  "t": "STAR stories|Teamwork|Leadership",
+  "n": "Behavioral STAR interviews, often two engineers on campus after a career fair, sometimes a second phone round. Pointed questions about past actions.",
+  "src": "Candidate reports (19 engineering intern reports on Glassdoor) describe on campus interviews with two engineers that were fully behavioral with STAR questions.",
+  "ng": {
+   "f": "beh",
+   "d": 45,
+   "src": "Full time reports also describe behavioral interviews.",
+   "pres": false
+  }
+ },
+ "Microchip": {
+  "f": "tech",
+  "d": 60,
+  "p": false,
+  "t": "Digital design and FSMs|C and C++ basics|Embedded systems and scripting",
+  "n": "Mostly technical. Interviews are team matched, so ask what the candidate built and drill into it. Cover digital logic, a small state machine, and C or C++ fundamentals like pointers and classes. Add one or two light behavioral questions at the end.",
+  "src": "Only a few candidate reports (23 on Glassdoor). They describe team matching with several short interviews, mostly technical: digital design, state machines, some Verilog, and C or C++ basics, with a short HR part."
+ },
+ "Leidos": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Behavioral and motivation|Resume projects|Career goals",
+  "n": "A panel style interview. Start with behavioral and motivation questions, then ask the candidate to walk through one or two resume projects at a moderate technical depth. Ask where they see their career going.",
+  "src": "Only a few candidate reports (4 on Glassdoor). They describe a virtual panel with simple behavioral questions, a walk through of resume projects, and questions about career goals."
+ },
+ "Chevron": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "STAR behavioral|Teamwork and safety|Why Chevron",
+  "n": "Purely behavioral in the situation, action, result format. Ask about teamwork, a hard challenge, a time they put safety first, and why energy and Chevron. Push for specific actions and results. No technical questions.",
+  "src": "Only a few candidate reports (5 on Glassdoor). They describe short one on one or two person interviews, often from career fairs, made of behavioral questions in the situation, action, result format."
+ },
+ "Bechtel": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Behavioral and goals|Technical projects|Core engineering basics",
+  "n": "Mostly behavioral. Ask about goals and how the candidate overcame a challenge, then ask about a technical project. Add one or two simple core engineering questions from their major, like statics or fluids basics.",
+  "src": "Only a few candidate reports (21 on Glassdoor). They describe mostly behavioral interviews about goals and challenges, questions on technical projects, and some simple core subject questions."
+ },
+ "Abbott": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Tell me about yourself|Resume walk through|Why Abbott and healthcare",
+  "n": "Light and behavioral. Ask the candidate to introduce themselves and talk through their resume, then ask why Abbott and healthcare. Keep technical questions out unless they bring up a project, then ask one follow up.",
+  "src": "Candidate reports (77 on Glassdoor) describe friendly interviews that are not very technical: tell me about yourself, a resume walk through, and fit with the role. A few roles add a short case or a technical expert round."
+ },
+ "GE HealthCare": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Resume project deep dive|Technical basics for the role|Behavioral fit",
+  "n": "Start from a resume project and dive deep, then ask basics for the role, such as coding fundamentals for software or core engineering for hardware. Finish with a few behavioral questions about fit with the job.",
+  "src": "Candidate reports (73 on Glassdoor) describe a screen and a hiring manager round. Interviewers start from projects, go to basics, then dive deep. Some software roles add a short coding test and a recorded interview."
  }
 };
