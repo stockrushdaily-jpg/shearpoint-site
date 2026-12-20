@@ -82,7 +82,37 @@ window.SP = (() => {
   const PANEL_BY_IND = {tech: false, semi: true, defense: true, auto: true, energy: true, robotics: false, consult: false, korea: true};
   const PANEL_OVERRIDE = {"Apple": true, "Nvidia": false, "Qualcomm": false, "Palantir": false, "Anduril": false, "Rivian": false,
     "Boston Dynamics": true, "Intuitive": true, "Coupang": false, "Toss": false, "Naver": false, "Kakao": false, "Krafton": false, "Nexon": false};
-  const C = (n, i, w) => { const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i]; return {n, i, w, p, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."}; };
+  /* Practice call length in minutes, from public candidate reports where we found them (Dec 2026).
+     Single internship rounds are usually 30 to 45 minutes. "beh" means mostly behavioral questions. */
+  const DUR_BY_IND = {tech: 45, semi: 45, defense: 30, auto: 30, energy: 30, robotics: 40, consult: 30, korea: 30};
+  const INFO = {
+    "SpaceX": {d: 35, src: "Candidate reports describe 30 to 45 minute calls, sometimes with two engineers, mostly technical with a project deep dive."},
+    "Tesla": {d: 30, src: "Candidate reports describe about 30 minute calls with one engineer: resume, then core mechanics or circuits questions. It varies by team."},
+    "Lockheed Martin": {d: 45, beh: true, src: "Candidate reports describe 30 to 60 minute panels of two or three people, mostly behavioral questions."},
+    "Boeing": {d: 30, beh: true, src: "Candidate reports describe short phone or panel calls that are mostly behavioral, with little technical depth."},
+    "Northrop Grumman": {d: 30, beh: true, src: "Estimated from similar defense companies: mostly behavioral panels."},
+    "RTX (Raytheon)": {d: 30, beh: true, src: "Estimated from similar defense companies: mostly behavioral panels."},
+    "General Dynamics": {d: 30, beh: true, src: "Estimated from similar defense companies: mostly behavioral."},
+    "BAE Systems": {d: 30, beh: true, src: "Estimated from similar defense companies: mostly behavioral."},
+    "L3Harris": {d: 30, beh: true, src: "Estimated from similar defense companies: mostly behavioral."},
+    "Apple": {d: 30, src: "Candidate reports describe about 30 minute calls with the hiring manager, mostly technical, sometimes several team members."},
+    "Google": {d: 45, src: "Public guides describe two 45 minute coding interviews in a shared document, then team matching calls."},
+    "Meta": {d: 45, src: "Candidate reports describe two coding rounds, mostly easy to medium problems, with little behavioral."},
+    "Amazon": {d: 45, src: "Commonly an online assessment, then a 45 minute coding interview with a few leadership questions. Partly estimated."},
+    "Microsoft": {d: 45, src: "Estimated: coding interviews of about 45 minutes with some behavioral."},
+    "Nvidia": {d: 45, src: "Candidate reports describe technical rounds with one or two engineers; call length wasn't given, so this is an estimate."},
+    "Samsung Electronics": {d: 40, src: "Candidate reports describe a coding or aptitude test, then a technical interview of up to an hour on your major and projects."},
+    "Samsung Semiconductor": {d: 40, src: "Candidate reports describe a technical interview of up to an hour on circuits, architecture and projects."},
+    "Jane Street": {d: 60, src: "Estimated: trading interviews often run about an hour of math and probability."},
+    "Citadel": {d: 45, src: "Estimated: technical rounds of about 45 minutes."}
+  };
+  const lenNote = (d, p, beh, src) => `About ${d} minutes${p ? " with a panel" : ""}, ${beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral"}. ${src || "Estimated from similar companies."}`;
+  const C = (n, i, w) => {
+    const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i];
+    const f = INFO[n] || {};
+    const d = f.d || DUR_BY_IND[i] || 30;
+    return {n, i, w, p, d, beh: !!f.beh, len: lenNote(d, p, f.beh, f.src), style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
+  };
   const companies = [
     C("Google", "tech", "Search, Android, cloud and AI"), C("Meta", "tech", "Facebook, Instagram, WhatsApp and VR"),
     C("Amazon", "tech", "Online shopping, logistics and AWS cloud"), C("Apple", "tech", "iPhone, Mac, chips and software"),
@@ -128,32 +158,33 @@ window.SP = (() => {
   ];
 
   const roles = {
-    software: {name: "Software / CS", qs: [
+    software: {name: "Software / CS", t: "Software Engineering", qs: [
       {q: "What's the difference between a process and a thread?", k: ["memory", "shared", "scheduling", "independent", "context"], f: "When would you pick one over the other?"},
       {q: "How would you check two strings are anagrams of each other, and how fast is it?", k: ["count", "hash", "sort", "linear", "n"], f: "Can you do it without sorting?"},
       {q: "Explain what a hash map is and why lookups are fast.", k: ["key", "hash", "bucket", "collision", "constant"], f: "What happens when two keys collide?"}]},
-    mech: {name: "Mechanical", qs: [
+    mech: {name: "Mechanical", t: "Mechanical Engineering", qs: [
       {q: "Explain the difference between stress and strain.", k: ["force", "area", "deformation", "length", "modulus"], f: "How are they related for a metal before it yields?"},
       {q: "How would you pick a material for a light but strong bracket?", k: ["strength", "weight", "density", "stiffness", "cost", "aluminum"], f: "How would that change if it gets hot?"},
       {q: "How does heat move through a wall, and how would you slow it down?", k: ["conduction", "convection", "radiation", "insulation", "resistance"], f: "Which of those matters most for a house wall?"}]},
-    elec: {name: "Electrical / ECE", qs: [
+    elec: {name: "Electrical / ECE", t: "Electrical Engineering", qs: [
       {q: "Explain how a voltage divider works and when it stops working well.", k: ["resistor", "ratio", "load", "current", "series"], f: "Why is it a bad way to power a circuit?"},
       {q: "What does a decoupling capacitor do on a circuit board?", k: ["noise", "supply", "current", "frequency", "close"], f: "Why put it close to the chip?"},
       {q: "Explain the Nyquist rate and what happens if you sample too slowly.", k: ["twice", "frequency", "aliasing", "sample", "filter"], f: "How would you prevent aliasing in practice?"}]},
-    aero: {name: "Aerospace", qs: [
+    embedded: {name: "Embedded / firmware", t: "Embedded Software", qs: []},
+    aero: {name: "Aerospace", t: "Aerospace Engineering", qs: [
       {q: "Explain how a wing makes lift.", k: ["pressure", "angle", "attack", "airflow", "faster", "down"], f: "What happens when the angle of attack gets too high?"},
       {q: "Explain the rocket equation in words.", k: ["exhaust", "velocity", "mass", "fuel", "ratio"], f: "Why do rockets use stages?"},
       {q: "Why are airplane windows rounded?", k: ["stress", "corner", "concentration", "pressure", "fatigue", "crack"], f: "Where else does that idea show up in design?"}]},
-    civil: {name: "Civil / structural", qs: [
+    civil: {name: "Civil / structural", t: "Civil Engineering", qs: [
       {q: "How would you design a beam to carry a heavy load?", k: ["moment", "depth", "material", "deflection", "support"], f: "Why does making it deeper help so much?"},
       {q: "Why does concrete need steel rebar?", k: ["tension", "compression", "crack", "steel", "bottom"], f: "Where would the rebar go in a simple beam?"}]},
-    chem: {name: "Chemical / materials", qs: [
+    chem: {name: "Chemical / materials", t: "Chemical Engineering", qs: [
       {q: "What's the difference between yield strength and ultimate strength?", k: ["elastic", "plastic", "permanent", "break", "stress"], f: "Which one would you design to, and why?"},
       {q: "How would you scale up a process from the lab to a factory?", k: ["heat", "mixing", "safety", "cost", "pilot", "rate"], f: "What usually goes wrong first?"}]},
-    data: {name: "Data / ML", qs: [
+    data: {name: "Data / ML", t: "Data Science", qs: [
       {q: "How would you tell whether a model is overfitting?", k: ["training", "validation", "test", "gap", "regularization", "data"], f: "What would you do about it?"},
       {q: "Explain precision and recall with an example.", k: ["false", "positive", "negative", "trade", "threshold"], f: "When would you care more about recall?"}]},
-    general: {name: "General / behavioral only", qs: []}
+    general: {name: "General / behavioral only", t: "", qs: []}
   };
 
   const behavioral = [
@@ -186,5 +217,7 @@ window.SP = (() => {
     {"r":"civil","t":"Materials","q":"In a simply supported concrete beam, where do you put the steel rebar, and why?","a":["Concrete is strong in compression but weak in tension.","Under load the bottom of the beam stretches, so the rebar goes near the bottom.","The steel carries the tension the concrete can't."],"k":["tension","bottom","compression","rebar"]}];
 
   const roleFor = (ind) => ({tech: "software", semi: "elec", defense: "aero", auto: "mech", energy: "elec", robotics: "mech", consult: "general", korea: "software"}[ind] || "software");
-  return {industries, companies, roles, behavioral, problems, roleFor};
+  /* "SpaceX · Mechanical Engineering Internship interview" */
+  const internTitle = (co, role) => { const t = (roles[role] && roles[role].t) || ""; return `${co || "General"} · ${t ? t + " " : ""}Internship interview`; };
+  return {industries, companies, roles, behavioral, problems, roleFor, internTitle};
 })();

@@ -253,6 +253,16 @@
     {r: "embedded", t: "Serial", q: "A UART runs at 115,200 baud with 8 data bits, no parity and 1 stop bit. How many bytes per second can it send at most?", a: ["Each byte takes 10 bits: start, 8 data, stop", "115,200 / 10 = 11,520 bytes per second", "That's about 87 microseconds per byte"], k: ["10 bits", "start bit", "11520", "stop bit"]}
   ];
   if (root.SP.problems) more.forEach(p => { if (!root.SP.problems.some(x => x.q === p.q)) root.SP.problems.push(p); });
+  /* more behavioral questions, written for Shearpoint */
+  const beh = [
+    {q: "Tell me about a time you made a mistake on a project. What did you do once you noticed?", star: true, f: "What do you do differently now because of it?"},
+    {q: "Describe a time you had too much to do and not enough time. How did you decide what came first?", star: true, f: "What did you drop or push back, and how did people take it?"},
+    {q: "Tell me about a time you had to explain something technical to someone without your background.", star: true, f: "How did you know they understood?"},
+    {q: "Tell me about a time you got tough feedback. How did you handle it?", star: true, f: "What changed in your work afterward?"},
+    {q: "Describe a time a teammate wasn't pulling their weight. What did you do?", star: true, f: "Looking back, would you handle it the same way?"},
+    {q: "Tell me about the hardest technical problem you've solved so far.", star: true, f: "What did you try first that didn't work?"}
+  ];
+  if (root.SP.behavioral) beh.forEach(b => { if (!root.SP.behavioral.some(x => x.q === b.q)) root.SP.behavioral.push(b); });
   root.SP.roles = root.SP.roles || {};
   if (!root.SP.roles.embedded) root.SP.roles = Object.assign({}, ...Object.entries(root.SP.roles).map(([k, v]) => k === "elec" ? {[k]: v, embedded: {name: "Embedded / firmware", qs: []}} : {[k]: v}));
 })(typeof window !== "undefined" ? window : globalThis);
