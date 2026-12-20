@@ -184,7 +184,7 @@ window.SP = (() => {
     const ngd = PG.d || g.d || NG_BY_IND[i] || 45, ngfmt = PG.f || (g.beh ? "beh-lean" : fmt), ngbeh = ngfmt === "beh" || ngfmt === "beh-lean" || (ngfmt == null && (g.beh != null ? g.beh : beh));
     const ngrep = !!(PG.src || (g.src && !/^Estimated/.test(g.src)));
     const topics = P.t ? P.t.split("|") : [];
-    return {n, i, w, p, d, beh, fmt: fmt || (beh ? "beh-lean" : "mixed"), topics, note: P.n || "", rep, len: lenNote(d, p, beh, f.src, i, fmt, rep),
+    return {n, i, w, p, d, beh, fmt: fmt || (beh ? "beh-lean" : "mixed"), topics, note: P.n || "", rep, roles: P.roles || {}, len: lenNote(d, p, beh, f.src, i, fmt, rep),
       ng: {d: ngd, beh: ngbeh, fmt: ngfmt || (ngbeh ? "beh-lean" : "mixed"), pres: !!(PG.pres != null ? PG.pres : g.pres), rep: ngrep, len: lenNote(ngd, p, ngbeh, g.src, i, ngfmt, ngrep || (!g.src && rep))},
       style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
   };
@@ -374,6 +374,28 @@ window.SP = (() => {
   const roleFor = (ind) => ({tech: "software", semi: "elec", defense: "aero", auto: "mech", energy: "elec", robotics: "mech", consult: "consulting", finance: "ib", industrial: "mech", build: "civil", medtech: "mech"}[ind] || "software");
   const roleForCo = c => (c && c.r) || roleFor(c && c.i);
   /* "SpaceX · Mechanical Engineering Internship interview" */
+  /* Map a role title someone typed ("Propulsion Engineering Intern") to the nearest field key. More specific words are checked first. */
+  const ROLE_WORDS = [
+    ["embedded", /firmware|embedded|avionics|microcontroller|\bfpga\b/],
+    ["data", /data scien|machine learning|\bml\b|\bai\b|artificial intel|analytics|data engineer|data analyst|computer vision|\bnlp\b/],
+    ["quant", /quant|algorithmic trad/], ["markets", /sales ?(and|&) ?trading|\btrader|trading analyst|markets/],
+    ["ib", /investment bank|\bib\b|m ?& ?a\b/], ["am", /asset manage|portfolio|wealth/], ["corpfin", /corporate finance|financial analyst|\bfp ?& ?a\b|treasury/],
+    ["consulting", /consult|strategy analyst|business analyst/],
+    ["software", /software|\bswe\b|\bsde\b|developer|programmer|back ?end|front ?end|full ?stack|\bweb\b|mobile|\bios\b|android|cloud|devops|\bsre\b|site reliab|security|cyber|infrastructure eng|platform eng/],
+    ["aero", /aerospace|aeronaut|propulsion|\bgnc\b|guidance|flight|aerodynam|rocket|launch|spacecraft|satellite|astronaut/],
+    ["civil", /civil|structural eng|construction|geotech|transportation|surveying|water resources/],
+    ["chem", /chemical|materials|metallurg|petroleum|reservoir|process eng|polymer|chemistry/],
+    ["elec", /electrical|\bece\b|\bee\b|hardware|circuit|\bpcb\b|\brf\b|analog|asic|\bchip|semiconductor|silicon|verification|power electron|power systems|controls? eng|electronics/],
+    ["mech", /mechanical|\bme\b|manufactur|design eng|thermal|robotic|mechatron|production|quality eng|industrial eng|test eng|structures|product design|automotive|vehicle/]
+  ];
+  const matchRole = text => { const t = String(text || "").toLowerCase(); if (!t.trim()) return null; for (const [k, re] of ROLE_WORDS) if (re.test(t)) return k; return null; };
+  /* Role reports for a company and field, if we have them (internship level). */
+  const roleInfo = (c, key) => {
+    const R = c && c.roles && c.roles[key]; if (!R) return null;
+    const fmt = R.f || c.fmt, beh = fmt === "beh" || fmt === "beh-lean";
+    return {label: R.label || "", d: R.d || c.d, fmt, beh, topics: R.t ? R.t.split("|") : c.topics, note: R.n || "", src: R.src || "",
+      len: `About ${R.d || c.d} minutes, ${FMT_TEXT[fmt] || (beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral")}. ${R.src || ""}`};
+  };
   const internTitle = (co, role, level) => { const t = (roles[role] && roles[role].t) || ""; return `${co || "General"} · ${t ? t + " " : ""}${level === "ng" ? "New Grad" : "Internship"} interview`; };
-  return {industries, companies, roles, behavioral, problems, roleFor, roleForCo, internTitle};
+  return {industries, companies, roles, behavioral, problems, roleFor, roleForCo, internTitle, matchRole, roleInfo};
 })();
