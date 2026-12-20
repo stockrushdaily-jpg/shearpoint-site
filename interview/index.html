@@ -85,6 +85,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .done:disabled{opacity:.45;cursor:default}
 .status{text-align:center;font-size:13px;color:var(--soft);padding:0 12px}
 
+/* waiting room */
+.lobby{position:absolute;inset:0;z-index:60;background:var(--call);display:grid;place-items:center;padding:24px;text-align:center}
+.lbox{display:grid;justify-items:center;gap:10px;max-width:420px}
+.lav{width:112px;height:112px;border-radius:50%;background:#3f3f46;display:grid;place-items:center;font:800 30px Manrope,sans-serif;color:#fff;margin-bottom:8px}
+.lmeta{color:var(--soft);font-size:14px;margin:0}
+.lbox h2{font-size:24px}
+.ldots{display:flex;gap:6px;margin:6px 0 10px}.ldots i{width:8px;height:8px;border-radius:50%;background:var(--soft);animation:ld 1.2s infinite ease-in-out}.ldots i:nth-child(2){animation-delay:.2s}.ldots i:nth-child(3){animation-delay:.4s}
+@keyframes ld{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ldots i{animation:none}}
+
 /* results */
 .res{max-width:760px;margin:0 auto;padding:28px max(5vw,18px) 60px}
 .score{display:flex;gap:20px;align-items:center;margin:16px 0 22px;flex-wrap:wrap}
@@ -163,6 +173,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 </main>
 
 <section class="call" id="call" hidden aria-label="Interview call">
+  <div class="lobby" id="lobby" hidden aria-live="polite">
+    <div class="lbox">
+      <div class="lav">You</div>
+      <p class="lmeta" id="lobbyMeta"></p>
+      <h2 id="lobbyTitle">Joining…</h2>
+      <p class="small" id="lobbyText"></p>
+      <div class="ldots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <a class="btn alt" id="lobbyLeave" href="./">Leave</a>
+    </div>
+  </div>
   <div class="cbar"><span class="rec"></span><b id="callTitle">Interview</b><span class="tm" id="timer">00:00</span><a class="leave" id="leave" href="./">Leave</a></div>
   <div class="grid">
     <div class="tile" id="tMaya"><div class="av" style="background:#7c3aed">M</div><span class="camoff">Camera off</span><span class="tag">Maya <span class="ai">AI</span></span></div>
@@ -201,10 +221,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js"></script>
-<script src="engine.js"></script>
-<script src="../site-config.js"></script>
-<script src="live.js"></script>
+<script src="../data.js?v=20261220c"></script>
+<script src="engine.js?v=20261220c"></script>
+<script src="../site-config.js?v=20261220c"></script>
+<script src="live.js?v=20261220c"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -485,7 +505,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   }
 
   function finish() {
-    inCall = false; sayToken++;
+    inCall = false; sayToken++; $("lobby").hidden = true;
     $("call").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
     try { stopListening(); } catch (_) {}
     try { if (TTS) speechSynthesis.cancel(); } catch (_) {}
@@ -529,7 +549,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       let best = null, sc = 0;
       plan.forEach(p => { const v = overlap(p.q, q); if (v > sc) { sc = v; best = p; } });
       const item = best && sc >= 3 ? Object.assign({}, best, {q: best.q}) : {kind: "behavioral", who: "Maya", q};
-      if (item.kind === "small" || item.kind === "closing") return;
+      if (item.kind === "small" || item.kind === "closing" || /how'?s your day|how are you( doing)?\b/i.test(q)) return;
       const prev = out.find(r => r.item.q === item.q);
       if (prev) { prev.text += "\n" + ans.trim(); prev.score = E.scoreAnswer(prev.item, prev.text, 0); }
       else out.push({item, text: ans.trim(), score: E.scoreAnswer(item, ans.trim(), 0)});
@@ -539,27 +559,55 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     return out;
   }
   function startLive(meta) {
-    $("tDev").hidden = true; showSend(false); liveMuted = false;
-    status("Connecting to your interviewer…");
+    showSend(false); liveMuted = false;
     live = SPLive.start({
-      url: CFG.liveUrl, model: CFG.liveModel, voice: CFG.liveVoice || "Aoede",
-      plan, company: meta.company, general: meta.general, roleName: meta.roleName, resume,
+      url: CFG.liveUrl, model: CFG.liveModel, voices: {Maya: CFG.liveVoice || "Aoede", Dev: CFG.liveVoiceDev || "Puck"},
+      panel: meta.panel, plan, company: meta.company, industry: meta.industry, role: meta.role, general: meta.general, roleName: meta.roleName, resume,
       isMuted: () => liveMuted,
-      onReady: () => { inCall = true; },
+      onReady: () => {},
       onStatus: t => status(t),
-      onSpeaking: (who, on) => $(who === "Me" ? "tMe" : "tMaya").classList.toggle("speaking", on),
+      onActive: () => {},
+      onSpeaking: (who, on) => $(who === "Me" ? "tMe" : "t" + who).classList.toggle("speaking", on),
       onCaption: (who, t, final) => { if (final) { log.push({who, t}); liveLine = null; } else liveLine = {who, t}; liveCaps(); },
       onEnd: (reason, turns) => {
-        const had = live; live = null; $("tDev").hidden = false;
+        const had = live; live = null;
         if (!had) return;
         if ((reason === "connect" || reason === "mic") && !turns.length && inCall) {
           status(reason === "mic" ? "Microphone access was blocked, so we switched to the standard voice." : "The natural voice couldn't connect, so we switched to the standard voice.");
-          return next();
+          if (!meta.panel) plan.forEach(p => { p.who = "Maya"; });
+          return admitted(meta).then(() => next());
         }
         results = liveResults(turns); current = null;
         finish();
       }
     });
+    return live;
+  }
+
+  /* waiting room, like a video call: joining, waiting to be let in, admitted */
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let lobbyDone = false;
+  async function lobby(meta, readyP) {
+    lobbyDone = false;
+    $("lobby").hidden = false; $("lobbyMeta").textContent = meta.title;
+    $("lobbyTitle").textContent = "Joining…"; $("lobbyText").textContent = "Checking your microphone and connection.";
+    await sleep(1300);
+    if (!inCall) return false;
+    $("lobbyTitle").textContent = "Asking to be let in…";
+    $("lobbyText").textContent = meta.panel ? "The interviewers will let you in shortly." : "The interviewer will let you in shortly.";
+    const ok = await Promise.race([Promise.all([readyP, sleep(2600 + Math.random() * 1800)]).then(r => r[0]), sleep(15000).then(() => false)]);
+    return ok;
+  }
+  async function admitted(meta) {
+    if (lobbyDone) return;
+    lobbyDone = true;
+    $("lobbyTitle").textContent = meta.panel ? "Maya let you in" : "Maya let you in";
+    $("lobbyText").textContent = meta.panel ? "Maya and Dev are in the call." : "Maya is in the call.";
+    $("lobby").querySelector(".ldots").hidden = true;
+    await sleep(900);
+    $("lobby").hidden = true; $("lobby").querySelector(".ldots").hidden = false;
+    callStart = Date.now(); clearInterval(timerId);
+    timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
   }
 
   /* buttons: work by tap or click, and never break the call on an error */
@@ -581,23 +629,31 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     const c = findCo(coName);
     const role = $("role").value;
     showParsed();
-    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, seed: Date.now()});
+    const panel = !!(c && c.p) && role !== "general";
+    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now()});
     idx = 0; results = []; log.length = 0; micMuted = !useVoice();
     $("micBtn").classList.toggle("off", micMuted);
     $("callTitle").textContent = `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} interview`;
     inCall = true;
+    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: SP.roles[role].name, panel, title: $("callTitle").textContent};
+    $("tDev").hidden = !panel;
     $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
-    callStart = Date.now(); clearInterval(timerId);
-    timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
-    if (LIVE_OK && $("liveOn").checked) return startLive({company: c ? c.n : coName, general: !c && !typedCo, roleName: SP.roles[role].name});
+    $("timer").textContent = "00:00"; clearInterval(timerId);
+    if (LIVE_OK && $("liveOn").checked) {
+      const lv = startLive(meta);
+      lobby(meta, lv.ready).then(async ok => { if (!inCall || live !== lv) return; if (!ok) { lv.stop(); return; } await admitted(meta); if (live === lv) lv.begin(); });
+      return;
+    }
+    if (!panel) plan.forEach(p => { p.who = "Maya"; });
     if (TTS && $("voiceOn").checked) { const w = new SpeechSynthesisUtterance(""); speechSynthesis.speak(w); }
-    next();
+    lobby(meta, Promise.resolve(true)).then(async ok => { if (!inCall) return; await admitted(meta); next(); });
   });
   tap("doneBtn", () => {
-    if (live) { const t = $("typed").value.trim(); if (t) { live.sendText(t); log.push({who: "You", t}); liveCaps(); live.state.turns.push({who: "You", t}); $("typed").value = ""; } return; }
+    if (live) { const t = $("typed").value.trim(); if (t) { live.typed(t); log.push({who: "You", t}); liveCaps(); $("typed").value = ""; } return; }
     return answered();
   });
   tap("endBtn", endCall);
+  $("lobbyLeave").addEventListener("click", e => { e.preventDefault(); $("lobby").hidden = true; try { endCall(); } catch (_) { location.reload(); } });
   $("leave").addEventListener("click", e => { e.preventDefault(); try { endCall(); } catch (_) { location.reload(); } });
   tap("micBtn", () => {
     if (live) { liveMuted = !liveMuted; $("micBtn").classList.toggle("off", liveMuted); $("micBtn").setAttribute("aria-label", liveMuted ? "Turn microphone on" : "Turn microphone off"); status(liveMuted ? "You're muted." : "You're unmuted."); return; }

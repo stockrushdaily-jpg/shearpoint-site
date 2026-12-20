@@ -113,7 +113,10 @@
   /* Pull projects, roles and skills out of resume text. */
   function parseResume(text) {
     const lines = text.split(/\r?\n/).map(l => l.replace(/^[\s•●▪◦\-*–]+/, "").trim()).filter(Boolean);
-    const out = {projects: [], roles: [], skills: []};
+    const out = {projects: [], roles: [], upcoming: [], skills: [], raw: text.slice(0, 4000)};
+    const now = new Date(), year = now.getFullYear();
+    const DATE = /\s*[|,(–—-]*\s*((jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?|spring|summer|fall|autumn|winter)?\s*\b(19|20)\d{2}\b(\s*[-–—to]+\s*(present|now|current|((jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?|spring|summer|fall|autumn|winter)?\s*\b(19|20)\d{2}\b))?\s*\)?\s*$/i;
+    const isUpcoming = l => /\b(incoming|upcoming|future|starting|start date|will join|accepted|offer)\b/i.test(l) || (l.match(/\b(20\d{2})\b/g) || []).some(y => +y > year) || (/\b(20\d{2})\b/.test(l) && (l.match(/\b(20\d{2})\b/g) || []).every(y => +y === year) && /\bsummer\b/i.test(l) && now.getMonth() < 5);
     let sec = "";
     for (const l of lines) {
       const h = l.toLowerCase().replace(/[:\s]+$/, "");
@@ -122,7 +125,7 @@
       if (/^(skills|technical skills|skills & interests|tools)$/.test(h)) { sec = "skills"; continue; }
       if (/^(education|awards|honors|activities|leadership|certifications|interests|summary|objective)$/.test(h)) { sec = ""; continue; }
       if (sec === "projects" && l.length <= 90 && out.projects.length < 3 && !/^(built|designed|developed|created|used|wrote|led)\b/i.test(l)) out.projects.push(l.replace(/\s+[|–]\s+.*$/, "").replace(/\s+-\s+.*\d{4}.*$/, "").replace(/\s*\(?\b(19|20)\d{2}\b.*$/, "").trim());
-      if (sec === "roles" && l.length <= 90 && out.roles.length < 3 && /(intern|engineer|assistant|researcher|developer|analyst|lead|manager|technician)/i.test(l)) out.roles.push(l.replace(/\s+\d{4}.*$/, "").trim());
+      if (sec === "roles" && l.length <= 90 && out.roles.length < 3 && /(intern|engineer|assistant|researcher|developer|analyst|lead|manager|technician)/i.test(l)) { out.roles.push(l.replace(DATE, "").replace(/[\s,|–—-]+$/, "").trim()); out.upcoming.push(isUpcoming(l)); }
       if (sec === "skills") l.split(/[,;|]/).map(s => s.replace(/^[a-z ]+:\s*/i, "").trim()).filter(s => s && s.length < 30).forEach(s => out.skills.length < 8 && out.skills.push(s));
     }
     if (!out.projects.length) {
@@ -137,6 +140,25 @@
     return a.slice(0, n);
   }
 
+  /* Who the AI interviewers play, picked from the company's industry and the candidate's field. */
+  function personas(opts) {
+    const ind = opts.industry || "", r = opts.role || "general";
+    const co = opts.company && opts.company !== "the company" ? opts.company : "";
+    const teamName = {software: "software", mech: "mechanical", elec: "hardware", aero: "aerospace", civil: "structural engineering", chem: "process engineering", data: "data science", general: ""}[r] || "";
+    const pick = (map, d) => map[ind] || d;
+    const dev = {
+      software: pick({semi: "embedded software engineer", auto: "embedded software engineer", robotics: "robotics software engineer", defense: "flight software engineer", tech: "senior backend engineer", consult: "quant developer", korea: "backend software engineer"}, "senior software engineer"),
+      mech: pick({semi: "thermal-mechanical engineer", auto: "vehicle structures engineer", defense: "mechanical design engineer", energy: "thermal systems engineer", robotics: "mechatronics engineer", tech: "product design engineer", korea: "mechanical design engineer"}, "mechanical design engineer"),
+      elec: pick({semi: "analog circuit design engineer", auto: "power electronics engineer", energy: "power electronics engineer", robotics: "embedded hardware engineer", defense: "RF and avionics engineer", tech: "hardware engineer"}, "electrical design engineer"),
+      aero: pick({defense: "propulsion engineer"}, "structures and loads engineer"),
+      civil: "structural engineer", chem: pick({semi: "process integration engineer", energy: "battery materials engineer"}, "process engineer"),
+      data: pick({consult: "quantitative researcher"}, "data scientist"), general: ""
+    }[r] || "senior engineer";
+    const mgr = r === "general" ? "hiring manager" : (r === "data" ? "data science manager" : "engineering manager");
+    const where = co ? `${co}'s ${teamName ? teamName + " " : ""}team` : (teamName ? `a ${teamName} team` : "the team");
+    return {maya: `the ${mgr} for ${where}`, dev: `a ${dev} on the team`, devShort: dev};
+  }
+
   /* Build the interview plan. */
   function buildPlan(SP, opts) {
     const general = !opts.company || opts.company === "the company";
@@ -146,14 +168,18 @@
     const seed = opts.seed || Date.now();
     const plan = [];
     const lead = "Maya", tech = "Dev";
-    plan.push({kind: "small", who: lead, q: `Hi! Thanks for joining. I'm Maya, and this is Dev. We're your AI interviewers today. How's your day going?`});
+    const ps = personas({company: co, industry: opts.industry, role: opts.role});
+    plan.push({kind: "small", who: lead, q: opts.panel
+      ? `Hi! Thanks for joining. I'm Maya, an AI interviewer, and today I'm playing ${ps.maya}. This is Dev, also AI, playing ${ps.dev}. How's your day going?`
+      : `Hi! Thanks for joining. I'm Maya, an AI interviewer, and today I'm playing ${ps.maya}. How's your day going?`});
     plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
     if (general) plan.push({kind: "goal", who: lead, q: "What kind of role are you hoping to land next, and why that one?"});
     else plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
     const r = opts.resume;
     if (r) {
       if (r.projects[0]) plan.push({kind: "resume", who: tech, q: `I see "${r.projects[0]}" on your resume. Walk me through what you built and what your part was.`, f: "What was the hardest problem in it, and how did you solve it?"});
-      if (r.roles[0]) plan.push({kind: "resume", who: lead, q: `Tell me about your work as ${r.roles[0].replace(/,\s*/, " at ")}. What did you work on?`, f: "What was the result of your work there?"});
+      if (r.roles[0] && r.upcoming && r.upcoming[0]) plan.push({kind: "goal", who: lead, q: `I see you're starting as ${r.roles[0].replace(/^(incoming|upcoming)\s+/i, "").replace(/,\s*/, " at ")}. What are you hoping to work on there, and why did you pick it?`});
+      else if (r.roles[0]) plan.push({kind: "resume", who: lead, q: `Tell me about your work as ${r.roles[0].replace(/,\s*/, " at ")}. What did you work on?`, f: "What was the result of your work there?"});
       else if (r.skills[0]) plan.push({kind: "resume", who: tech, q: `You list ${r.skills[0]} on your resume. Tell me about a time you actually used it.`, f: "What would you do differently if you did it again?"});
     }
     const techPool = [].concat(role.qs || [], ind ? ind.qs : []);
@@ -168,6 +194,6 @@
     return plan;
   }
 
-  const api = {buildPlan, followUp, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
+  const api = {buildPlan, personas, followUp, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
   if (typeof module !== "undefined") module.exports = api; else root.SPEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
