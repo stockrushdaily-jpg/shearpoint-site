@@ -1629,5 +1629,157 @@ window.SP_PROFILES = {
   "t": "Conflict resolution|Resume questions|Teamwork",
   "n": "A 30 minute behavioral interview with managers. Ask about the resume, a conflict and how it was resolved, and teamwork. Add one light technical follow up only if they mention a relevant project.",
   "src": "Only a few candidate reports (22 on Glassdoor). They describe 30 minute interviews with one or more managers, mostly behavioral, with questions on conflict resolution and the resume."
+ },
+ "ServiceNow": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Resume project questions|Data structures and coding|Low level design",
+  "n": "Start by asking about one simple resume project in detail. Then give a data structures problem, and if time allows, a small object oriented design task such as designing the classes for a parking lot. Ask a JavaScript or core subject question if the candidate knows it.",
+  "src": "Only a few candidate reports (24 on Glassdoor). They describe a recruiter screen and a technical round with resume project questions, data structures and sometimes low level design."
+ },
+ "Workday": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Easy to medium coding|Talking with developers|Hiring manager chat",
+  "n": "A simple technical interview with one or two easy to medium coding problems, then a short chat like a hiring manager would have about interests and fit.",
+  "src": "Only a few candidate reports (9 on Glassdoor). They describe an online test with two easy to medium problems, then technical rounds with developers and a short hiring manager chat."
+ },
+ "Atlassian": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Live coding with data structures|Values and culture|Leadership stories",
+  "n": "Split the time between a live coding problem with data structures and a values round. Ask how the candidate showed ownership, worked openly with a team and put the customer first.",
+  "src": "Only a few candidate reports (25 on Glassdoor). They describe an online test with three problems, a live coding round on data structures, and a culture and values round."
+ },
+ "Cloudflare": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Resume and experience|Hands on technical problem|Networking and systems interest",
+  "n": "Start like a hiring manager: resume, interests and one technical question. Then give a hands on problem tied to systems or networking, such as handling requests or caching. End with how they would fit the team.",
+  "src": "Only a few candidate reports (8 on Glassdoor). They describe a hiring manager call about resume and interests with a technical question, then a hands on technical round with an engineer."
+ },
+ "CrowdStrike": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Behavioral first round|Data structures and cloud basics|Research or presentation task",
+  "n": "Open with behavioral questions. Then ask data structures and cloud or security basics, like what happens when malware runs or how a cloud network is secured. Ask them to present a short idea or research they did.",
+  "src": "Only a few candidate reports (18 on Glassdoor). They describe a behavioral first round, an online test on data structures and cloud topics, and sometimes a research or presentation assignment."
+ },
+ "Dropbox": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Multi level coding problem|Problem solving and algorithms|Final behavioral",
+  "n": "Give one coding problem that grows in levels, where each step adds a new requirement, like building a small file system. Expect clean, working code. Finish with a short behavioral section.",
+  "src": "Only a few candidate reports (13 on Glassdoor). They describe a coding test with four levels, a recruiter call, two technical interviews back to back, and a final round."
+ },
+ "Walmart Global Tech": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Easy to medium coding|Quick technical trivia|Short behavioral",
+  "n": "Mostly coding at an easy to medium level, often two problems in one session. Start with a few quick knowledge questions on topics the candidate picks, then code, then a very short behavioral part. Ask how they use AI tools in their work.",
+  "src": "Only a few candidate reports (19 on Glassdoor). They describe a recruiter screen, a coding test, then a live interview with quick technical questions, one or two easy to medium coding problems and a short behavioral part."
+ },
+ "GlobalFoundries": {
+  "f": "beh",
+  "d": 20,
+  "p": false,
+  "t": "Introduce yourself|Why the company|Strengths and past projects",
+  "n": "A short, friendly interview. Ask the candidate to introduce themselves, why they want to join, their strengths and weaknesses, and to describe one past project. Keep technical depth light.",
+  "src": "Candidate reports (26 on Glassdoor) describe short, friendly interviews about background, motivation, strengths and past projects, with little technical depth."
+ },
+ "onsemi": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Manager interview|Circuits and device basics|Resume projects",
+  "n": "A manager style interview. Ask about resume projects, then a few electronics basics such as transistors, power devices or a simple circuit. Close with why semiconductors.",
+  "src": "Only a few candidate reports (21 on Glassdoor). They describe a recruiter screen, then a manager interview or a technical assessment, with an organized and structured process."
+ },
+ "Booz Allen Hamilton": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Why Booz Allen|Past projects and leadership|Light technical questions for the team",
+  "n": "Mostly behavioral. Ask why Booz Allen and government work, then about past projects, leadership and internships. Add a couple of light technical questions tied to the team, such as cybersecurity or data basics.",
+  "src": "Candidate reports (47 on Glassdoor) describe mostly behavioral interviews with a recruiter and team members about past projects, leadership and motivation, plus a few technical questions that depend on the team."
+ },
+ "NASA JPL": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Resume experience in detail|How you would approach the project|STAR behavioral",
+  "n": "Ask about resume experience in detail and how it relates to the project. Describe a short made up project and ask how they would approach it, what resources and tools they would need. Use STAR behavioral questions.",
+  "src": "Candidate reports (45 on Glassdoor) describe friendly team interviews focused on resume experience, how the candidate would approach the project, and STAR style behavioral questions."
+ },
+ "Textron": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Conversational experience questions|Situational questions|What you want from the role",
+  "n": "A 30 minute conversational behavioral interview, often with two managers. Ask about experience, a few situational questions and what the candidate wants from the internship. Keep technical questions out.",
+  "src": "Candidate reports (41 on Glassdoor) describe a short screening call and a 30 minute behavioral interview with managers about experience and goals."
+ },
+ "Aptiv": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Introduction and fit|Technology trends in cars|Behavioral with a manager",
+  "n": "Mostly behavioral and conversational. Ask the candidate to introduce themselves, why Aptiv, and a few behavioral questions. Add one or two questions on car technology trends like electrification or driver assistance, or basics from their major.",
+  "src": "Only a few candidate reports (12 on Glassdoor). They describe a short introduction call and a manager talk that are mostly behavioral, with some basic technical or technology trend questions in some regions."
+ },
+ "Magna": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Behavioral and resume|Controls and estimation basics|C++ classes",
+  "n": "Varies by team. Start with behavioral and resume questions, which most reports describe. For technical roles add controls basics such as PID tuning or a simple filter, and a short C++ question on classes and inheritance.",
+  "src": "Only a few candidate reports (16 on Glassdoor). Most describe behavioral interviews with HR and the team. Some technical roles add controls questions and a short C++ coding check."
+ },
+ "PACCAR": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "STAR behavioral|Problem solving stories|Teamwork",
+  "n": "A 30 minute behavioral interview in the situation, action, result format. Ask who they are, how they solve problems and how they work on a team. No technical questions.",
+  "src": "Only a few candidate reports (11 on Glassdoor). They describe one or two short rounds of behavioral questions in the situation, action, result format, often in person."
+ },
+ "Polaris": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "STAR behavioral|Projects you completed|People over skills",
+  "n": "Fully behavioral, in two short back to back parts with two interviewers. Ask STAR questions about projects the candidate finished, teamwork and how they handle setbacks. Keep it relaxed.",
+  "src": "Only a few candidate reports (10 on Glassdoor). They describe a recruiter screen, then two 30 minute back to back interviews with two people each, all behavioral."
+ },
+ "Shell": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Recorded behavioral answers|Situational judgment|Why energy",
+  "n": "Behavioral with short timed answers of about two minutes each, like a recorded screen. Add a situational question where the candidate must decide what to do in a work scenario, and ask why energy.",
+  "src": "Only a few candidate reports (5 on Glassdoor). They describe online tests, a recorded video interview with about five behavioral questions, and a call with standard behavioral and situational questions."
+ },
+ "Fluor": {
+  "f": "beh",
+  "d": 45,
+  "p": false,
+  "t": "Personality and strengths|Company knowledge|Why Fluor",
+  "n": "A friendly behavioral interview. Ask the candidate to describe their personality and strengths, what they know about the company and its projects, and why they want to work there.",
+  "src": "Only a few candidate reports (3 on Glassdoor). They describe friendly, professional interviews about personality, strengths and knowledge of the company."
+ },
+ "Infineon": {
+  "f": "tech",
+  "d": 30,
+  "p": false,
+  "t": "Circuits and electronics fundamentals|Resume project deep dive|Hints and step by step solving",
+  "n": "Mostly technical. Ask about a resume project in depth, then circuit and electronics fundamentals such as op amps, transistors or a simple analog circuit. Give hints if they get stuck and watch how they reason.",
+  "src": "Candidate reports (51 on Glassdoor) describe two technical interviews of about 30 minutes on electronics fundamentals, circuits and resume projects, with friendly interviewers who give hints."
  }
 };
