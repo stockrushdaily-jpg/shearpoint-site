@@ -36,7 +36,10 @@
   function followUp(item, answer) {
     const n = words(answer).length;
     const tp = topic(answer);
-    if (n < 18) return tp ? `You mentioned ${tp}. Can you tell me a bit more about that?` : "Can you explain that in a bit more detail?";
+    if (n < 18) {
+      const more = ["Can you say a bit more about that?", "Could you walk me through that a little more?", "Tell me a bit more. What did that look like?"];
+      return tp ? `You mentioned ${tp}. Tell me a bit more about that.` : more[n % more.length];
+    }
     if (item.kind === "behavioral" || item.kind === "resume" || item.kind === "about") {
       const s = starParts(answer);
       if (!s.result) return tp ? `How did ${tp} turn out in the end? Any numbers you can share?` : (item.f || "What was the result? Any numbers you can share?");
@@ -154,8 +157,12 @@
       else if (r.skills[0]) plan.push({kind: "resume", who: tech, q: `You list ${r.skills[0]} on your resume. Tell me about a time you actually used it.`, f: "What would you do differently if you did it again?"});
     }
     const techPool = [].concat(role.qs || [], ind ? ind.qs : []);
-    const techN = opts.role === "general" ? 0 : 2;
-    pick(techPool, techN, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
+    if (opts.role !== "general") {
+      const probs = (SP.problems || []).filter(p => p.r === opts.role);
+      const prob = pick(probs, 1, seed + 3)[0];
+      if (prob) plan.push({kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?"});
+      pick(techPool, prob ? 1 : 2, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
+    }
     pick(SP.behavioral, opts.role === "general" ? 3 : 1, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
     plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});
     return plan;

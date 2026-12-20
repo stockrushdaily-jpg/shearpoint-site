@@ -89,6 +89,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .res{max-width:760px;margin:0 auto;padding:28px max(5vw,18px) 60px}
 .score{display:flex;gap:20px;align-items:center;margin:16px 0 22px;flex-wrap:wrap}
 .ring{width:110px;height:110px;flex:none}
+.model{margin-top:10px;background:#141416;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.model summary{cursor:pointer;font-weight:700;color:#fff}.model p{margin:6px 0 0;font-size:15px}
 .bars{display:grid;gap:12px;margin:8px 0 22px}
 .bars div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.4em;gap:12px;align-items:center}
 .bars .t{height:10px;background:#26262b;border-radius:6px;overflow:hidden}
@@ -141,10 +142,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     <label>Your resume (optional)</label>
     <div class="file">
       <input id="pdf" type="file" accept="application/pdf" hidden>
-      <button class="btn alt" type="button" id="pdfBtn">Upload PDF</button>
-      <span class="small">or paste it below</span>
+      <button class="btn alt" type="button" id="pdfBtn">Upload resume (PDF)</button>
+      <span class="small" id="pdfName"></span>
     </div>
-    <textarea id="cv" placeholder="Paste your resume text here"></textarea>
+    <textarea id="cv" hidden aria-hidden="true"></textarea>
     <p class="parsed" id="parsed"></p>
     <p class="note">Your resume stays in this browser tab. It's never uploaded or saved anywhere. If you turn on your camera, it only shows to you.</p>
   </div>
@@ -152,6 +153,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <div class="card">
     <label class="toggle"><input id="voiceOn" type="checkbox" checked> Interviewers speak out loud</label>
     <label class="toggle" style="margin-top:10px"><input id="micOn" type="checkbox" checked> Answer with my voice</label>
+    <label class="toggle" id="liveRow" style="margin-top:10px" hidden><input id="liveOn" type="checkbox" checked> Natural AI voice (beta, needs your microphone)</label>
+    <p class="small" id="liveNote" style="margin-top:6px">The natural voice sends your voice and answers to Google's Gemini service to run the call. <a href="../privacy.html" style="color:#fff">How your data is used</a></p>
     <p class="small" id="vtip" hidden style="margin-top:10px">Tip for iPhone: for a more natural voice, go to Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English and download an Enhanced or Premium voice like Ava or Evan.</p>
   </div>
 
@@ -193,13 +196,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <div id="resBody"></div>
   <div class="acts">
     <button class="btn main" id="again" type="button">Practice again</button>
-    <a class="btn alt" href="../#questions">More practice questions</a>
+    <a class="btn alt" href="../">Back to Shearpoint</a>
   </div>
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
 <script src="../data.js"></script>
 <script src="engine.js"></script>
+<script src="../site-config.js"></script>
+<script src="live.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -246,6 +251,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   $("pdf").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return;
+    $("pdfName").textContent = f.name; $("pdfBtn").textContent = "Change PDF";
     $("parsed").textContent = "Reading your PDF in this browser…";
     try {
       if (!window.pdfjsLib) {
@@ -268,7 +274,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       $("cv").value = text.replace(/\n{3,}/g, "\n\n").trim();
       showParsed();
     } catch (err) {
-      $("parsed").textContent = "We couldn't read that PDF. Paste your resume text instead.";
+      $("parsed").textContent = "We couldn't read that PDF. Try one exported from Word or Google Docs.";
     }
     e.target.value = "";
   });
@@ -306,6 +312,17 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   };
   showTip();
   const goodVoice = () => voices.some(v => /premium|enhanced|siri|natural|neural|online|^google/i.test(v.name));
+  const speakable = t => t
+    .replace(/(\d)\s*kΩ/g, "$1 kilohms").replace(/(\d)\s*Ω/g, "$1 ohms").replace(/(\d)\s*µF/g, "$1 microfarads")
+    .replace(/(\d)\s*kHz/g, "$1 kilohertz").replace(/(\d)\s*GHz/g, "$1 gigahertz").replace(/(\d)\s*Hz/g, "$1 hertz")
+    .replace(/(\d)\s*mA\b/g, "$1 milliamps").replace(/(\d)\s*V\b/g, "$1 volts").replace(/(\d)\s*W\b/g, "$1 watts")
+    .replace(/(\d)\s*kN\/m/g, "$1 kilonewtons per meter").replace(/(\d)\s*kN·m/g, "$1 kilonewton meters").replace(/(\d)\s*kN\b/g, "$1 kilonewtons").replace(/(\d)\s*N\b/g, "$1 newtons")
+    .replace(/(\d)\s*kg\/m³/g, "$1 kilograms per cubic meter").replace(/(\d)\s*m\/s/g, "$1 meters per second").replace(/(\d)\s*m²/g, "$1 square meters")
+    .replace(/(\d)\s*kJ\b/g, "$1 kilojoules").replace(/(\d)\s*kg\b/g, "$1 kilograms").replace(/(\d)\s*mm\b/g, "$1 millimeters").replace(/(\d)\s*cm\b/g, "$1 centimeters")
+    .replace(/(\d)\s*m\b/g, "$1 meters").replace(/(\d)\s*K\b/g, "$1 kelvin").replace(/(\d)\s*s\b/g, "$1 seconds").replace(/(\d)\s*°/g, "$1 degrees")
+    .replace(/ρ/g, "density").replace(/µ/g, "micro").replace(/÷/g, " divided by ").replace(/−/g, " minus ").replace(/×/g, " times ")
+    .replace(/O\((\d)\)/g, "order $1").replace(/O\(n\)/g, "order n").replace(/R_in/g, "R in").replace(/R_f/g, "R f").replace(/\[([\d, ]+)\]/g, (m, x) => x.replace(/,/g, ","))
+    .replace(/[()]/g, ", ");
   const sentences = t => (t.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [t]).map(x => x.trim()).filter(Boolean);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let sayToken = 0;
@@ -326,7 +343,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       if (!$("voiceOn").checked || !TTS) { await wait(Math.min(2500, 400 + text.length * 25)); return; }
       speechSynthesis.cancel();
       const v = voiceFor(who);
-      for (const part of sentences(text)) {
+      for (const part of sentences(speakable(text))) {
         if (my !== sayToken || !inCall) return;
         await speakOne(part, v, who);
         await wait(/\?$/.test(part) ? 120 : 260);
@@ -427,7 +444,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     await ask(current, lead + current.q);
   }
 
-  const ACKS = ["Got it. ", "Okay, thanks. ", "Makes sense. ", "Thanks. ", "Nice. ", "Okay. ", "Great. "];
+  const ACKS = ["Got it. ", "Okay, thanks. ", "That makes sense. ", "Thanks for sharing that. ", "Nice. ", "Okay, great. ", "I like that. "];
   let ackN = 0;
   async function answered() {
     if (!inCall || !current || !myTurn) return;
@@ -449,8 +466,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     }
     results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)});
     idx++;
-    if (current.kind === "small" && plan[idx]) plan[idx].pre = /bad|tired|stress|not (good|great)|rough|meh|okay i guess/i.test(text) ? "Sorry to hear that. We'll keep this relaxed. " : "Glad to hear it. ";
-    else if (plan[idx] && !plan[idx].pre) plan[idx].pre = ACKS[ackN++ % ACKS.length];
+    if (current.kind === "small" && plan[idx]) plan[idx].pre = /\b(bad|tired|stressed|exhausted|rough|not (good|great|well)|meh|terrible|awful)\b/i.test(text) ? "Sorry to hear that. We'll keep this relaxed. " : "Glad to hear it. ";
+    else if (plan[idx] && !plan[idx].pre) {
+      const nx = plan[idx];
+      if (nx.who !== current.who && nx.kind === "tech") { await say(current.who, ACKS[ackN++ % ACKS.length] + "Dev, do you want to take the next one?"); nx.pre = "Sure. I've got a technical one for you. "; }
+      else if (nx.who !== current.who) { await say(current.who, ACKS[ackN++ % ACKS.length].trim()); nx.pre = nx.who === "Maya" ? "Thanks, Dev. Let's switch gears a little. " : (nx.kind === "resume" ? "Thanks, Maya. I was looking at your resume. " : "Thanks, Maya. "); }
+      else if (nx.kind === "tech" && current.kind === "tech") nx.pre = ACKS[ackN++ % ACKS.length] + "Here's another one. ";
+      else if (nx.kind === "closing") nx.pre = "Great. ";
+      else nx.pre = ACKS[ackN++ % ACKS.length];
+      if (!inCall) return;
+    }
     if (current.kind === "closing") {
       const reply = /\?|what|how|why|could|can/i.test(text) && text.split(/\s+/).length > 3 ? "Good question. That's exactly the kind of thing to ask in a real interview. " : "No problem. ";
       await say(current.who, reply + "Thanks so much for your time today. We'll put your feedback together now.");
@@ -473,9 +498,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     const pace = sum.wpm ? `${sum.wpm}` : "Typed";
     const paceNote = sum.wpm ? (sum.wpm < 110 ? "words a minute, a bit slow" : sum.wpm > 170 ? "words a minute, a bit fast" : "words a minute, a good pace") : "answers, no pace";
     const qa = results.filter(r => r.item.kind !== "small").map(r => {
+      const model = r.item.a ? `<details class="model"><summary>Model answer</summary>${r.item.a.map(l => `<p>${esc(l)}</p>`).join("")}</details>` : (r.item.kind === "tech" && r.item.k ? `<p class="small">A strong answer mentions: ${r.item.k.map(esc).join(", ")}</p>` : "");
       const m = r.score.missing.length ? `<div class="m">Missing: ${r.score.missing.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "";
       const s = r.item.kind === "closing" ? "" : `<div class="m"><span>Clarity ${r.score.clarity}</span><span>Structure ${r.score.structure}</span><span>Depth ${r.score.depth}</span>${r.score.fillers ? `<span>${r.score.fillers} filler word${r.score.fillers > 1 ? "s" : ""}</span>` : ""}</div>`;
-      return `<div class="qa"><h3>${esc(r.item.q)}</h3>${r.item.followUp ? `<p class="small">Follow-up: ${esc(r.item.followUp)}</p>` : ""}<p class="a">${esc(r.text || "(no answer)")}</p>${s}${m}</div>`;
+      return `<div class="qa"><h3>${esc(r.item.q)}</h3>${r.item.followUp ? `<p class="small">Follow-up: ${esc(r.item.followUp)}</p>` : ""}<p class="a">${esc(r.text || "(no answer)")}</p>${s}${m}${model}</div>`;
     }).join("");
     $("resBody").innerHTML = `
       <div class="score">${ring(sum.overall)}<div><h2 style="font-size:24px">Overall ${sum.overall} / 100</h2><p class="small">${esc($("callTitle").textContent)}</p></div></div>
@@ -483,6 +509,57 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       <div class="facts"><div><b>${sum.fillers}</b><span>filler words</span></div><div><b>${pace}</b><span>${paceNote}</span></div><div><b>${results.filter(r => r.item.followUp).length}</b><span>follow-ups asked</span></div></div>
       <div class="fix"><b>Top thing to fix:</b> ${esc(sum.fix)}</div>
       <h2 style="font-size:20px;margin-bottom:12px">Your answers</h2>${qa}`;
+  }
+
+  /* live mode: natural AI voice through the Gemini Live relay */
+  const CFG = window.SP_CONFIG || {};
+  const LIVE_OK = !!(CFG.liveUrl && window.SPLive && window.AudioWorkletNode && navigator.mediaDevices && window.WebSocket);
+  if (LIVE_OK) $("liveRow").hidden = false; else $("liveNote").hidden = true;
+  let live = null, liveLine = null, liveMuted = false;
+  const liveCaps = () => {
+    const last = log.slice(-3).map(l => `<div><span class="who">${esc(l.who)}${l.who === "You" ? "" : " (AI)"}</span><span class="live">${esc(l.t)}</span></div>`).join("");
+    const cur = liveLine ? `<div><span class="who">${esc(liveLine.who)}${liveLine.who === "You" ? "" : " (AI)"}</span><span class="interim">${esc(liveLine.t)}</span></div>` : "";
+    $("caps").innerHTML = last + cur; $("caps").scrollTop = 1e6;
+  };
+  const overlap = (a, b) => { const A = new Set(a.toLowerCase().match(/[a-z]{4,}/g) || []); return (b.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => A.has(w)).length; };
+  function liveResults(turns) {
+    const out = []; let q = null, ans = "";
+    const push = () => {
+      if (!q || !ans.trim()) return;
+      let best = null, sc = 0;
+      plan.forEach(p => { const v = overlap(p.q, q); if (v > sc) { sc = v; best = p; } });
+      const item = best && sc >= 3 ? Object.assign({}, best, {q: best.q}) : {kind: "behavioral", who: "Maya", q};
+      if (item.kind === "small" || item.kind === "closing") return;
+      const prev = out.find(r => r.item.q === item.q);
+      if (prev) { prev.text += "\n" + ans.trim(); prev.score = E.scoreAnswer(prev.item, prev.text, 0); }
+      else out.push({item, text: ans.trim(), score: E.scoreAnswer(item, ans.trim(), 0)});
+    };
+    turns.forEach(t => { if (t.who === "You") ans += " " + t.t; else { push(); q = t.t; ans = ""; } });
+    push();
+    return out;
+  }
+  function startLive(meta) {
+    $("tDev").hidden = true; showSend(false); liveMuted = false;
+    status("Connecting to your interviewer…");
+    live = SPLive.start({
+      url: CFG.liveUrl, model: CFG.liveModel, voice: CFG.liveVoice || "Aoede",
+      plan, company: meta.company, general: meta.general, roleName: meta.roleName, resume,
+      isMuted: () => liveMuted,
+      onReady: () => { inCall = true; },
+      onStatus: t => status(t),
+      onSpeaking: (who, on) => $(who === "Me" ? "tMe" : "tMaya").classList.toggle("speaking", on),
+      onCaption: (who, t, final) => { if (final) { log.push({who, t}); liveLine = null; } else liveLine = {who, t}; liveCaps(); },
+      onEnd: (reason, turns) => {
+        const had = live; live = null; $("tDev").hidden = false;
+        if (!had) return;
+        if ((reason === "connect" || reason === "mic") && !turns.length && inCall) {
+          status(reason === "mic" ? "Microphone access was blocked, so we switched to the standard voice." : "The natural voice couldn't connect, so we switched to the standard voice.");
+          return next();
+        }
+        results = liveResults(turns); current = null;
+        finish();
+      }
+    });
   }
 
   /* buttons: work by tap or click, and never break the call on an error */
@@ -494,6 +571,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   };
   window.addEventListener("error", e => { if (inCall) status("Something went wrong: " + e.message + ". You can still end the call."); });
   const endCall = () => {
+    if (live) { live.stop(); return; }
     try { const t = [heard(), $("typed").value].filter(Boolean).join(" ").trim(); if (current && (t || current.answer)) { current.answer += (t ? (current.answer ? "\n" : "") + t : ""); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } } catch (_) {}
     finish();
   };
@@ -511,25 +589,32 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
     callStart = Date.now(); clearInterval(timerId);
     timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+    if (LIVE_OK && $("liveOn").checked) return startLive({company: c ? c.n : coName, general: !c && !typedCo, roleName: SP.roles[role].name});
     if (TTS && $("voiceOn").checked) { const w = new SpeechSynthesisUtterance(""); speechSynthesis.speak(w); }
     next();
   });
-  tap("doneBtn", answered);
+  tap("doneBtn", () => {
+    if (live) { const t = $("typed").value.trim(); if (t) { live.sendText(t); log.push({who: "You", t}); liveCaps(); live.state.turns.push({who: "You", t}); $("typed").value = ""; } return; }
+    return answered();
+  });
   tap("endBtn", endCall);
   $("leave").addEventListener("click", e => { e.preventDefault(); try { endCall(); } catch (_) { location.reload(); } });
   tap("micBtn", () => {
+    if (live) { liveMuted = !liveMuted; $("micBtn").classList.toggle("off", liveMuted); $("micBtn").setAttribute("aria-label", liveMuted ? "Turn microphone on" : "Turn microphone off"); status(liveMuted ? "You're muted." : "You're unmuted."); return; }
     if (!SR || !$("micOn").checked) { $("typebox").hidden = false; status("Voice answers aren't on, so type your answer."); return; }
     micMuted = !micMuted; $("micBtn").classList.toggle("off", micMuted);
     $("micBtn").setAttribute("aria-label", micMuted ? "Turn microphone on" : "Turn microphone off");
     if (myTurn) { stopListening(); startListening(true); }
   });
   tap("kbBtn", () => {
+    if (live) { $("typebox").hidden = !$("typebox").hidden; showSend(typing()); if (typing()) $("typed").focus(); return; }
     $("typebox").hidden = !$("typebox").hidden;
     if (typing()) { clearTimeout(silenceT); clearTimeout(idleT); showSend(myTurn); $("typed").focus(); status("Type your answer, then press Send."); }
     else { showSend(false); if (myTurn && heard()) armSilence(); }
   });
   tap("capBtn", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
   tap("repBtn", async () => {
+    if (live) { live.sendText("(Please repeat your last question, a little more simply.)"); return; }
     if (!current || !myTurn) return;
     const q = phase === "follow" ? current.followUp : current.q;
     stopListening(); showSend(false);
