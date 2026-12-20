@@ -207,17 +207,18 @@
     const teamName = {software: "software", embedded: "embedded software", mech: "mechanical", elec: "hardware", aero: "aerospace", civil: "structural engineering", chem: "process engineering", data: "data science", general: ""}[r] || "";
     const pick = (map, d) => map[ind] || d;
     const dev = {
-      software: pick({semi: "embedded software engineer", auto: "embedded software engineer", robotics: "robotics software engineer", defense: "flight software engineer", tech: "senior backend engineer", consult: "quant developer", korea: "backend software engineer"}, "senior software engineer"),
+      software: pick({semi: "embedded software engineer", auto: "embedded software engineer", robotics: "robotics software engineer", defense: "flight software engineer", tech: "senior backend engineer", consult: "quant developer", industrial: "automation software engineer", medtech: "software engineer for medical devices"}, "senior software engineer"),
       embedded: pick({semi: "firmware engineer", auto: "embedded software engineer", robotics: "robotics firmware engineer", defense: "flight software engineer", energy: "controls firmware engineer", tech: "firmware engineer"}, "embedded software engineer"),
-      mech: pick({semi: "thermal-mechanical engineer", auto: "vehicle structures engineer", defense: "mechanical design engineer", energy: "thermal systems engineer", robotics: "mechatronics engineer", tech: "product design engineer", korea: "mechanical design engineer"}, "mechanical design engineer"),
-      elec: pick({semi: "analog circuit design engineer", auto: "power electronics engineer", energy: "power electronics engineer", robotics: "embedded hardware engineer", defense: "RF and avionics engineer", tech: "hardware engineer"}, "electrical design engineer"),
+      mech: pick({semi: "thermal-mechanical engineer", auto: "vehicle structures engineer", defense: "mechanical design engineer", energy: "thermal systems engineer", robotics: "mechatronics engineer", tech: "product design engineer", industrial: "manufacturing engineer", medtech: "R&D engineer", build: "mechanical engineer"}, "mechanical design engineer"),
+      elec: pick({semi: "analog circuit design engineer", auto: "power electronics engineer", energy: "power electronics engineer", robotics: "embedded hardware engineer", defense: "RF and avionics engineer", tech: "hardware engineer", industrial: "controls engineer", medtech: "electrical design engineer"}, "electrical design engineer"),
       aero: pick({defense: "propulsion engineer"}, "structures and loads engineer"),
-      civil: "structural engineer", chem: pick({semi: "process integration engineer", energy: "battery materials engineer"}, "process engineer"),
+      civil: pick({build: "project engineer"}, "structural engineer"), chem: pick({semi: "process integration engineer", energy: "battery materials engineer"}, "process engineer"),
       data: pick({consult: "quantitative researcher"}, "data scientist"), general: ""
     }[r] || "senior engineer";
     const mgr = r === "general" ? "hiring manager" : (r === "data" ? "data science manager" : "engineering manager");
     const where = co ? `${poss(co)} ${teamName ? teamName + " " : ""}team` : (teamName ? `a ${teamName} team` : "the team");
-    return {maya: `the ${mgr} for ${where}`, dev: `a ${dev} on the team`, devShort: dev};
+    const an = /^(?:[aeiou]|R&D|RF\b|FPGA|HR\b)/i.test(dev) ? "an" : "a";
+    return {maya: `the ${mgr} for ${where}`, dev: `${an} ${dev} on the team`, devShort: dev};
   }
 
   /* Build the interview plan. */
