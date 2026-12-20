@@ -235,8 +235,17 @@
       ? `Hi! Thanks for joining. I'm Maya, an AI interviewer, and today I'm playing ${ps.maya}. This is Dev, also AI, playing ${ps.dev}. How's your day going?`
       : `Hi! Thanks for joining. I'm Maya, an AI interviewer, and today I'm playing ${ps.maya}. How's your day going?`});
     plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
+    /* fmt is the company's real interview format from candidate reports:
+       beh = behavioral only, tech = straight technical, proj = deep dive into your projects, mixed = some of each. */
+    const fmt = opts.fmt || (opts.behHeavy ? "beh-lean" : "mixed");
+    const mins = opts.minutes || 45;
     if (general) plan.push({kind: "goal", who: lead, q: "What kind of role are you hoping to land next, and why that one?"});
-    else plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
+    else if (fmt !== "tech" && fmt !== "code") plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
+    if (fmt === "proj" && opts.role !== "general") {
+      plan.push({kind: "resume", who: tech, q: "Pick the most technical project you've worked on. Walk me through it from the problem to the result, and tell me exactly which parts you did yourself.", f: "Why did you choose that design over the other options you had?"});
+      plan.push({kind: "resume", who: tech, q: "In that project, what number or measurement told you it was working? How did you get it?", f: "What broke along the way, and how did you find the cause?"});
+      plan.push({kind: "resume", who: tech, q: "If you had to build it again with half the budget and half the time, what would you change?", f: "What would you refuse to cut, and why?"});
+    }
     const ng = opts.level === "ng";
     if (ng && opts.present && opts.role !== "general")
       plan.push({kind: "resume", who: lead, q: "We'd like a short presentation on the project you're proudest of, about five minutes: the problem, your design and why, how you tested it, and what you'd change. Take it away whenever you're ready.", f: "What was the biggest trade-off you made, and what data backed it up?"});
@@ -247,16 +256,19 @@
       else if (r.roles[0]) plan.push({kind: "resume", who: lead, q: `Tell me about your work as ${r.roles[0].replace(/,\s*/, " at ")}. What did you work on?`, f: "What was the result of your work there?"});
       else if (r.skills[0]) plan.push({kind: "resume", who: tech, q: `You list ${r.skills[0]} on your resume. Tell me about a time you actually used it.`, f: "What would you do differently if you did it again?"});
     }
-    if (opts.role !== "general") {
+    if (opts.role !== "general" && fmt !== "beh") {
       const coding = (opts.role === "software" || opts.role === "data") && root.SPCode && root.SPCode.problems.length;
       const bankAll = (SP.bank && SP.bank[opts.role]) || [];
       /* concept questions: different topics, with one that fits the company's industry when there is one */
-      const shuffled = pick(bankAll.filter(q => !q.ind || !opts.industry || q.ind.includes(opts.industry)), bankAll.length, seed + 11);
+      let shuffled = pick(bankAll.filter(q => !q.ind || !opts.industry || q.ind.includes(opts.industry)), bankAll.length, seed + 11);
+      /* topics the company is known to ask about come first */
+      const tre = opts.topics && opts.topics.length ? new RegExp(opts.topics.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i") : null;
+      if (tre) shuffled = shuffled.filter(q => tre.test(q.t) || tre.test(q.q)).concat(shuffled.filter(q => !(tre.test(q.t) || tre.test(q.q))));
       const fit = shuffled.filter(q => q.ind && opts.industry && q.ind.includes(opts.industry));
       /* how many technical questions fit the call: about 5 minutes each, about 20 for a coding problem */
-      const mins = opts.minutes || 45;
-      let nTech = coding ? Math.max(1, Math.round((mins - 15 - 20) / 6)) : Math.max(3, Math.round((mins - 15 - (ng && opts.present ? 8 : 0)) / 5));
-      if (opts.behHeavy) nTech = Math.max(2, Math.round(nTech / 2));
+      const overhead = fmt === "tech" ? 7 : fmt === "proj" ? 27 : 15;
+      let nTech = coding ? Math.max(1, Math.round((mins - overhead - 20) / 6)) : Math.max(fmt === "proj" ? 1 : 3, Math.round((mins - overhead - (ng && opts.present ? 8 : 0)) / 5));
+      if (fmt === "beh-lean") nTech = Math.max(2, Math.round(nTech / 2));
       const nWorked = coding ? 0 : (nTech >= 5 ? 2 : 1);
       const nConcepts = Math.max(1, nTech - nWorked - 1);
       const concepts = [];
@@ -284,9 +296,18 @@
       if (worked2) techItems.push(worked2);
       concepts.slice(2).forEach(q => techItems.push(asTech(q)));
       if (!techItems.length) pick(role.qs || [], 2, seed).forEach(t => techItems.push(Object.assign({kind: "tech", who: tech}, t)));
-      techItems.forEach(t => plan.push(t));
+      /* a straight technical call keeps going with field questions until the time is used */
+      if (fmt === "tech" && !coding && techItems.length < nTech) {
+        const extra = concepts.length < bankAll.length ? shuffled.filter(q => !concepts.includes(q)).slice(0, nTech - techItems.length) : [];
+        extra.forEach(q => techItems.push(asTech(q)));
+      }
+      techItems.slice(0, fmt === "tech" ? Math.max(nTech, techItems.length) : techItems.length).forEach(t => plan.push(t));
     }
-    pick(SP.behavioral, opts.role === "general" || opts.behHeavy ? 3 : ((opts.minutes || 45) >= 55 ? 2 : 1), seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
+    if (fmt === "beh" && opts.role !== "general")
+      plan.push({kind: "resume", who: lead, q: "Tell me about the project on your resume you're proudest of. What was your part, and what did you learn?", f: "What would your teammates say you did best on it?"});
+    const nBeh = fmt === "tech" || fmt === "code" ? 0 : fmt === "beh" ? Math.min(8, Math.max(3, Math.round((mins - 14) / 5))) :
+      (opts.role === "general" || fmt === "beh-lean") ? 3 : fmt === "proj" ? 1 : (mins >= 55 ? 2 : 1);
+    pick(SP.behavioral, nBeh, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
     plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});
     return plan;
   }
