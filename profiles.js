@@ -427,5 +427,341 @@ window.SP_PROFILES = {
    "src": "Full time loops add more rounds of probability, markets games and a final behavioral chat.",
    "pres": false
   }
+ },
+ "McKinsey": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Case interview|Personal experience|Market sizing",
+  "n": "Each interview pairs a 40 minute interviewer-led case (structure, numbers, charts, a recommendation) with a 15 to 20 minute personal experience story about leadership or impact. Dig deep into one story rather than many.",
+  "src": "Candidate reports (90 business analyst intern reports on Glassdoor) describe an online problem solving game, then rounds of interviews that each pair a 40 to 45 minute case with a 15 to 20 minute fit story.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "Full time reports describe two rounds of case plus fit interviews, the last with partners.",
+   "pres": false
+  }
+ },
+ "BCG": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Case interview|Market sizing|Probability",
+  "n": "Mostly case: about 30 minutes on one case with market sizing or a bit of probability, plus a short 15 minute behavioral part.",
+  "src": "Candidate reports (257 summer associate reports on Glassdoor) describe three rounds, each a short behavioral part then a longer case, sometimes after a timed online case.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe the same case plus behavioral structure over two to three rounds.",
+   "pres": false
+  }
+ },
+ "Bain": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Case interview|Profitability|Why Bain",
+  "n": "Case focused with only one or two fit questions (why Bain, why consulting). The interviewer guides the case and gives time for math; expect profitability and new market cases.",
+  "src": "Candidate reports (246 associate consultant intern reports on Glassdoor) describe a first round of two cases with different consultants, then a final round of about 45 minute cases with very few behavioral questions.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe the same two round case process.",
+   "pres": false
+  }
+ },
+ "JPMorgan": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Why banking|Markets|Teamwork",
+  "n": "Mostly behavioral: why JPMorgan, why banking, teamwork and problem solving, plus one question on current markets and a light technical or two.",
+  "src": "Candidate reports (224 summer analyst reports on Glassdoor) describe a recorded video round of mostly behavioral questions, then a Superday of short interviews that stay mostly behavioral with a markets question.",
+  "ng": {
+   "f": "mixed",
+   "d": 30,
+   "src": "Full time analyst reports add more technical finance questions.",
+   "pres": false
+  }
+ },
+ "Goldman Sachs": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Behavioral|Valuation basics|Commercial awareness",
+  "n": "A fast, conversational 20 to 30 minute interview mixing behavioral and competency questions with finance technicals and some market awareness. Depth depends on the interviewer.",
+  "src": "Candidate reports (20 investment banking summer analyst reports on Glassdoor) describe a first round, then a Superday of quick back to back interviews mixing behavioral and technical finance questions.",
+  "ng": {
+   "f": "mixed",
+   "d": 30,
+   "src": "Full time reports describe the same Superday style with more technical depth.",
+   "pres": false
+  }
+ },
+ "Morgan Stanley": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Why Morgan Stanley|Market trends|Teamwork",
+  "n": "Mostly behavioral and personality questions, with questions on Morgan Stanley itself, challenges it faces, and basic market awareness.",
+  "src": "Candidate reports (480 summer analyst reports on Glassdoor) describe online tests and a recorded video round, then a video interview and a Superday that are mostly behavioral with some market questions.",
+  "ng": {
+   "f": "mixed",
+   "d": 30,
+   "src": "Full time reports add more technical finance questions.",
+   "pres": false
+  }
+ },
+ "Optiver": {
+  "f": "tech",
+  "d": 45,
+  "p": false,
+  "t": "Market making|Expected value|Mental math",
+  "n": "Technical rounds on market making, expected value and fast mental math. Give ranges on estimates and make quick markets. A separate short HR chat covers motivation for trading.",
+  "src": "Candidate reports (50 trading intern reports on Glassdoor) describe timed online math and estimation games, a behavioral HR call, then technical rounds on market making, expected value and mental math.",
+  "ng": {
+   "f": "tech",
+   "d": 60,
+   "src": "Full time reports describe the same tests with a longer final round.",
+   "pres": false
+  }
+ },
+ "Deloitte": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Case interview|Behavioral|Technology case",
+  "n": "Short back to back sessions: a case, a behavioral interview, and sometimes a technology case. Keep each part conversational.",
+  "src": "Candidate reports (32 consulting intern reports on Glassdoor) describe back to back 30 minute interviews, one case, one behavioral and sometimes a technical case.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe a similar case plus behavioral final round.",
+   "pres": false
+  }
+ },
+ "Susquehanna (SIG)": {
+  "f": "tech",
+  "d": 45,
+  "p": false,
+  "t": "Probability|Expected value|Game theory",
+  "n": "Mostly probability and expected value problems, with a few questions about the candidate's background. Think out loud and check edge cases.",
+  "src": "Candidate reports (27 quant trading intern reports on Glassdoor) describe a timed probability test, sometimes a coding test, a phone screen, then interviews mixing expected value problems with a few behavioral questions.",
+  "ng": {
+   "f": "tech",
+   "d": 60,
+   "src": "Full time reports describe a longer in person final round of technical interviews.",
+   "pres": false
+  }
+ },
+ "Blackstone": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Background|Why private markets|Valuation basics",
+  "n": "Mostly behavioral and fit: background, school involvement, why Blackstone, with one or two technical finance questions.",
+  "src": "Candidate reports (15 summer analyst reports on Glassdoor) describe game assessments and a recorded video, then an interview mostly on background with a couple of technical questions; the final Superday is more technical.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Superday reports are described as highly technical.",
+   "pres": false
+  }
+ },
+ "Oliver Wyman": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Case interview|Resume walkthrough|Math",
+  "n": "Mostly cases, often two back to back, plus a short resume or behavioral interview.",
+  "src": "Only a few candidate reports (6 summer consultant reports on Glassdoor) describe two rounds of case interviews with a resume or behavioral interview, the final round with several cases back to back.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "Full time reports describe the same case plus resume structure.",
+   "pres": false
+  }
+ },
+ "Pratt & Whitney": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Why Pratt & Whitney|Past projects|Teamwork",
+  "n": "Short, friendly and mostly behavioral: why Pratt & Whitney, teamwork, and a walk through past technical projects. Occasionally a larger panel.",
+  "src": "Candidate reports (31 intern reports on Glassdoor) describe one or two relaxed 30 minute interviews, mostly behavioral with some questions on past projects.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add a few technical questions on the role.",
+   "pres": false
+  }
+ },
+ "Stryker": {
+  "f": "beh",
+  "d": 60,
+  "p": false,
+  "t": "Behavioral stories|Teamwork|Medical device interest",
+  "n": "Behavioral interviews of up to an hour with team members. Ask for detailed STAR stories; software roles may add data structure questions.",
+  "src": "Candidate reports (142 intern reports on Glassdoor) describe a phone screen, then back to back hour long behavioral interviews with team members; software roles add some data structure questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 60,
+   "src": "New grad program reports add technical questions and sometimes a presentation.",
+   "pres": false
+  }
+ },
+ "Cummins": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Engineering approach|Taking responsibility|Project presentation",
+  "n": "General questions first, then a couple of technical questions where the approach matters more than the exact answer, plus one or two behavioral questions. Some sites ask for a short presentation about yourself and a project.",
+  "src": "Only a few candidate reports (9 engineering intern reports on Glassdoor) describe a 45 minute call with general questions, two technical questions focused on approach, and a behavioral question, sometimes with short presentations.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe a similar mix with a project presentation.",
+   "pres": true
+  }
+ },
+ "Toyota": {
+  "f": "beh",
+  "d": 45,
+  "p": true,
+  "t": "School projects|Failures|Working with peers",
+  "n": "Mostly STAR behavioral questions, often from a panel: school projects, challenges, failures, working with peers and interest in Toyota.",
+  "src": "Candidate reports (28 Toyota North America intern reports on Glassdoor) describe panel and one on one interviews that are mostly STAR behavioral questions about projects and teamwork.",
+  "ng": {
+   "f": "beh",
+   "d": 45,
+   "src": "New grad reports also describe behavioral panel interviews.",
+   "pres": false
+  }
+ },
+ "Netflix": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "Coding|System design|Past projects",
+  "n": "About an hour per round: a coding problem at a medium level, then talk through a system design such as a recommendation service, and discuss past projects.",
+  "src": "Only a few candidate reports (5 intern reports on Glassdoor) describe an online test, hour long coding rounds, a system design round and a hiring manager chat about past projects.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe several coding rounds plus system design.",
+   "pres": false
+  }
+ },
+ "Boston Scientific": {
+  "f": "beh",
+  "d": 30,
+  "p": true,
+  "t": "Teamwork|Culture fit|Resume skills",
+  "n": "Behavioral and team focused: teamwork, conflict, culture fit and the skills listed on the resume. Short panel format.",
+  "src": "Only a few candidate reports (5 engineering intern reports on Glassdoor) describe short behavioral interviews, sometimes a 20 minute panel, about teamwork and resume skills.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add some role technical questions.",
+   "pres": false
+  }
+ },
+ "Collins Aerospace": {
+  "f": "beh",
+  "d": 30,
+  "p": true,
+  "t": "Past projects|Teamwork|Work style",
+  "n": "Mostly behavioral: past projects and how they went, familiarity with tools, teamwork and work style. Little technical depth.",
+  "src": "Candidate reports (14 intern reports on Glassdoor) describe panel or one on one interviews that are mostly behavioral about projects and teamwork.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add a few technical questions.",
+   "pres": false
+  }
+ },
+ "Gulfstream": {
+  "f": "beh",
+  "d": 60,
+  "p": true,
+  "t": "Career goals|Leadership projects|Resume",
+  "n": "A panel of team members taking turns with behavioral and personal questions: career goals, leadership in school projects, and the resume.",
+  "src": "Candidate reports (12 intern reports on Glassdoor) describe a phone call then a panel of engineers or team members, about an hour, with behavioral questions and no technical problems.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 60,
+   "src": "New grad reports add some technical questions on the role.",
+   "pres": false
+  }
+ },
+ "Lucid": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": false,
+  "t": "Resume projects|Prior experience|Interest in EVs",
+  "n": "Mostly behavioral with deep dives into resume projects and prior experience, plus why this role. Some candidates prepare a short presentation.",
+  "src": "Candidate reports (10 intern reports on Glassdoor) describe a recruiter screen, then one or two rounds with the hiring manager and team, mostly behavioral with project deep dives.",
+  "ng": {
+   "f": "proj",
+   "d": 60,
+   "src": "New grad reports mention a project presentation and more technical questions.",
+   "pres": true
+  }
+ },
+ "Rocket Lab": {
+  "f": "proj",
+  "d": 45,
+  "p": false,
+  "t": "Project presentation|Sensors and measurement|Brain teasers",
+  "n": "Very technical. The candidate presents a personal technical project and defends what they would change, then gets hands on technical questions and brain teasers, such as how to measure tank pressure remotely and the tradeoffs.",
+  "src": "Only a few candidate reports (5 intern reports on Glassdoor) describe a very technical interview with a project presentation, technical questions and brain teasers.",
+  "ng": {
+   "f": "proj",
+   "d": 60,
+   "src": "New grad reports describe the same project plus technical format with the team.",
+   "pres": true
+  }
+ },
+ "Parker Hannifin": {
+  "f": "beh",
+  "d": 45,
+  "p": true,
+  "t": "School projects|Why Parker|Teamwork",
+  "n": "Mostly behavioral, sometimes from a large panel of managers and engineers: walk through school projects and your part in them, why Parker, and teamwork examples.",
+  "src": "Candidate reports (9 engineering intern reports on Glassdoor) describe one mostly behavioral interview, sometimes with a six person panel, about projects and teamwork.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Leadership program reports add some technical questions.",
+   "pres": false
+  }
+ },
+ "Cisco": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Java and C++|Testing and debugging|Why Cisco",
+  "n": "One HR style chat on background and fit, then a technical round with a manager: language differences such as Java versus C++, writing tests and fixing bugs in code.",
+  "src": "Candidate reports (78 software intern reports on Glassdoor) describe a coding test, an HR round on background and fit, and a technical round on programming basics, testing and debugging.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports describe two or three technical rounds plus behavioral.",
+   "pres": false
+  }
+ },
+ "Analog Devices": {
+  "f": "proj",
+  "d": 30,
+  "p": false,
+  "t": "Circuit design choices|Coursework|Lab automation",
+  "n": "Resume driven: why you made each design decision in your projects, how you chose component values, coursework, and for some teams how to automate lab tests and debug odd results. Interviewers correct mistakes on the spot.",
+  "src": "Candidate reports (25 intern reports on Glassdoor) describe short interviews mixing behavioral questions with technical questions on resume projects, circuit design choices and coursework.",
+  "ng": {
+   "f": "proj",
+   "d": 45,
+   "src": "New grad reports describe several technical interviews with the team.",
+   "pres": false
+  }
  }
 };
