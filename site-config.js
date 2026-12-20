@@ -4,7 +4,7 @@
    liveModel is the Gemini Live model name shown in Google AI Studio.
    Leave liveUrl empty and interviews use the standard browser voice. */
 window.SP_CONFIG = {
-  liveUrl: "",
+  liveUrl: "wss://shearpoint-live.stockrush-daily.workers.dev/live",
   liveModel: "gemini-3.8-live",
   liveVoice: "Aoede"
 };
