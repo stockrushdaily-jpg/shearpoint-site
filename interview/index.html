@@ -263,12 +263,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js?v=20261220e"></script>
-<script src="../questions.js?v=20261220e"></script>
-<script src="code.js?v=20261220e"></script>
-<script src="engine.js?v=20261220e"></script>
-<script src="../site-config.js?v=20261220e"></script>
-<script src="live.js?v=20261220e"></script>
+<script src="../data.js?v=20261220f"></script>
+<script src="../questions.js?v=20261220f"></script>
+<script src="code.js?v=20261220f"></script>
+<script src="engine.js?v=20261220f"></script>
+<script src="../site-config.js?v=20261220f"></script>
+<script src="live.js?v=20261220f"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -286,7 +286,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   const findCo = name => SP.companies.find(c => c.n.toLowerCase() === String(name || "").trim().toLowerCase());
   const showCo = () => {
     const c = findCo($("co").value);
-    $("coInfo").textContent = c ? `${c.w}. ${SP.industries[c.i].format}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
+    $("coInfo").textContent = c ? `${c.w}. Practice call: ${c.len}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
   };
   $("co").addEventListener("input", () => {
     showCo();
@@ -420,7 +420,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   let plan = [], idx = 0, results = [], current = null, rec = null, listening = false, micMuted = false, inCall = false, restarts = 0;
   let finalText = "", startedAt = 0, phase = "main", callStart = 0, timerId = null, capsOn = true, camStream = null;
   const log = [];
-  let codeItem = null;
+  let codeItem = null, callMins = 30, wrapT = null;
   const CODE = window.SPCode;
   const padApi = CODE ? CODE.pad({
     onToggle: on => { $("call").classList.toggle("coding", on); $("codeBtn").classList.toggle("on", on); $("codeBtn").setAttribute("aria-label", on ? "Hide the code pad" : "Open the code pad"); },
@@ -543,6 +543,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   async function next() {
     if (!inCall) return;
     if (idx >= plan.length) return finish();
+    if (callStart && plan[idx].kind !== "closing" && Date.now() - callStart > (callMins - 3) * 60000) {
+      const ci = plan.findIndex(p => p.kind === "closing");
+      if (ci > idx) { idx = ci; plan[idx].pre = "We're almost out of time, so let's wrap up there. "; }
+    }
     current = plan[idx]; phase = "main";
     current.answer = ""; current.secs = 0;
     const lead = current.pre || "";
@@ -550,6 +554,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   }
 
   const ACKS = ["Got it. ", "Okay, thanks. ", "That makes sense. ", "Thanks for sharing that. ", "Nice. ", "Okay, great. ", "I like that. "];
+  let lastAnswer = "";
+  const R = () => E.react ? E.react(current, lastAnswer, ackN++) : ACKS[ackN++ % ACKS.length];
   let ackN = 0;
   async function answered() {
     if (!inCall || !current || !myTurn) return;
@@ -576,15 +582,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       if (fu) { phase = "follow"; current.followUp = fu; return ask(current, fu); }
     }
     results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)});
+    lastAnswer = current.answer;
     idx++;
     if (current.kind === "small" && plan[idx]) plan[idx].pre = /\b(bad|tired|stressed|exhausted|rough|not (good|great|well)|meh|terrible|awful)\b/i.test(text) ? "Sorry to hear that. We'll keep this relaxed. " : "Glad to hear it. ";
     else if (plan[idx] && !plan[idx].pre) {
       const nx = plan[idx];
-      if (nx.who !== current.who && nx.kind === "tech") { await say(current.who, ACKS[ackN++ % ACKS.length] + "Dev, do you want to take the next one?"); nx.pre = "Sure. I've got a technical one for you. "; }
-      else if (nx.who !== current.who) { await say(current.who, ACKS[ackN++ % ACKS.length].trim()); nx.pre = nx.who === "Maya" ? "Thanks, Dev. Let's switch gears a little. " : (nx.kind === "resume" ? "Thanks, Maya. I was looking at your resume. " : "Thanks, Maya. "); }
-      else if (nx.kind === "tech" && current.kind === "tech") nx.pre = ACKS[ackN++ % ACKS.length] + "Here's another one. ";
+      if (nx.who !== current.who && nx.kind === "tech") { await say(current.who, R() + "Dev, do you want to take the next one?"); nx.pre = "Sure. I've got a technical one for you. "; }
+      else if (nx.who !== current.who) { await say(current.who, R().trim()); nx.pre = nx.who === "Maya" ? "Thanks, Dev. Let's switch gears a little. " : (nx.kind === "resume" ? "Thanks, Maya. I was looking at your resume. " : "Thanks, Maya. "); }
+      else if (nx.kind === "tech" && current.kind === "tech") nx.pre = R() + ["Here's another one. ", "Okay, next one. ", "Let's switch topics a bit. ", "Let's try a different one. "][ackN % 4];
       else if (nx.kind === "closing") nx.pre = "Great. ";
-      else nx.pre = ACKS[ackN++ % ACKS.length];
+      else nx.pre = R();
       if (!inCall) return;
     }
     if (current.kind === "closing") {
@@ -600,7 +607,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     $("call").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
     try { stopListening(); } catch (_) {}
     try { if (TTS) speechSynthesis.cancel(); } catch (_) {}
-    clearInterval(timerId);
+    clearInterval(timerId); clearTimeout(wrapT);
     try { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } } catch (_) {}
     if (padApi) padApi.hide();
     const sum = E.summarize(results);
@@ -681,7 +688,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     showSend(false); liveMuted = false;
     live = SPLive.start({
       url: CFG.liveUrl, model: CFG.liveModel, voices: {Maya: CFG.liveVoice || "Aoede", Dev: CFG.liveVoiceDev || "Puck"},
-      panel: meta.panel, plan, company: meta.company, industry: meta.industry, role: meta.role, general: meta.general, roleName: meta.roleName, resume,
+      panel: meta.panel, plan, company: meta.company, industry: meta.industry, role: meta.role, general: meta.general, roleName: meta.roleName, minutes: meta.minutes, resume,
       isMuted: () => liveMuted,
       onReady: () => {},
       onStatus: t => status(t),
@@ -730,7 +737,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     await sleep(900);
     $("lobby").hidden = true; $("lobby").querySelector(".ldots").hidden = false;
     callStart = Date.now(); clearInterval(timerId);
-    timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+    const mm = x => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+    timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${mm(s)} / ${mm(callMins * 60)}`; }, 1000);
+    clearTimeout(wrapT);
+    if (live) wrapT = setTimeout(() => { if (live) live.note("(Time check: about five minutes are left in the scheduled call. Finish the current question, then go to your closing.)", false); }, Math.max(60, callMins * 60 - 300) * 1000);
   }
 
   /* buttons: work by tap or click, and never break the call on an error */
@@ -753,12 +763,13 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     const role = $("role").value;
     showParsed();
     const panel = !!(c && c.p) && role !== "general";
-    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now()});
+    callMins = c ? c.d : 30;
+    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now(), minutes: callMins, behHeavy: !!(c && c.beh)});
     idx = 0; results = []; log.length = 0; micMuted = !useVoice();
     $("micBtn").classList.toggle("off", micMuted);
-    $("callTitle").textContent = `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} interview`;
+    $("callTitle").textContent = SP.internTitle ? SP.internTitle(c ? c.n : (typedCo || "General"), role) : `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} internship interview`;
     inCall = true;
-    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: SP.roles[role].name, panel, title: $("callTitle").textContent};
+    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: (SP.roles[role].t || SP.roles[role].name) + " internship", panel, minutes: callMins, title: $("callTitle").textContent};
     $("tDev").hidden = !panel;
     codeItem = plan.find(p => p.kind === "code") || null;
     $("codeBtn").hidden = !codeItem;

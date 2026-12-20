@@ -61,6 +61,29 @@
     return null;
   }
 
+  /* A short, human reaction to what they just said, before the next question. n varies the wording. */
+  function react(item, text, n) {
+    const t = String(text || ""), low = t.toLowerCase(), w = words(t).length;
+    const v = arr => arr[Math.abs(n || 0) % arr.length];
+    const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+    if (/\b(not sure|i don'?t know|no idea|i guess|nervous|blanked|blanking|forgot)\b/.test(low) || (w < 8 && item.kind !== "small"))
+      return v(["No worries, that one's tricky on the spot. ", "That's okay. Honestly, thinking out loud like that is what we want to hear. ", "All good, it's a hard one. "]);
+    if (item.kind === "tech" || item.kind === "code") {
+      const hits = keywordHits(t, item.k);
+      if (hits.length >= 3) return v(["Ha, okay, you clearly know this one. ", `Nice, I like that you brought up ${hits[0]}. `, "That's a really clean answer. "]);
+      if (hits.length === 2) return v(["Yeah, that's a solid way to think about it. ", `Good, ${hits[0]} is exactly the right place to start. `, "Nice, that's pretty much how I'd explain it too. "]);
+      if (hits.length === 1) return v(["Okay, you're on the right track. ", "Good start, I see where you're going. ", "Okay, that's part of it. "]);
+      return v(["Okay, thanks for walking me through your thinking. ", "Fair enough. We'll go over that one in your feedback. ", "Got it, thanks for giving it a shot. "]);
+    }
+    const tp = topic(t);
+    if (item.kind === "resume" || item.kind === "about")
+      return tp ? v([`${cap(tp)} sounds like a really fun project. `, `Oh nice, ${tp} sounds cool. `, `I'd love to hear more about ${tp} sometime. `]) : v(["Oh nice, that's a great background. ", "That's really cool. ", "Love that. "]);
+    if (item.kind === "why" || item.kind === "goal") return v(["That's a great reason, and it sounds genuine. ", "I like that. ", "That makes a lot of sense. "]);
+    if (item.kind === "behavioral")
+      return starParts(t).result ? v(["That's a great outcome. ", "Nice, that sounds hard but worth it. ", "I like how that turned out. "]) : v(["Thanks for sharing that. Those aren't always easy to talk about. ", "Got it, that sounds like a tough spot. "]);
+    return v(["Got it. ", "Okay, thanks. "]);
+  }
+
   /* React to what the candidate said like a real interviewer: answer their question, or probe a weak answer.
      Returns {say, again} where again means "ask them to answer again" instead of a follow-up, or null. */
   function coach(item, text, phase) {
@@ -214,18 +237,26 @@
       /* concept questions: different topics, with one that fits the company's industry when there is one */
       const shuffled = pick(bankAll.filter(q => !q.ind || !opts.industry || q.ind.includes(opts.industry)), bankAll.length, seed + 11);
       const fit = shuffled.filter(q => q.ind && opts.industry && q.ind.includes(opts.industry));
+      /* how many technical questions fit the call: about 5 minutes each, about 20 for a coding problem */
+      const mins = opts.minutes || 45;
+      let nTech = coding ? Math.max(1, Math.round((mins - 15 - 20) / 6)) : Math.max(3, Math.round((mins - 15) / 5));
+      if (opts.behHeavy) nTech = Math.max(2, Math.round(nTech / 2));
+      const nWorked = coding ? 0 : (nTech >= 5 ? 2 : 1);
+      const nConcepts = Math.max(1, nTech - nWorked - 1);
       const concepts = [];
       if (fit[0]) concepts.push(fit[0]);
-      for (const q of shuffled) { if (concepts.length >= (coding ? 2 : 3)) break; if (!concepts.includes(q) && !concepts.some(c => c.t === q.t)) concepts.push(q); }
+      for (const q of shuffled) { if (concepts.length >= nConcepts) break; if (!concepts.includes(q) && !concepts.some(c => c.t === q.t)) concepts.push(q); }
+      for (const q of shuffled) { if (concepts.length >= nConcepts) break; if (!concepts.includes(q)) concepts.push(q); }
       const asTech = q => ({kind: "tech", who: tech, q: q.q, k: q.k, a: q.a, f: q.f, topic: q.t});
-      let worked = null;
+      let worked = null, worked2 = null;
       if (coding) {
         const cp = pick(root.SPCode.problems, 1, seed + 5)[0];
         worked = {kind: "code", who: tech, prob: cp, k: cp.k, q: `Let's do a coding problem. I've put it in the code pad on your screen. ${cp.say} Talk me through your idea first, then code it in any language you like.`, f: "What's the time and space complexity of your solution?"};
       } else {
         const probs = (SP.problems || []).filter(p => p.r === opts.role);
-        const prob = pick(probs, 1, seed + 3)[0];
-        if (prob) worked = {kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?", topic: prob.t};
+        const two = pick(probs, nWorked, seed + 3);
+        const asWorked = prob => prob ? {kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?", topic: prob.t} : null;
+        worked = asWorked(two[0]); worked2 = asWorked(two[1]);
       }
       const indQ = ind ? pick(ind.qs, 1, seed)[0] : null;
       const techItems = [];
@@ -233,15 +264,16 @@
       if (worked) techItems.push(worked);
       if (concepts[1]) techItems.push(asTech(concepts[1]));
       if (indQ) techItems.push(Object.assign({kind: "tech", who: tech}, indQ));
+      if (worked2) techItems.push(worked2);
       concepts.slice(2).forEach(q => techItems.push(asTech(q)));
       if (!techItems.length) pick(role.qs || [], 2, seed).forEach(t => techItems.push(Object.assign({kind: "tech", who: tech}, t)));
       techItems.forEach(t => plan.push(t));
     }
-    pick(SP.behavioral, opts.role === "general" ? 3 : 1, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
+    pick(SP.behavioral, opts.role === "general" || opts.behHeavy ? 3 : ((opts.minutes || 45) >= 55 ? 2 : 1), seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
     plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});
     return plan;
   }
 
-  const api = {buildPlan, personas, followUp, coach, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
+  const api = {buildPlan, personas, followUp, coach, react, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
   if (typeof module !== "undefined") module.exports = api; else root.SPEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
