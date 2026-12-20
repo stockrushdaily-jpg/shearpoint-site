@@ -165,17 +165,28 @@ window.SP = (() => {
     "BCG": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."},
     "Bain": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."}
   };
-  const lenNote = (d, p, beh, src, i) => `About ${d} minutes${p ? " with a panel" : ""}, ${i === "consult" ? "mostly a case interview with a few fit questions" : i === "finance" ? "fit questions plus finance or math questions" : beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral"}. ${src || "Estimated from similar companies."}`;
+  /* Real interview format per company, from what candidates report on Glassdoor, Reddit and similar sites (Dec 2026).
+     f: beh = behavioral only, tech = straight technical, proj = mostly a deep dive into your projects, mixed = some of each.
+     d: minutes. p: panel. t: topics they ask about (matched against the question bank). n: note for the AI interviewer.
+     src: what the reports say, in our words. ng: the same for new grad (full-time) roles. Written in our own words. */
+  const PROFILE = (typeof window !== "undefined" && window.SP_PROFILES) || {};
+  const FMT_TEXT = {beh: "behavioral questions only", tech: "technical questions only, start to finish", proj: "mostly a deep dive into your own projects, then a few technical questions", code: "mostly coding"};
+  const lenNote = (d, p, beh, src, i, fmt, rep) => `About ${d} minutes${p ? " with a panel" : ""}, ${FMT_TEXT[fmt] || (i === "consult" ? "mostly a case interview with a few fit questions" : i === "finance" ? "fit questions plus finance or math questions" : beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral")}. ${src || ""}${rep ? "" : (src ? " " : "") + "Few public reports for this company, so this is estimated from similar companies."}`;
   const R = (c, r) => Object.assign(c, {r});
   const C = (n, i, w) => {
-    const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i];
-    const f = INFO[n] || {};
-    const d = f.d || DUR_BY_IND[i] || 30;
-    const g = NG[n] || {};
-    const beh = f.beh != null ? !!f.beh : !!BEH_BY_IND[i];
-    const ngd = g.d || NG_BY_IND[i] || 45, ngbeh = g.beh != null ? g.beh : beh;
-    return {n, i, w, p, d, beh, len: lenNote(d, p, beh, f.src, i),
-      ng: {d: ngd, beh: ngbeh, pres: !!g.pres, len: lenNote(ngd, p, ngbeh, g.src, i)}, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
+    const P = PROFILE[n] || {}, PG = P.ng || {};
+    const f = Object.assign({}, INFO[n] || {}, P.src ? {src: P.src} : {}), g = Object.assign({}, NG[n] || {}, PG.src ? {src: PG.src} : {});
+    const p = P.p != null ? P.p : n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i];
+    const d = P.d || f.d || DUR_BY_IND[i] || 30;
+    const fmt = P.f || (f.beh ? "beh-lean" : null);
+    const beh = fmt === "beh" || fmt === "beh-lean" || (fmt == null && (f.beh != null ? !!f.beh : !!BEH_BY_IND[i]));
+    const rep = !!(P.src || (f.src && !/^Estimated/.test(f.src)));
+    const ngd = PG.d || g.d || NG_BY_IND[i] || 45, ngfmt = PG.f || (g.beh ? "beh-lean" : fmt), ngbeh = ngfmt === "beh" || ngfmt === "beh-lean" || (ngfmt == null && (g.beh != null ? g.beh : beh));
+    const ngrep = !!(PG.src || (g.src && !/^Estimated/.test(g.src)));
+    const topics = P.t ? P.t.split("|") : [];
+    return {n, i, w, p, d, beh, fmt: fmt || (beh ? "beh-lean" : "mixed"), topics, note: P.n || "", rep, len: lenNote(d, p, beh, f.src, i, fmt, rep),
+      ng: {d: ngd, beh: ngbeh, fmt: ngfmt || (ngbeh ? "beh-lean" : "mixed"), pres: !!(PG.pres != null ? PG.pres : g.pres), rep: ngrep, len: lenNote(ngd, p, ngbeh, g.src, i, ngfmt, ngrep || (!g.src && rep))},
+      style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
   };
   const companies = [
     C("Google", "tech", "Search, Android, cloud and AI"), C("Meta", "tech", "Facebook, Instagram, WhatsApp and VR"), C("Amazon", "tech", "Online shopping, logistics and AWS cloud"),
@@ -318,6 +329,20 @@ window.SP = (() => {
   };
 
   const behavioral = [
+    {q: "Tell me about a time you owned a problem that wasn't officially yours.", star: true, f: "Why did you decide to step in?"},
+    {q: "Describe a time you had to make a decision without all the information you wanted.", star: true, f: "How did it turn out, and would you decide the same way again?"},
+    {q: "Tell me about a time you noticed a safety or quality risk. What did you do?", star: true, f: "Did anyone push back, and how did you handle it?"},
+    {q: "Tell me about a time you worked with someone whose style was very different from yours.", star: true, f: "What did you change about how you worked with them?"},
+    {q: "Describe a goal you set for yourself and how you went after it.", star: true, f: "What got in the way, and how did you deal with it?"},
+    {q: "Tell me about a time you had to convince someone more senior than you.", star: true, f: "What would you have done if they'd said no?"},
+    {q: "Tell me about a time you improved how your team or club did something.", star: true, f: "How did you know it was actually better?"},
+    {q: "Describe a time you had to keep going on something hard for a long time.", star: true, f: "What kept you going?"},
+    {q: "Tell me about a time you got something done with almost no resources.", star: true, f: "What did you have to give up to make it work?"},
+    {q: "Tell me about a time you helped a teammate who was struggling.", star: true, f: "How did it change how you work together?"},
+    {q: "Describe a time you had to juggle school, work and something else at once. How did you prioritize?", star: true, f: "What did you let slip, and why that?"},
+    {q: "Tell me about a time a plan changed at the last minute.", star: true, f: "What did you do in the first hour after you found out?"},
+    {q: "Tell me about something you taught yourself outside of class.", star: true, f: "How did you use it?"},
+    {q: "Where do you see yourself in five years, and how does this role fit in?", f: "What would make you leave a job early?"},
     {q: "Tell me about a time you disagreed with a teammate. What happened?", star: true, f: "What was the result in the end?"},
     {q: "Tell me about a project that went wrong. What did you learn?", star: true, f: "What would you do differently now?"},
     {q: "Tell me about a time you had to learn something new very quickly.", star: true, f: "How did you know you'd learned it well enough?"},
