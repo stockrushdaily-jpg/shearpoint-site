@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shearpoint AI</title>
+<meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%230a0a0a%22/%3E%3Cpath d=%22M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2246.10%22 cy=%2243.60%22 r=%223.4%22 fill=%22%23E4572E%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0b0c);
+--ink:light-dark(#0a0a0a,#f5f5f5);
+--soft:light-dark(#5c5c63,#a8a8b0);
+--line:light-dark(#e8e8e6,#27272a);
+--tint:light-dark(#f5f5f4,#18181a);
+--card:light-dark(#ffffff,#141416);
+--blue:#E4572E;
+--blue-ink:light-dark(#c2401b,#ff8f6b);
+--blue-soft:light-dark(#fdece6,#2b1710);
+--sun:#E4572E;
+--sun-soft:light-dark(#fdece6,#2b1710);
+--green:light-dark(#11865a,#56d39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:clamp(38px,6vw,64px);font-weight:800}
+h2{font-size:clamp(30px,4.2vw,44px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}a{color:inherit}
+.band{padding-block:clamp(56px,8vw,112px);padding-inline:max(5vw,20px)}
+.wrap{max-width:1120px;margin:0 auto}
+.head{max-width:640px;margin-bottom:clamp(32px,5vw,56px)}
+.head p{color:var(--soft);font-size:19px;margin-top:14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,20px)}
+nav .wrap{display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;text-decoration:none;margin-right:auto;color:var(--ink)}
+.logo svg{display:block;height:32px;width:auto}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--soft);font-weight:500;font-size:15px}
+nav ul a:hover{color:var(--ink);background:var(--tint)}
+@media(max-width:760px){nav ul{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.main:hover{background:var(--blue);color:#fff}
+.btn.alt{background:var(--tint);color:var(--ink)}
+.btn.alt:hover{background:var(--blue-soft)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:15px}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.tag{display:inline-block;background:var(--sun-soft);color:var(--blue-ink);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:20px}
+.hero h1 span{display:block}
+.hero p.lede{font-size:20px;color:var(--soft);margin-top:20px;max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* report card */
+.stage-card{position:relative;padding:28px 0 0 28px}
+.stage-card::before{content:"";position:absolute;inset:0 28px 28px 0;background:var(--sun);border-radius:28px}
+.report{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 32px -12px rgba(20,22,28,.18)}
+.rtop{display:flex;align-items:center;gap:18px}
+.score{width:84px;height:84px;flex:none}
+.rtop h3{font-size:18px}
+.rtop .m{color:var(--soft);font-size:15px}
+.rtop .up{color:var(--green);font-size:15px;font-weight:600}
+.rq{margin-top:20px;background:var(--tint);border-radius:14px;padding:14px 16px}
+.rq small{display:block;color:var(--blue-ink);font-weight:600;font-size:14px}
+.rq p{font-weight:600;margin-top:2px}
+.bars{display:grid;gap:12px;margin-top:20px}
+.bars div{display:grid;grid-template-columns:6em minmax(0,1fr) 2em;gap:12px;align-items:center;font-size:15px}
+.bars .t{height:10px;background:var(--tint);border-radius:6px;overflow:hidden}
+.bars .t b{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bars .t b.lo{background:var(--sun)}
+.bars em{font-style:normal;font-weight:700;text-align:right}
+.fix{margin-top:20px;display:flex;gap:10px;align-items:flex-start;background:var(--sun-soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.fix b{white-space:nowrap}
+.sample{font-size:14px;color:var(--soft);margin-top:12px;text-align:right}
+
+/* how */
+.how{background:var(--tint)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.col{background:var(--card);border-radius:22px;padding:clamp(24px,3vw,36px);border:1px solid var(--line)}
+.label{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.label.b{background:var(--blue-soft);color:var(--blue-ink)}
+.label.a{background:var(--ink);color:var(--bg)}
+.col h3{font-size:clamp(24px,2.6vw,28px)}
+.col ol{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:16px;counter-reset:s}
+.col li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;counter-increment:s}
+.col li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--tint)}
+.col li b{display:block}
+.col li span{color:var(--soft);font-size:16px}
+.promise{margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:16px}
+.promise b{color:var(--blue-ink)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* types */
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.type{border:1px solid var(--line);border-radius:18px;padding:22px}
+.type i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;margin-bottom:14px;font-style:normal}
+.type p{color:var(--soft);font-size:16px;margin-top:6px}
+@media(max-width:900px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.types{grid-template-columns:minmax(0,1fr)}}
+
+/* free */
+.free{background:#0a0a0a;color:#fff}
+.free .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.free p{font-size:19px;margin-top:14px;max-width:28em;color:#c9c9cf}
+.free .cta .btn.main{background:#E4572E;color:#fff}
+.free .cta .btn.main:hover{background:#f06a42}
+.free .cta .btn.alt{background:#1f1f22;color:#fff}
+.free .cta .btn.alt:hover{background:#2c2c30}
+.path{display:grid;gap:12px}
+.path div{background:#1a1a1d;color:#fff;border-radius:16px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.path b{font:700 18px Manrope,sans-serif}
+.path span{color:#a8a8b0;font-size:15px}
+.path div:last-child{background:#E4572E;color:#fff}
+.path div:last-child span{color:#fff}
+@media(max-width:860px){.free .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:860px}
+.plan{border:1px solid var(--line);border-radius:22px;padding:clamp(24px,3vw,32px);display:flex;flex-direction:column}
+.plan.pro{border:2px solid var(--blue)}
+.plan .price{font:800 34px Manrope,sans-serif;margin:10px 0 4px}
+.plan .sub{color:var(--soft);font-size:15px}
+.plan ul{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:10px;flex:1}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:16px}
+.plan li svg{margin-top:4px}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
+
+/* early access */
+.early{background:#0a0a0a;color:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(32px,5vw,56px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.early p{color:#c9c9cf;font-size:19px;margin-top:12px}
+.early .btn{background:#E4572E;color:#fff}
+.early .btn:hover{background:#f06a42}
+.early .btns{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.early small{color:#c9c9cf;font-size:14px}
+@media(max-width:760px){.early{grid-template-columns:minmax(0,1fr)}}
+
+footer{border-top:1px solid var(--line);padding:28px max(5vw,20px);color:var(--soft);font-size:15px}
+footer .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Shearpoint AI home">
+      <svg height="34" viewBox="0 0 248.1 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/><g transform="translate(80 44)"><path d="M11.2060546875 0.3984375C17.298828125 0.3984375 21.017578125 -2.5400390625 21.017578125 -7.3046875C21.017578125 -11.0234375 18.6767578125 -13.1982421875 13.3974609375 -14.310546875L11.0234375 -14.8251953125C7.9853515625 -15.4892578125 6.7568359375 -16.3359375 6.7568359375 -17.86328125C6.7568359375 -19.6728515625 8.533203125 -20.9345703125 11.056640625 -20.9345703125C13.712890625 -20.9345703125 15.4560546875 -19.490234375 15.638671875 -17.1494140625H20.419921875C20.2705078125 -22.1298828125 16.734375 -25.134765625 11.0400390625 -25.134765625C5.412109375 -25.134765625 1.6435546875 -22.11328125 1.6435546875 -17.6142578125C1.6435546875 -14.078125 4.017578125 -11.8037109375 8.9150390625 -10.7412109375L11.521484375 -10.1767578125C14.6591796875 -9.49609375 15.9541015625 -8.56640625 15.9541015625 -6.97265625C15.9541015625 -5.046875 14.078125 -3.8017578125 11.2392578125 -3.8017578125C8.068359375 -3.8017578125 6.1591796875 -5.3955078125 6.0927734375 -8.1181640625H1.162109375C1.162109375 -2.7392578125 4.8642578125 0.3984375 11.2060546875 0.3984375Z M28.2037109375 -9.7451171875C28.2037109375 -12.4677734375 29.61484375 -13.6796875 31.640234375 -13.6796875C33.6822265625 -13.6796875 34.8609375 -12.4345703125 34.8609375 -10.0771484375V0.0H39.741796875V-10.9736328125C39.741796875 -15.40625 37.3345703125 -17.896484375 33.59921875 -17.896484375C31.1255859375 -17.896484375 29.382421875 -16.8173828125 28.2037109375 -14.8916015625V-24.736328125H23.30625V0.0H28.2037109375Z M50.6134765625 0.3984375C54.8634765625 0.3984375 58.2501953125 -2.025390625 58.89765625 -5.51171875H54.4318359375C53.98359375 -4.150390625 52.6720703125 -3.2705078125 50.762890625 -3.2705078125C48.1896484375 -3.2705078125 46.6955078125 -4.947265625 46.6125 -7.537109375H59.0802734375V-8.8486328125C59.0802734375 -14.1943359375 55.610546875 -17.9296875 50.4474609375 -17.9296875C45.4171875 -17.9296875 41.8478515625 -14.0947265625 41.8478515625 -8.7490234375C41.8478515625 -3.419921875 45.3009765625 0.3984375 50.6134765625 0.3984375ZM46.645703125 -10.658203125C46.911328125 -12.849609375 48.3556640625 -14.2109375 50.5470703125 -14.2109375C52.755078125 -14.2109375 54.216015625 -12.849609375 54.4650390625 -10.658203125Z M66.46562499999999 0.298828125C69.15507812499999 0.298828125 70.66582031249999 -0.763671875 71.59550781249999 -2.4736328125H71.66191406249999V0.0H76.44316406249999V-11.88671875C76.44316406249999 -15.638671875 73.68730468749999 -17.896484375 68.88945312499999 -17.896484375C64.07499999999999 -17.896484375 61.219531249999996 -15.60546875 61.003710937499996 -11.986328125H65.60234374999999C65.71855468749999 -13.3310546875 66.91386718749999 -14.2607421875 68.74003906249999 -14.2607421875C70.53300781249999 -14.2607421875 71.61210937499999 -13.3642578125 71.61210937499999 -12.0693359375V-11.953125C71.61210937499999 -10.82421875 70.48320312499999 -10.6748046875 67.27910156249999 -10.359375C63.626757812499996 -10.02734375 60.439257812499996 -8.8984375 60.439257812499996 -4.947265625C60.439257812499996 -1.4443359375 62.962695312499996 0.298828125 66.46562499999999 0.298828125ZM67.82695312499999 -3.1044921875C66.18339843749999 -3.1044921875 65.12089843749999 -3.8349609375 65.12089843749999 -5.080078125C65.12089843749999 -6.474609375 66.44902343749999 -7.1220703125 68.12578124999999 -7.37109375C69.70292968749999 -7.6201171875 71.08085937499999 -7.8525390625 71.64531249999999 -8.16796875V-6.408203125C71.64531249999999 -4.515625 70.18437499999999 -3.1044921875 67.82695312499999 -3.1044921875Z M79.2962890625 0.0H84.19375V-9.49609375C84.19375 -12.1357421875 85.6712890625 -13.5302734375 87.680078125 -13.5302734375C88.51015625 -13.5302734375 89.4232421875 -13.4638671875 89.7884765625 -13.447265625V-17.6142578125C89.3900390625 -17.630859375 88.90859375 -17.6474609375 88.344140625 -17.6474609375C86.0365234375 -17.6474609375 84.7083984375 -16.6513671875 84.0609375 -14.54296875H84.0111328125V-17.53125H79.2962890625Z M91.3798828125 6.939453125H96.27734375V-2.623046875H96.3271484375C97.33984375 -0.6474609375 99.1162109375 0.365234375 101.423828125 0.365234375C106.005859375 0.365234375 109.0107421875 -3.287109375 109.0107421875 -8.7822265625C109.0107421875 -14.1611328125 105.939453125 -17.896484375 101.45703125 -17.896484375C99.1826171875 -17.896484375 97.33984375 -16.9833984375 96.2607421875 -15.1572265625H96.2109375V-17.53125H91.3798828125ZM100.162109375 -3.619140625C97.6884765625 -3.619140625 96.044921875 -5.64453125 96.044921875 -8.7822265625C96.044921875 -11.9033203125 97.6884765625 -13.9453125 100.162109375 -13.9453125C102.5361328125 -13.9453125 104.080078125 -12.0693359375 104.080078125 -8.7822265625C104.080078125 -5.4951171875 102.5361328125 -3.619140625 100.162109375 -3.619140625Z M119.2349609375 0.3984375C124.5640625 0.3984375 128.15 -3.25390625 128.15 -8.7490234375C128.15 -14.244140625 124.5640625 -17.9296875 119.2349609375 -17.9296875C113.9224609375 -17.9296875 110.3365234375 -14.244140625 110.3365234375 -8.7490234375C110.3365234375 -3.25390625 113.9224609375 0.3984375 119.2349609375 0.3984375ZM119.2349609375 -3.5693359375C116.8609375 -3.5693359375 115.2671875 -5.4951171875 115.2671875 -8.7490234375C115.2671875 -12.01953125 116.8775390625 -13.9619140625 119.2349609375 -13.9619140625C121.608984375 -13.9619140625 123.2193359375 -12.01953125 123.2193359375 -8.7490234375C123.2193359375 -5.4951171875 121.6255859375 -3.5693359375 119.2349609375 -3.5693359375Z M130.239453125 0.0H135.1369140625V-17.53125H130.239453125Z M142.88750000000002 -9.7451171875C142.88750000000002 -12.4677734375 144.29863281250002 -13.6796875 146.32402343750002 -13.6796875C148.36601562500002 -13.6796875 149.54472656250002 -12.4345703125 149.54472656250002 -10.0771484375V0.0H154.42558593750002V-10.9736328125C154.42558593750002 -15.40625 152.01835937500002 -17.896484375 148.28300781250002 -17.896484375C145.75957031250002 -17.896484375 143.98320312500002 -16.767578125 142.80449218750002 -14.775390625V-17.53125H137.99003906250002V0.0H142.88750000000002Z M167.37246093750002 -17.53125H163.78652343750002V-22.3125H158.88906250000002V-17.53125H155.86757812500002V-13.6962890625H158.88906250000002V-4.6484375C158.88906250000002 -1.4609375 160.66542968750002 0.0 164.51699218750002 0.0H167.37246093750002V-3.8349609375H165.49648437500002C164.16835937500002 -3.8349609375 163.78652343750002 -4.216796875 163.78652343750002 -5.412109375V-13.6962890625H167.37246093750002Z" fill="currentColor"/><circle cx="132.69" cy="-22.73" r="3.0" fill="#E4572E"/></g></svg>
+    </a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#types">Interviews</a></li>
+      <li><a href="#free">Free practice</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <a class="btn main sm" href="#early">Get early access</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <span class="tag">For engineering interviews</span>
+      <h1><span>Crack in practice.</span><span>Not in the interview.</span></h1>
+      <p class="lede">Do mock interviews out loud with an AI interviewer. Get a score and the one thing to fix after every session.</p>
+      <div class="cta">
+        <a class="btn main" href="#early">Get early access</a>
+        <a class="btn alt" href="#free">Try the free puzzle</a>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div class="report" aria-label="Sample session report">
+        <div class="rtop">
+          <svg class="score" viewBox="0 0 100 100" role="img" aria-label="Score 84 out of 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--tint)" stroke-width="10"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-dasharray="221.7 263.9" transform="rotate(-90 50 50)"/>
+            <text x="50" y="59" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="var(--ink)">84</text>
+          </svg>
+          <div>
+            <h3>Session report</h3>
+            <p class="m">Backend engineer · 28 min</p>
+            <p class="up">Up 11 points this week</p>
+          </div>
+        </div>
+        <div class="rq"><small>System design</small><p>Design a rate limiter for a public API.</p></div>
+        <div class="bars" id="bars"></div>
+        <div class="fix"><b>Fix first:</b><span>say what happens when Redis goes down.</span></div>
+      </div>
+      <p class="sample">Sample report</p>
+    </div>
+  </div>
+</header>
+
+<section class="how band" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>Practise before. Improve after.</h2>
+      <p>Reading answers doesn't prepare you. Saying them out loud under a clock does.</p>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <span class="label b">Before</span>
+        <h3>Run a mock interview</h3>
+        <ol id="before"></ol>
+      </div>
+      <div class="col">
+        <span class="label a">After</span>
+        <h3>See what to fix</h3>
+        <ol id="after"></ol>
+      </div>
+    </div>
+    <div class="promise"><b>Practice only.</b><span>Shearpoint never gives you answers during a real interview. The skill you build is yours.</span></div>
+  </div>
+</section>
+
+<section class="band" id="types">
+  <div class="wrap">
+    <div class="head">
+      <h2>Made for engineers</h2>
+      <p>Pick the kind of round you're facing.</p>
+    </div>
+    <div class="types" id="typeList"></div>
+  </div>
+</section>
+
+<section class="free band" id="free">
+  <div class="wrap">
+    <div>
+      <h2>Start free, today</h2>
+      <p>Solve one engineering puzzle a day on Daily Torque, and get one interview question a day on Instagram.</p>
+      <div class="cta">
+        <a class="btn main" href="https://claude.ai/artifact/CsdyNyDZZeV8azMtJjrpsP">Play Daily Torque</a>
+        <a class="btn alt" href="https://www.instagram.com/shearpoint.ai/">@shearpoint.ai</a>
+      </div>
+    </div>
+    <div class="path" aria-label="From free practice to full mock interviews">
+      <div><b>Daily Torque</b><span>1 puzzle a day · free</span></div>
+      <div><b>@shearpoint.ai</b><span>1 question a day · free</span></div>
+      <div><b>Shearpoint AI</b><span>Full mock interviews</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <h2>Simple pricing</h2>
+      <p>Pro pricing is announced at launch. Early access members hear first.</p>
+    </div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<section class="band" id="early" style="padding-top:0">
+  <div class="wrap">
+    <div class="early">
+      <div>
+        <h2>Get early access</h2>
+        <p>Shearpoint AI is in development. DM us the role you're interviewing for and you'll be first in line.</p>
+      </div>
+      <div class="btns">
+        <a class="btn" href="https://www.instagram.com/shearpoint.ai/">DM @shearpoint.ai</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>© 2026 Shearpoint AI</span>
+    <span><a href="#how">How it works</a> · <a href="#pricing">Pricing</a> · <a href="#early">Early access</a></span>
+  </div>
+</footer>
+
+<script>
+{
+  const steps = (arr) => arr.map(([b, s]) => `<li><div><b>${b}</b><span>${s}</span></div></li>`).join("");
+  document.getElementById("before").innerHTML = steps([
+    ["Pick your role", "Backend, frontend, ML, hardware or mechanical."],
+    ["Answer out loud", "The AI interviewer asks follow-ups like a real one."],
+    ["Beat the clock", "Rounds are timed like the real loop."]
+  ]);
+  document.getElementById("after").innerHTML = steps([
+    ["Get a score", "Out of 100, for clarity, structure and depth."],
+    ["Read your transcript", "Every answer is saved so you can review it."],
+    ["Fix one thing", "A five-minute drill on your weakest spot."]
+  ]);
+
+  const icon = (bg, fg, path) => `<i style="background:${bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></i>`;
+  const blue = ["var(--tint)", "currentColor"], sun = ["var(--sun-soft)", "#E4572E"];
+  document.getElementById("typeList").innerHTML = [
+    ["Coding", "Algorithms, explained as you go.", blue, '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'],
+    ["System design", "Scored on trade-offs, not buzzwords.", sun, '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/>'],
+    ["Behavioural", "Clear STAR stories, minus the rambling.", blue, '<path d="M4 5h16v11H9l-5 4z"/>'],
+    ["Hardware and mech", "Circuits, materials and mechanisms.", sun, '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/>']
+  ].map(([t, d, [bg, fg], p]) => `<div class="type">${icon(bg, fg, p)}<h3>${t}</h3><p>${d}</p></div>`).join("");
+
+  document.getElementById("bars").innerHTML = [["Clarity", 90], ["Structure", 86], ["Depth", 72]]
+    .map(([n, v]) => `<div><span>${n}</span><span class="t"><b class="${v < 80 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`).join("");
+
+  const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const plans = [
+    {n: "Free", price: "Free", sub: "Start today", cls: "", c: "#0a0a0a",
+     items: ["Daily Torque puzzle", "Daily interview question on Instagram", "Launch news before anyone else"],
+     btn: ["Play Daily Torque", "https://claude.ai/artifact/CsdyNyDZZeV8azMtJjrpsP", "alt"]},
+    {n: "Pro", price: "Coming soon", sub: "Price announced at launch", cls: "pro", c: "#E4572E",
+     items: ["Unlimited voice mock interviews", "Scored reports and saved transcripts", "Drills for your weakest spots"],
+     btn: ["Get early access", "#early", "main"]}
+  ];
+  document.getElementById("plans").innerHTML = plans.map(p => `
+    <div class="plan ${p.cls}">
+      <h3>${p.n}</h3>
+      <div class="price">${p.price}</div>
+      <div class="sub">${p.sub}</div>
+      <ul>${p.items.map(i => `<li>${tick(p.c)}<span>${i}</span></li>`).join("")}</ul>
+      <a class="btn ${p.btn[2]}" href="${p.btn[1]}">${p.btn[0]}</a>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>
