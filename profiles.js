@@ -763,5 +763,257 @@ window.SP_PROFILES = {
    "src": "New grad reports describe several technical interviews with the team.",
    "pres": false
   }
+ },
+ "Honda": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": true,
+  "t": "Engineering problem solving|STAR stories|Fit",
+  "n": "Two engineers, mostly STAR behavioral questions (a complicated technical problem you solved, a weakness, why you fit) with a few general engineering questions.",
+  "src": "Only a few candidate reports (3 engineering intern reports on Glassdoor) describe a 40 minute video interview with two engineers, mostly STAR behavioral with some general engineering questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports describe a similar format.",
+   "pres": false
+  }
+ },
+ "Whirlpool": {
+  "f": "beh",
+  "d": 40,
+  "p": false,
+  "t": "Team conflict|Setbacks|Career goals",
+  "n": "Mostly behavioral: team conflict, handling setbacks, career goals, with at most one light technical idea question about a Whirlpool product.",
+  "src": "Candidate reports (7 engineering intern reports on Glassdoor) describe a 35 to 45 minute behavioral screen, then a round with engineers that stays mostly behavioral.",
+  "ng": {
+   "f": "beh",
+   "d": 45,
+   "src": "Rotational program reports describe behavioral rounds with engineers and managers.",
+   "pres": false
+  }
+ },
+ "Epic Systems": {
+  "f": "code",
+  "d": 60,
+  "p": true,
+  "t": "Logic and math|Coding|Software knowledge",
+  "n": "After long logic, math and coding tests, a long interview day of back to back sessions with coding problems and general software questions. Keep the pace brisk.",
+  "src": "Candidate reports (52 software developer intern reports on Glassdoor) describe online tests with logic, math and coding, then a day of about six back to back video sessions with coding and software questions.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "Full time reports describe the same tests and long interview day.",
+   "pres": false
+  }
+ },
+ "Rockwell Automation": {
+  "f": "beh",
+  "d": 45,
+  "p": true,
+  "t": "Teamwork|Handling challenges|Company research",
+  "n": "Mostly behavioral with little technical content: teamwork, handling challenges, introducing yourself and what you know about Rockwell.",
+  "src": "Candidate reports (21 intern reports on Glassdoor) describe a short phone screen, then one or two 30 to 60 minute interviews with managers or panels, mostly behavioral.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add some automation and controls questions.",
+   "pres": false
+  }
+ },
+ "Emerson": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Education|Projects|Motivation",
+  "n": "Behavioral rounds about education, projects and motivation, sometimes after a short aptitude check.",
+  "src": "Candidate reports (32 intern reports on Glassdoor) describe up to three behavioral rounds and sometimes an aptitude test.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Graduate program reports add some technical questions.",
+   "pres": false
+  }
+ },
+ "Salesforce": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Coding|Resume deep dive|Behavioral",
+  "n": "A 45 minute coding interview at a medium level plus a resume deep dive and behavioral questions with a hiring manager.",
+  "src": "Candidate reports (52 software intern reports on Glassdoor) describe a coding test, then a 45 minute coding interview and a 30 to 45 minute behavioral and resume interview.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports describe more coding rounds.",
+   "pres": false
+  }
+ },
+ "Bloomberg": {
+  "f": "code",
+  "d": 60,
+  "p": false,
+  "t": "AI assisted coding|System design|Testing",
+  "n": "Coding on a small existing codebase: read a spec, use the tests, and extend it, with AI help allowed in recent reports. Later rounds add system design and a hiring manager chat.",
+  "src": "Candidate reports (97 software intern reports on Glassdoor) describe AI assisted live coding rounds on a codebase with a spec and tests, then system design and a manager round.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe several coding and system design rounds.",
+   "pres": false
+  }
+ },
+ "3M": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Experience|Goals|Why 3M",
+  "n": "One friendly interview with a hiring manager about experience, goals, skills and why 3M. Little technical content.",
+  "src": "Candidate reports (45 intern reports on Glassdoor) describe a single friendly interview with a hiring manager about experience, skills and goals.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad reports add some technical questions on the role.",
+   "pres": false
+  }
+ },
+ "Uber": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Arrays and recursion|Object oriented design|Trees",
+  "n": "Coding rounds with a data structure problem and an object oriented design problem, such as tracking visitors and times, plus a short behavioral question.",
+  "src": "Candidate reports (29 software intern reports on Glassdoor) describe an online test, then two coding interviews with data structure and object oriented design problems.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports add system design.",
+   "pres": false
+  }
+ },
+ "Stellantis": {
+  "f": "beh",
+  "d": 30,
+  "p": true,
+  "t": "STAR stories|Teamwork|Interest in cars",
+  "n": "STAR behavioral questions with two interviewers, sometimes recruiters, sometimes after an automated video round.",
+  "src": "Only a few candidate reports (7 engineering intern reports on Glassdoor) describe a video interview with two people asking STAR behavioral questions.",
+  "ng": {
+   "f": "beh",
+   "d": 45,
+   "src": "Engineering program reports also describe behavioral interviews.",
+   "pres": false
+  }
+ },
+ "KLA": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Coding|Software concepts|Resume",
+  "n": "A coding problem plus general software concept questions and a resume walkthrough; some teams ask deep language questions.",
+  "src": "Only a few candidate reports (8 intern reports on Glassdoor) describe a 30 minute interview with a team member, a coding test, and questions on software concepts and the resume.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "Full time reports describe two technical rounds.",
+   "pres": false
+  }
+ },
+ "IBM": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Coding basics|Debugging|Resume",
+  "n": "One interview of about 45 minutes after a coding test: easy to medium coding or debugging questions, Python basics, plus resume and behavioral questions. Some teams stay mostly behavioral.",
+  "src": "Candidate reports (148 software intern reports on Glassdoor) describe an online coding test, then one interview of about 45 minutes mixing coding basics with resume and behavioral questions.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports describe a similar test plus one or two interviews.",
+   "pres": false
+  }
+ },
+ "Joby Aviation": {
+  "f": "proj",
+  "d": 45,
+  "p": true,
+  "t": "Past projects|Why Joby|Role technical",
+  "n": "Detailed questions on past experience and projects, why Joby, and some technical questions for the role. Interviewers help if you get stuck. Some tracks end with a large panel.",
+  "src": "Only a few candidate reports (3 intern reports on Glassdoor) describe an HR screen, then team interviews digging into projects with some technical questions, sometimes a large panel.",
+  "ng": {
+   "f": "proj",
+   "d": 60,
+   "src": "Full time reports describe several rounds and a panel.",
+   "pres": true
+  }
+ },
+ "Zoox": {
+  "f": "proj",
+  "d": 45,
+  "p": false,
+  "t": "Project presentation|Programming basics|System design",
+  "n": "Present a project you built, then technical rounds with the team: programming basics, some system design or hardware design for the role, and why Zoox.",
+  "src": "Only a few candidate reports (3 intern reports on Glassdoor) describe phone screens, a project presentation and technical rounds with different teams.",
+  "ng": {
+   "f": "proj",
+   "d": 60,
+   "src": "Full time reports describe a presentation and several technical rounds.",
+   "pres": true
+  }
+ },
+ "Otis": {
+  "f": "beh",
+  "d": 45,
+  "p": false,
+  "t": "Resume experience|Coursework|Teamwork",
+  "n": "Behavioral and situational questions with a manager: resume experience, coursework, teamwork and why this role. Little technical content.",
+  "src": "Candidate reports (13 intern reports on Glassdoor) describe a phone screen and a 30 to 45 minute manager interview with behavioral and situational questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "New grad program reports add some technical questions.",
+   "pres": false
+  }
+ },
+ "Trane Technologies": {
+  "f": "beh",
+  "d": 45,
+  "p": true,
+  "t": "Projects|Challenging situations|Leadership and clubs",
+  "n": "Mostly behavioral: resume projects, challenging situations, leadership and club experience, even hobbies. Sometimes a panel of about five team members.",
+  "src": "Candidate reports (7 engineering intern reports on Glassdoor) describe one to three mostly behavioral rounds, sometimes ending with a team panel, and no technical questions.",
+  "ng": {
+   "f": "beh",
+   "d": 45,
+   "src": "New grad reports also describe behavioral panels.",
+   "pres": false
+  }
+ },
+ "Broadcom": {
+  "f": "tech",
+  "d": 45,
+  "p": false,
+  "t": "Data structures|Java basics|Resume",
+  "n": "Mostly technical rounds: data structures such as linked lists, sorting and arrays, language basics, and questions on the resume, plus a short HR chat.",
+  "src": "Candidate reports (77 intern reports on Glassdoor) describe two to four rounds, mostly technical on data structures, language basics and the resume, plus an HR screen.",
+  "ng": {
+   "f": "tech",
+   "d": 60,
+   "src": "Full time reports describe several technical rounds.",
+   "pres": false
+  }
+ },
+ "Carrier": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Project deep dive|Technical basics|Logic puzzles",
+  "n": "Friendly mix: a deep dive into your projects and CV, a few technical basics for the role and a logic puzzle, plus fit questions.",
+  "src": "Candidate reports (15 intern reports on Glassdoor) describe a phone screen and a one on one interview mixing project questions, technical basics and logic puzzles.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports describe a similar mix.",
+   "pres": false
+  }
  }
 };
