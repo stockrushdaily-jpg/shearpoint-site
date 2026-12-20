@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shearpoint AI</title>
-<meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It has original technical practice problems with worked answers for mechanical, software, electrical, aerospace and civil engineering, filterable by field and company. It lets you pick the company you are interviewing with and see sample practice questions per round, offers a free Chrome extension that fills job applications for you to check and submit, previews a live mode with two AI video interviewers, and explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
+<meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It lets you pick the company you are interviewing with, see its typical interview rounds and start a voice mock interview, offers a free Chrome extension that fills job applications for you to check and submit, previews a live mode with two AI video interviewers, and explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%230a0a0a%22/%3E%3Cpath d=%22M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2246.10%22 cy=%2243.60%22 r=%223.4%22 fill=%22%23E4572E%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,7 +264,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     </a>
     <ul>
       <li><a href="#company">Companies</a></li>
-      <li><a href="#questions">Questions</a></li>
       <li><a href="#apply">Chrome extension</a></li>
       <li><a href="#live">Live mode</a></li>
       <li><a href="#pricing">Pricing</a></li>
@@ -332,21 +331,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 </section>
 
 
-<section class="how band" id="questions">
-  <div class="wrap">
-    <div class="head">
-      <h2>Practice questions by field</h2>
-      <p>Real technical problems with short worked answers. Try it yourself first, then open the answer.</p>
-    </div>
-    <div class="qtools">
-      <div class="chips" id="fieldChips" role="group" aria-label="Field"></div>
-      <select id="qCompany" aria-label="Filter by company"></select>
-      <span class="qcount" id="qCount"></span>
-    </div>
-    <div class="qlist" id="qList"></div>
-    <p class="small" style="margin-top:16px">All problems are original, written for Shearpoint. "Good prep for" shows companies where this kind of topic fits the role, not a question they've confirmed asking.</p>
-  </div>
-</section>
 
 <section class="band" id="how">
   <div class="wrap">
@@ -518,85 +502,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 {
 
   const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  const Q = [
-    {f:"Mechanical", t:"Beam bending", d:"Medium", c:["Tesla","SpaceX","Apple","Samsung"], h:"Cantilever beam stress and deflection",
-     q:"A 2 m steel cantilever has a 1 kN load at its tip. Its cross-section is 50 mm wide and 100 mm tall (E = 200 GPa). Find the maximum bending stress and the tip deflection.",
-     a:["Moment at the wall: M = P·L = 1000 × 2 = 2000 N·m", "I = b·h³/12 = 0.05 × 0.1³ / 12 = 4.17 × 10⁻⁶ m⁴", "σ = M·c / I = 2000 × 0.05 / 4.17e-6 = 24 MPa", "δ = P·L³ / (3·E·I) = 1000 × 8 / (3 × 200e9 × 4.17e-6) = 3.2 mm"]},
-    {f:"Mechanical", t:"Statics", d:"Easy", c:["Tesla","Apple"], h:"Lamp on two cables",
-     q:"A 10 kg lamp hangs from two cables, each at 30° above the horizontal. What is the tension in each cable?",
-     a:["Vertical balance: 2·T·sin 30° = m·g", "2 × T × 0.5 = 10 × 9.81, so T = 98.1 N", "Each cable carries the full weight of the lamp. Flatter cables mean much higher tension."]},
-    {f:"Mechanical", t:"Thermodynamics", d:"Easy", c:["Tesla","SpaceX","Samsung"], h:"Engine efficiency limit",
-     q:"An engine runs between 600 K and 300 K. What is the best possible efficiency? If a real engine gets 35%, how much heat does it reject per 100 kJ of heat in?",
-     a:["Carnot limit: η = 1 − T_cold / T_hot = 1 − 300/600 = 50%", "Real engine: work = 0.35 × 100 = 35 kJ", "Heat rejected = 100 − 35 = 65 kJ"]},
-    {f:"Mechanical", t:"Fluids", d:"Medium", c:["Tesla","SpaceX","Samsung"], h:"Pipe that narrows",
-     q:"Water flows at 2 m/s in a 10 cm pipe that narrows to 5 cm. What is the speed in the narrow part, and how much does the pressure drop? (Horizontal pipe, ρ = 1000 kg/m³.)",
-     a:["Continuity: A₁v₁ = A₂v₂. The area drops by 4×, so v₂ = 8 m/s", "Bernoulli: Δp = ½ρ(v₂² − v₁²) = 0.5 × 1000 × (64 − 4)", "Δp = 30 kPa lower in the narrow section"]},
-    {f:"Software", t:"Hash map", d:"Easy", c:["Google","Meta","Amazon","Microsoft","Naver","Kakao"], h:"Two items that hit a budget",
-     q:"Given a list of item prices and a budget, return the positions of two items whose prices add up exactly to the budget.",
-     a:["Walk the list once, storing each price → index in a hash map.", "For each price p, check whether budget − p is already in the map.", "Time O(n), space O(n). Sorting with two pointers is O(n log n) but loses the original positions."]},
-    {f:"Software", t:"Two pointers", d:"Hard", c:["Amazon","Google","Meta"], h:"Rain trapped between bars",
-     q:"Bars of heights [3, 0, 2, 0, 4] stand side by side. After rain, how many units of water stay trapped? Write a function for any list.",
-     a:["Water above a bar = min(highest bar to its left, highest to its right) − its height.", "Here: 3 + 1 + 3 = 7 units.", "Two pointers from both ends, moving the side with the lower max: O(n) time, O(1) space."]},
-    {f:"Software", t:"Sliding window", d:"Medium", c:["Google","Meta","Microsoft","Kakao"], h:"Longest run of unique IDs",
-     q:"A log is a list of sensor IDs. Find the length of the longest stretch with no repeated ID.",
-     a:["Keep a window [left, right] and a map of each ID's last position.", "When an ID repeats inside the window, move left to one past its last position.", "Track the best window length. O(n) time."]},
-    {f:"Software", t:"Graphs", d:"Medium", c:["Amazon","Tesla","Samsung","Naver"], h:"Robot on a grid with walls",
-     q:"A robot starts at the top-left of a grid with walls and must reach the bottom-right, moving up, down, left or right. Find the fewest moves, or −1 if it can't.",
-     a:["Every move costs the same, so use breadth-first search from the start.", "Mark cells visited when you add them to the queue, not when you pop them.", "O(rows × cols) time and space."]},
-    {f:"Software", t:"Design", d:"Medium", c:["Apple","Netflix","Microsoft","Amazon"], h:"Cache that forgets the oldest",
-     q:"Build a cache with a fixed size. get and put must both be O(1), and when it's full, it drops the least recently used item.",
-     a:["Hash map from key → node in a doubly linked list.", "Move a node to the front on every get or put; evict from the back.", "Both operations are O(1)."]},
-    {f:"Electrical", t:"Circuits", d:"Easy", c:["Nvidia","Apple","Samsung","Tesla"], h:"Voltage divider under load",
-     q:"12 V feeds a 4 kΩ resistor in series with an 8 kΩ resistor. What is the voltage across the 8 kΩ? What happens if you connect an 8 kΩ load across it?",
-     a:["No load: V = 12 × 8/(4 + 8) = 8 V", "With load: 8 kΩ ∥ 8 kΩ = 4 kΩ, so V = 12 × 4/(4 + 4) = 6 V", "The load pulls the output down. That's why dividers are bad power supplies."]},
-    {f:"Electrical", t:"Filters", d:"Easy", c:["Apple","Samsung","Nvidia"], h:"RC low-pass filter",
-     q:"A low-pass filter uses R = 1 kΩ and C = 1 µF. What is its cutoff frequency and time constant?",
-     a:["τ = R·C = 1000 × 1e-6 = 1 ms", "f_c = 1 / (2π·R·C) = 1 / (2π × 0.001) ≈ 159 Hz", "After one τ, the capacitor reaches about 63% of the step."]},
-    {f:"Electrical", t:"Op-amps", d:"Easy", c:["Apple","Nvidia","Samsung"], h:"Inverting amplifier",
-     q:"An inverting op-amp has R_in = 10 kΩ and R_f = 100 kΩ. What is the output for a 0.2 V input?",
-     a:["Gain = −R_f / R_in = −100k / 10k = −10", "V_out = −10 × 0.2 = −2 V", "Assumes the op-amp isn't saturated by its supply rails."]},
-    {f:"Electrical", t:"Signals", d:"Easy", c:["Apple","Samsung","Nvidia"], h:"Sampling audio",
-     q:"Human hearing goes up to about 20 kHz. What is the lowest sample rate that captures it, and why do CDs use 44.1 kHz?",
-     a:["Nyquist: sample at more than 2 × 20 kHz = 40 kHz.", "The extra margin leaves room for a real anti-aliasing filter to roll off.", "Sampling too slowly folds high tones down into false lower ones (aliasing)."]},
-    {f:"Electrical", t:"Circuits", d:"Easy", c:["Tesla","Apple"], h:"Resistor for an LED",
-     q:"An LED drops 2 V and needs 20 mA from a 5 V supply. What resistor do you need, and how much power does it burn?",
-     a:["R = (5 − 2) / 0.02 = 150 Ω", "P = V × I = 3 × 0.02 = 0.06 W, so a 1/8 W resistor is fine."]},
-    {f:"Aerospace", t:"Aerodynamics", d:"Easy", c:["Boeing","SpaceX","Lockheed Martin"], h:"How much lift a wing makes",
-     q:"A wing has 16 m² of area and a lift coefficient of 0.5. How much lift does it make at 50 m/s at sea level (ρ = 1.225 kg/m³)?",
-     a:["L = ½·ρ·v²·S·C_L", "= 0.5 × 1.225 × 50² × 16 × 0.5", "≈ 12,250 N, enough to hold up about 1,250 kg"]},
-    {f:"Aerospace", t:"Structures", d:"Easy", c:["Boeing","SpaceX","Lockheed Martin"], h:"Why airplane windows are round",
-     q:"Why are airplane cabin windows rounded instead of square?",
-     a:["The cabin is pressurized, so the skin is under stress every flight.", "Sharp corners concentrate stress, which starts fatigue cracks.", "Rounded corners spread the stress out. Early jets with square windows failed this way."]},
-    {f:"Aerospace", t:"Propulsion", d:"Medium", c:["SpaceX","Boeing","Lockheed Martin"], h:"Rocket equation",
-     q:"A rocket stage has a specific impulse of 300 s and a mass ratio (full ÷ empty) of 3. How much velocity change can it give?",
-     a:["Δv = I_sp × g₀ × ln(m₀/m_f)", "= 300 × 9.81 × ln 3 = 300 × 9.81 × 1.10", "≈ 3.2 km/s, which is why rockets use stages"]},
-    {f:"Civil", t:"Structures", d:"Easy", c:["Tesla","Samsung"], h:"Beam with a uniform load",
-     q:"A simply supported 6 m beam carries 5 kN/m along its length. Find the support reactions and the maximum bending moment.",
-     a:["Total load = 5 × 6 = 30 kN, so each support takes 15 kN.", "M_max = w·L² / 8 = 5 × 36 / 8 = 22.5 kN·m at midspan"]},
-    {f:"Civil", t:"Materials", d:"Easy", c:["Samsung"], h:"Where rebar goes",
-     q:"In a simply supported concrete beam, where do you put the steel rebar, and why?",
-     a:["Concrete is strong in compression but weak in tension.", "Under load the bottom of the beam stretches, so the rebar goes near the bottom.", "The steel carries the tension the concrete can't."]}
-  ];
-  const fields = ["All", ...new Set(Q.map(x => x.f))];
-  const comps = [...new Set(Q.flatMap(x => x.c))].sort();
-  let fSel = "All", cSel = "";
-  const fc = document.getElementById("fieldChips"), cs = document.getElementById("qCompany"), ql = document.getElementById("qList"), qn = document.getElementById("qCount");
-  cs.innerHTML = `<option value="">All companies</option>` + comps.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  const drawQ = () => {
-    fc.innerHTML = fields.map(f => `<button class="chip" type="button" data-f="${esc(f)}" aria-pressed="${f === fSel}">${esc(f)}</button>`).join("");
-    const list = Q.filter(x => (fSel === "All" || x.f === fSel) && (!cSel || x.c.includes(cSel)));
-    qn.textContent = `${list.length} question${list.length === 1 ? "" : "s"}`;
-    ql.innerHTML = list.length ? list.map(x => `<article class="qc">
-      <div class="qmeta"><span class="f">${esc(x.f)}</span><span>${esc(x.t)}</span><span>${esc(x.d)}</span></div>
-      <h3>${esc(x.h)}</h3><p class="q">${esc(x.q)}</p>
-      <p class="for">Good prep for: ${x.c.map(esc).join(", ")}</p>
-      <details><summary>Show worked answer</summary><div class="ans">${x.a.map(l => /[=≈]/.test(l) ? `<div class="eq">${esc(l)}</div>` : `<p>${esc(l)}</p>`).join("")}</div></details>
-    </article>`).join("") : `<p class="small">No questions for that mix yet. Try another field or all companies.</p>`;
-  };
-  fc.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; fSel = b.dataset.f; drawQ(); });
-  cs.addEventListener("change", () => { cSel = cs.value; drawQ(); });
-  drawQ();
-
   const SPD = window.SP;
   const indKeys = Object.keys(SPD.industries);
   let curInd = "tech", current = "Google";
@@ -626,14 +531,13 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
       <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
-      <div class="round"><b>Sample question</b><p>${esc(ind.qs[0].q)}</p></div>
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} interview</a>`;
     wireStart(c.n);
   };
   const showGeneral = () => {
-    bank.innerHTML = `<h3>General behavioral</h3><p class="fmt">The questions almost every company asks, answered in STAR format: situation, task, action, result.</p>` +
-      SPD.behavioral.slice(0, 3).map(b => `<div class="round"><b>Behavioral</b><p>${esc(b.q)}</p></div>`).join("") +
-      `<a class="btn main" href="${startLink("", "general")}">Start behavioral interview</a>`;
+    bank.innerHTML = `<h3>General behavioral</h3><p class="fmt">The questions almost every company asks: teamwork, conflict, failure, leadership and learning fast. Practice answering in STAR format: situation, task, action, result.</p>
+      <div class="round"><b>How it works</b><p>Two AI interviewers ask you questions out loud and follow up on what you say. You see the questions and model answers only in the interview and your feedback.</p></div>
+      <a class="btn main" href="${startLink("", "general")}">Start behavioral interview</a>`;
   };
   const showCustom = name => {
     bank.innerHTML = `<h3>${esc(name)}</h3><p class="fmt">We don't have a set for ${esc(name)} yet. You'll get questions for your field plus behavioral and "why ${esc(name)}" questions.</p>${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(name)} interview</a>`;
@@ -648,7 +552,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   chips.addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
     current = b.dataset.n; drawChips(q.value); showBank(current);
-    if (comps.includes(current)) { cSel = current; cs.value = current; drawQ(); }
   });
   q.addEventListener("input", () => {
     drawChips(q.value);
