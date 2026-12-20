@@ -133,7 +133,7 @@ window.SP = (() => {
     "BCG": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."},
     "Bain": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."}
   };
-  const lenNote = (d, p, beh, src) => `About ${d} minutes${p ? " with a panel" : ""}, ${beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral"}. ${src || "Estimated from similar companies."}`;
+  const lenNote = (d, p, beh, src, i) => `About ${d} minutes${p ? " with a panel" : ""}, ${i === "consult" ? "mostly a case interview with a few fit questions" : i === "finance" ? "fit questions plus finance or math questions" : beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral"}. ${src || "Estimated from similar companies."}`;
   const R = (c, r) => Object.assign(c, {r});
   const C = (n, i, w) => {
     const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i];
@@ -141,8 +141,8 @@ window.SP = (() => {
     const d = f.d || DUR_BY_IND[i] || 30;
     const g = NG[n] || {};
     const ngd = g.d || NG_BY_IND[i] || 45, ngbeh = g.beh != null ? g.beh : !!f.beh;
-    return {n, i, w, p, d, beh: !!f.beh, len: lenNote(d, p, f.beh, f.src),
-      ng: {d: ngd, beh: ngbeh, pres: !!g.pres, len: lenNote(ngd, p, ngbeh, g.src)}, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
+    return {n, i, w, p, d, beh: !!f.beh, len: lenNote(d, p, f.beh, f.src, i),
+      ng: {d: ngd, beh: ngbeh, pres: !!g.pres, len: lenNote(ngd, p, ngbeh, g.src, i)}, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
   };
   const companies = [
     C("Google", "tech", "Search, Android, cloud and AI"), C("Meta", "tech", "Facebook, Instagram, WhatsApp and VR"),
