@@ -18,6 +18,8 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
 .main{background:#E4572E;color:#fff}.alt{background:#26262b;color:#fff}
 .note{margin:12px 0 0;font-size:13px}
+.lbl{display:block;font-size:13px;color:#a3a3ad;margin:12px 0 4px}
+.card a{color:#fff}
 .meter{height:10px;background:#26262b;border-radius:6px;overflow:hidden;margin:8px 0 4px}.meter b{display:block;height:100%;background:#E4572E}
 [hidden]{display:none!important}
 </style>
@@ -28,19 +30,37 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
   <h1>Your account</h1>
   <p class="small" id="off" hidden>Accounts are coming soon. For now, practice interviews are open to everyone. <a href="interview/">Start an interview</a></p>
   <div class="card" id="out" hidden>
-    <label for="email"><b>Sign in or create your free account</b></label>
-    <p class="small">We'll email you a sign-in link. No password needed.</p>
+    <b>Sign in or create your free account</b>
+    <label class="lbl" for="email">Email</label>
     <input id="email" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu">
-    <button class="btn main" type="button" id="send">Email me a link</button>
-    <p class="small" id="msg"></p>
-    <p class="small note">We store your email, when you signed up, your plan and how many interviews and auto-applications you've used. We use it only to run your account and its limits, and we don't sell it. <a href="privacy.html#accounts">Privacy</a></p>
+    <div id="pwRow" hidden><label class="lbl" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+    <div id="linkBtns">
+      <button class="btn main" type="button" id="send">Email me a link</button>
+      <button class="btn alt" type="button" id="usePw">Use a password</button>
+    </div>
+    <div id="pwBtns" hidden>
+      <button class="btn main" type="button" id="pwIn">Sign in</button>
+      <button class="btn alt" type="button" id="pwUp">Create account</button>
+      <p class="small" style="margin:10px 0 0"><a href="#" id="forgot">Forgot password?</a> · <a href="#" id="useLink">Email me a link instead</a></p>
+    </div>
+    <p class="small" id="msg" aria-live="polite"></p>
+    <p class="small note">We store your email, when you signed up, your plan and how many interviews and auto-applications you've used. We use it only to run your account and its limits, and we don't sell it. Your password goes straight to our sign-in provider and Shearpoint never sees it. <a href="privacy.html#accounts">Privacy</a></p>
   </div>
   <div class="card" id="apply" hidden>
     <b>Sign in to Shearpoint Apply</b>
     <div id="applyForm">
-      <p class="small">Use the same email as your Shearpoint account, or a new one to make a free account. We'll email you a link that signs in the extension.</p>
+      <p class="small">Use your Shearpoint account, or a new email to make a free one.</p>
+      <label class="lbl" for="aEmail">Email</label>
       <input id="aEmail" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu">
-      <button class="btn main" type="button" id="aSend">Email me a link</button>
+      <div id="aPwRow" hidden><label class="lbl" for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password"></div>
+      <div id="aLinkBtns">
+        <button class="btn main" type="button" id="aSend">Email me a link</button>
+        <button class="btn alt" type="button" id="aUsePw">Use my password</button>
+      </div>
+      <div id="aPwBtns" hidden>
+        <button class="btn main" type="button" id="aPwIn">Sign in</button>
+        <p class="small" style="margin:10px 0 0"><a href="#" id="aUseLink">Email me a link instead</a></p>
+      </div>
       <p class="small note">We store your email, when you signed up, your plan and how many interviews and auto-applications you've used. Your profile, resume and the jobs you apply to stay on your computer. <a href="privacy.html#accounts">Privacy</a></p>
     </div>
     <p class="small" id="aMsg" aria-live="polite"></p>
@@ -57,18 +77,28 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
       <b>Auto-applications</b>
       <p class="small" id="aTxt"></p>
     </div>
+    <div class="card" id="pwCard">
+      <b id="pwTitle">Password</b>
+      <p class="small" id="pwHelp">Set a password so you can sign in without waiting for an email link. You can still use links too.</p>
+      <input id="newPw" type="password" autocomplete="new-password" placeholder="At least 8 characters" aria-labelledby="pwTitle">
+      <button class="btn main" type="button" id="savePw">Save password</button>
+      <p class="small" id="pwMsg" aria-live="polite"></p>
+    </div>
     <a class="btn alt" href="admin.html" id="ownerLink" hidden>Owner page: users and usage</a>
     <a class="btn main" href="interview/">Start an interview</a>
     <a class="btn alt" href="./#pricing">See plans</a>
     <button class="btn alt" type="button" id="signout">Sign out</button>
   </div>
 </main>
-<script src="site-config.js?v=20261220i"></script>
-<script src="auth.js?v=20261220i"></script>
+<script src="site-config.js?v=20261220j"></script>
+<script src="auth.js?v=20261220j"></script>
 <script>
 {
   const $ = id => document.getElementById(id), A = window.SPAuth;
   const forApply = /[?&]apply=1/.test(location.search);
+  const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  const say = (id, t) => { $(id).textContent = t; };
+  let recovering = /[?&]reset=1/.test(location.search);
   async function draw() {
     if (!A.enabled) { $("off").hidden = false; return; }
     if (forApply) return;
@@ -76,6 +106,11 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     $("out").hidden = !!s; $("in").hidden = !s;
     if (!s) return;
     $("who").textContent = s.user.email;
+    if (recovering) {
+      $("pwTitle").textContent = "Choose a new password";
+      $("pwHelp").textContent = "Type your new password and save it.";
+      $("pwCard").scrollIntoView({block: "center"}); $("newPw").focus();
+    }
     A.isAdmin().then(yes => { $("ownerLink").hidden = !yes; });
     const u = await A.usage();
     if (!u || u.error) { $("plan").textContent = "We couldn't load your plan just now."; return; }
@@ -85,54 +120,106 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     $("iBar").style.width = Math.min(100, Math.round(u.used / Math.max(1, u.limit) * 100)) + "%";
     $("aTxt").textContent = u.plan === "pro" ? `Unlimited (${u.apps || 0} used this month)` : `${u.apps || 0} of ${u.appLimit} used`;
   }
-  $("send").addEventListener("click", async () => {
+  function mode(pw) {
+    $("pwRow").hidden = !pw; $("pwBtns").hidden = !pw; $("linkBtns").hidden = pw; say("msg", "");
+    if (pw) ($("email").value ? $("pw") : $("email")).focus();
+  }
+  async function busy(btn, fn) { btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
+  $("usePw").addEventListener("click", () => mode(true));
+  $("useLink").addEventListener("click", e => { e.preventDefault(); mode(false); });
+  $("send").addEventListener("click", () => busy($("send"), async () => {
     const em = $("email").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("msg").textContent = "Enter your email address."; return; }
-    $("msg").textContent = "Sending…";
-    try { await A.signIn(em); $("msg").textContent = "Check your email for a sign-in link. Open it on this device."; }
-    catch (e) { $("msg").textContent = "Couldn't send the link: " + (e.message || e); }
-  });
+    if (!okEmail(em)) return say("msg", "Enter your email address.");
+    say("msg", "Sending…");
+    try { await A.signIn(em); say("msg", "Check your email for a sign-in link. Open it on this device."); }
+    catch (e) { say("msg", "Couldn't send the link. " + A.explain(e)); }
+  }));
+  $("pwIn").addEventListener("click", () => busy($("pwIn"), async () => {
+    const em = $("email").value.trim(), pw = $("pw").value;
+    if (!okEmail(em)) return say("msg", "Enter your email address.");
+    if (!pw) return say("msg", "Enter your password.");
+    say("msg", "Signing in…");
+    try { await A.passwordSignIn(em, pw); $("pw").value = ""; say("msg", ""); draw(); }
+    catch (e) { say("msg", A.explain(e)); }
+  }));
+  $("pwUp").addEventListener("click", () => busy($("pwUp"), async () => {
+    const em = $("email").value.trim(), pw = $("pw").value;
+    if (!okEmail(em)) return say("msg", "Enter your email address.");
+    if (pw.length < 8) return say("msg", "Use a password with at least 8 characters.");
+    say("msg", "Creating your account…");
+    try {
+      const r = await A.passwordSignUp(em, pw); $("pw").value = "";
+      if (r.signedIn) { say("msg", ""); draw(); }
+      else say("msg", "Check your email and open the link to confirm your account, then sign in with your password. If you already had an account, sign in or use Forgot password.");
+    } catch (e) { say("msg", A.explain(e)); }
+  }));
+  $("forgot").addEventListener("click", e => { e.preventDefault(); busy($("pwIn"), async () => {
+    const em = $("email").value.trim();
+    if (!okEmail(em)) return say("msg", "Enter your email address first.");
+    say("msg", "Sending…");
+    try { await A.resetPassword(em); say("msg", "Check your email for a link to choose a new password."); }
+    catch (err) { say("msg", "Couldn't send the email. " + A.explain(err)); }
+  }); });
+  $("savePw").addEventListener("click", () => busy($("savePw"), async () => {
+    const pw = $("newPw").value;
+    if (pw.length < 8) return say("pwMsg", "Use at least 8 characters.");
+    say("pwMsg", "Saving…");
+    try { await A.setPassword(pw); $("newPw").value = ""; recovering = false; $("pwTitle").textContent = "Password"; say("pwMsg", "Saved. Next time you can sign in with your email and this password."); }
+    catch (e) { say("pwMsg", A.explain(e)); }
+  }));
   $("signout").addEventListener("click", async () => { await A.signOut(); draw(); });
-  if (A.enabled) A.onChange(() => draw());
-  /* Shearpoint Apply sign-in: the emailed link comes back here with the new session in the
-     address. It is handed to the extension (through its helper on this page) and never kept
-     by the site. */
+  if (A.enabled) A.onChange((s, ev) => { if (ev === "PASSWORD_RECOVERY") recovering = true; draw(); });
+
+  /* Shearpoint Apply sign-in: the session (from the emailed link, or from a password sign-in
+     here) is handed to the extension through its helper on this page and never kept by the site. */
   if (forApply && A.enabled) {
     document.querySelector("h1").textContent = "Shearpoint Apply";
     $("apply").hidden = false;
-    const h = new URLSearchParams(location.hash.slice(1));
     const am = $("aMsg");
-    history.replaceState(null, "", location.pathname + location.search);
-    if (h.get("error_description")) {
-      am.textContent = "That link didn't work: " + h.get("error_description").replace(/\+/g, " ") + ". Send a new one below.";
-    } else if (h.get("access_token") && h.get("refresh_token")) {
+    function handOff(session) {
       $("applyForm").hidden = true;
-      let email = "";
-      try { email = JSON.parse(atob(h.get("access_token").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || ""; } catch (_) {}
-      const session = {access_token: h.get("access_token"), refresh_token: h.get("refresh_token"),
-        expires_at: Number(h.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(h.get("expires_in") || 3600), email};
       am.textContent = "Connecting Shearpoint Apply…";
       let done = false;
       addEventListener("message", e => {
         if (e.source !== window || e.origin !== location.origin || !e.data || e.data.type !== "shearpoint-apply-linked") return;
         done = true;
-        am.innerHTML = "";
-        const b = document.createElement("b"); b.textContent = "Shearpoint Apply is signed in" + (email ? " as " + email : "") + ".";
+        am.textContent = "";
+        const b = document.createElement("b"); b.textContent = "Shearpoint Apply is signed in" + (session.email ? " as " + session.email : "") + ".";
         am.append(b, document.createTextNode(" You can close this tab and go back to your application."));
       });
       let tries = 0;
       const send = () => { if (done) return; window.postMessage({type: "shearpoint-apply-session", session}, location.origin);
-        if (++tries < 8) setTimeout(send, 500); else am.textContent = "Shearpoint Apply didn't answer. Install version 0.2 or newer, reload this page from the link in your email, or send a new link."; };
+        if (++tries < 8) setTimeout(send, 500); else am.textContent = "Shearpoint Apply didn't answer. Install version 0.2 or newer, then sign in again."; };
       send();
     }
-    $("aSend").addEventListener("click", async () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, "", location.pathname + location.search);
+    if (h.get("error_description")) {
+      am.textContent = "That link didn't work: " + h.get("error_description") + ". Sign in again below.";
+    } else if (h.get("access_token") && h.get("refresh_token")) {
+      let email = "";
+      try { email = JSON.parse(atob(h.get("access_token").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || ""; } catch (_) {}
+      handOff({access_token: h.get("access_token"), refresh_token: h.get("refresh_token"),
+        expires_at: Number(h.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(h.get("expires_in") || 3600), email});
+    }
+    const aMode = pw => { $("aPwRow").hidden = !pw; $("aPwBtns").hidden = !pw; $("aLinkBtns").hidden = pw; am.textContent = ""; };
+    $("aUsePw").addEventListener("click", () => aMode(true));
+    $("aUseLink").addEventListener("click", e => { e.preventDefault(); aMode(false); });
+    $("aSend").addEventListener("click", () => busy($("aSend"), async () => {
       const em = $("aEmail").value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { am.textContent = "Enter your email address."; return; }
-      $("aSend").disabled = true; am.textContent = "Sending…";
+      if (!okEmail(em)) { am.textContent = "Enter your email address."; return; }
+      am.textContent = "Sending…";
       try { await A.applyLink(em); am.textContent = "Check your email and open the link on this computer, in Chrome."; }
-      catch (e) { am.textContent = "Couldn't send the link: " + (e.message || e); }
-      $("aSend").disabled = false;
-    });
+      catch (e) { am.textContent = "Couldn't send the link. " + A.explain(e); }
+    }));
+    $("aPwIn").addEventListener("click", () => busy($("aPwIn"), async () => {
+      const em = $("aEmail").value.trim(), pw = $("aPw").value;
+      if (!okEmail(em)) { am.textContent = "Enter your email address."; return; }
+      if (!pw) { am.textContent = "Enter your password."; return; }
+      am.textContent = "Signing in…";
+      try { const session = await A.applyPassword(em, pw); $("aPw").value = ""; handOff(session); }
+      catch (e) { am.textContent = A.explain(e); }
+    }));
   }
   draw();
 }
