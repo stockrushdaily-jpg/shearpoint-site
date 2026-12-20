@@ -717,9 +717,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       } catch (_) { reqMsg.textContent = "That didn't send. You can message us on Instagram instead."; }
     }
     const text = `Company request: ${data.company} (${data.field})${data.notes ? ". " + data.notes : ""}`;
-    try { await navigator.clipboard.writeText(text); } catch (_) {}
-    reqMsg.innerHTML = `Send this to us in an Instagram message. We copied it for you:<br><b>${esc(text)}</b><br><a class="btn main" style="margin-top:10px" href="https://ig.me/m/shearpoint.ai" target="_blank" rel="noopener">Message @shearpoint.ai</a>`;
+    reqMsg.innerHTML = `Send this to us in an Instagram message<span id="reqCopied"></span>:<br><b>${esc(text)}</b><br><a class="btn main" style="margin-top:10px" href="https://ig.me/m/shearpoint.ai" target="_blank" rel="noopener">Message @shearpoint.ai</a>`;
     document.getElementById("reqSend").hidden = true; document.getElementById("reqClose").textContent = "Close";
+    try { navigator.clipboard.writeText(text).then(() => { const c = document.getElementById("reqCopied"); if (c) c.textContent = ". We copied it for you"; }, () => {}); } catch (_) {}
   });
 
   const lines = [
