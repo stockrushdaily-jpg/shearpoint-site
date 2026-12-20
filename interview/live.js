@@ -39,12 +39,14 @@
   const STYLE = `How to talk:
 - Sound like a real person on a video call: warm, relaxed, short sentences, contractions, small natural reactions like "Okay", "Got it", "Oh nice".
 - Ask exactly one question per turn, then stop talking and wait for their answer. Never put two questions in one turn, and never answer for them.
-- After each answer, react briefly to something specific they said, then move on smoothly.
-- If an answer is vague or very short, ask one short follow-up that uses their own words. At most one follow-up per question.
+- Always respond to what they just said before moving on. Never skip past it.
+- If they ask you anything, like "is that bad?" or "can you repeat that?", answer it first, briefly and honestly, the way a real interviewer would, then continue.
+- If an answer is weak, vague, very short, or shows a poor approach (for example "I just fought with them"), say kindly and honestly how it comes across, then probe: what happened next, what they did themselves, or how they'd handle it now.
+- Ask a follow-up on most answers, using their own words. Up to two follow-ups when an answer is weak, then move on.
 - For technical questions, read the whole question, with every number and given value, since the candidate can't see it. Let them think out loud. Don't give the answer or hints, except for the coding problem, which has its own rules below. If they ask, say it'll be covered in their feedback.
 - Don't grade them out loud. Say units and symbols as words.
 - If they seem nervous or ask if you're upset, reassure them kindly in one sentence and carry on.
-- Keep each turn under about 25 words.`;
+- Keep most turns under about 30 words, except when reading a technical question in full.`;
 
   function resumeBlock(o) {
     if (!o.resume) return "";
@@ -74,7 +76,8 @@ The coding problem (like a shared coding pad in a real interview):
 - The candidate sees the problem and examples in a code pad and types their solution there. You'll get notes in brackets showing their current code and test results. Those notes come from the pad, not from the candidate speaking.
 - While they code, stay quiet unless they talk to you or ask something. Answer clarifying questions briefly, for example that the input can be empty.
 - If they're stuck for a while or ask for help, give one small hint at a time, in this order: 1) ${p.hints[0]} 2) ${p.hints[1]} Never write the code or give the full solution.
-- When you get a note that they submitted, say in one sentence how the tests went, then ask about the time and space complexity. A strong solution is ${p.big}: ${p.idea}
+- When you get a note that they submitted and some tests failed, say in plain words which kind of case failed and let them fix it and submit again. If they've tried a few times or want to move on, move on.
+- Once the tests pass, or you move on, say in one sentence how it went, then ask about the time and space complexity. A strong solution is ${p.big}: ${p.idea}
 - Then ask one follow-up: ${p.follow[0]}
 - If they say they're done without submitting, ask them to press Submit in the pad.
 - Only read code out loud if they ask. Talk about it in plain words.`;
@@ -148,7 +151,7 @@ Finish by asking if they have any questions for you both, answer briefly, thank 
       const item = {s, w}; S.playing.push(item); o.onSpeaking(w, true);
       s.onended = () => { S.playing = S.playing.filter(x => x !== item); if (!S.playing.some(x => x.w === w)) o.onSpeaking(w, false); };
     };
-    const flushMe = () => { const t = S.meText.trim(); if (t) { S.turns.push({who: "You", t}); o.onCaption("You", t, true); o.onSpeaking("Me", false); } S.meText = ""; };
+    const flushMe = () => { const t = S.meText.trim(); if (t) { S.turns.push({who: "You", t, secs: Math.min(180, (Date.now() - (S.meStart || Date.now())) / 1000)}); o.onCaption("You", t, true); o.onSpeaking("Me", false); } S.meText = ""; };
     const recent = () => S.turns.slice(-12).map(t => `${t.who}: ${t.t}`).join("\n").slice(-2500);
 
     const end = reason => {
@@ -173,11 +176,29 @@ Finish by asking if they have any questions for you both, answer briefly, thank 
       if (x && x.ready && x.ws.readyState === 1) go(); else open(to).then(ok => ok ? go() : end("closed"));
     };
 
-    function open(w) {
+    /* Calls can outlast one live connection, so keep the resume handle and reconnect quietly when told to. */
+    const reconnect = w => {
+      const old = S.sessions[w];
+      if (!old || old.reconnecting || S.ended) return;
+      old.reconnecting = true;
+      let tries = 0;
+      const go = () => {
+        if (S.ended) return;
+        if ((S.playing.length || old.aiText) && tries++ < 40) return setTimeout(go, 300);
+        open(w, old.handle).then(ok => {
+          if (ok) { old.replaced = true; try { old.ws.close(); } catch (_) {} }
+          else if (S.active === w) end("closed");
+        });
+      };
+      go();
+    };
+
+    function open(w, handle) {
       return new Promise(resolve => {
         let ws;
         try { ws = new WebSocket(o.url); } catch (_) { return resolve(false); }
-        const x = S.sessions[w] = {who: w, ws, ready: false, aiText: ""};
+        const x = {who: w, ws, ready: false, aiText: "", handle: handle || null};
+        if (!handle) S.sessions[w] = x;
         const timer = setTimeout(() => { if (!x.ready) { try { ws.close(); } catch (_) {} resolve(false); } }, 12000);
         ws.onopen = () => ws.send(JSON.stringify({setup: {
           model: "models/" + (o.model || "gemini-live"),
@@ -185,18 +206,23 @@ Finish by asking if they have any questions for you both, answer briefly, thank 
           systemInstruction: {parts: [{text: buildInstruction(o, w)}]},
           realtimeInputConfig: {automaticActivityDetection: {silenceDurationMs: 900, endOfSpeechSensitivity: "END_SENSITIVITY_LOW"}},
           inputAudioTranscription: {},
-          outputAudioTranscription: {}
+          outputAudioTranscription: {},
+          contextWindowCompression: {slidingWindow: {}},
+          sessionResumption: handle ? {handle} : {}
         }}));
         ws.onmessage = async ev => {
           let msg;
           try { msg = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch (_) { return; }
-          if (msg.setupComplete) { clearTimeout(timer); x.ready = true; resolve(true); return; }
-          if (msg.goAway && S.active === w) say("The call is about to time out. Wrap up your answer.");
+          if (msg.setupComplete) { clearTimeout(timer); x.ready = true; x.setupDone = true; if (handle) S.sessions[w] = x; resolve(true); return; }
+          if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.resumable && msg.sessionResumptionUpdate.newHandle) x.handle = msg.sessionResumptionUpdate.newHandle;
+          if (msg.goAway) { if (x.handle) reconnect(w); else if (S.active === w) say("The call is about to time out. Wrap up your answer."); }
+          if (x.replaced) return;
           const sc = msg.serverContent;
           if (!sc) return;
           if (sc.interrupted) stopAudio();
           if (sc.inputTranscription && sc.inputTranscription.text && S.active === w) {
             if (x.aiText) { S.turns.push({who: w, t: x.aiText.trim()}); o.onCaption(w, x.aiText.trim(), true); x.aiText = ""; }
+            if (!S.meText) S.meStart = Date.now();
             S.meText += sc.inputTranscription.text; o.onCaption("You", S.meText.trim(), false); o.onSpeaking("Me", true);
           }
           if (sc.outputTranscription && sc.outputTranscription.text) {
@@ -214,7 +240,13 @@ Finish by asking if they have any questions for you both, answer briefly, thank 
           }
         };
         ws.onerror = () => {};
-        ws.onclose = () => { clearTimeout(timer); x.ready = false; if (!S.ready0) resolve(false); else if (!S.ended && S.active === w && S.begun) end("closed"); };
+        ws.onclose = () => {
+          clearTimeout(timer); x.ready = false;
+          if (x.replaced) return;
+          if (!x.setupDone && (!S.ready0 || handle)) { resolve(false); return; }
+          if (!S.ended && S.begun && x.handle && !x.reconnecting) { reconnect(w); return; }
+          if (!S.ready0) resolve(false); else if (!S.ended && S.active === w && S.begun && !x.reconnecting) end("closed");
+        };
       });
     }
 

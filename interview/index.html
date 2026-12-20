@@ -263,11 +263,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js?v=20261220d"></script>
-<script src="code.js?v=20261220d"></script>
-<script src="engine.js?v=20261220d"></script>
-<script src="../site-config.js?v=20261220d"></script>
-<script src="live.js?v=20261220d"></script>
+<script src="../data.js?v=20261220e"></script>
+<script src="../questions.js?v=20261220e"></script>
+<script src="code.js?v=20261220e"></script>
+<script src="engine.js?v=20261220e"></script>
+<script src="../site-config.js?v=20261220e"></script>
+<script src="live.js?v=20261220e"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -426,7 +427,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     onCode: t => { if (live) live.note(t, false); },
     onRun: t => { if (live) live.note(t, false); },
     onSubmit: (t, last) => {
-      if (live) { live.note(t + " Give your short reaction and ask about complexity now.", true); return; }
+      if (live) { live.note(t + (last.res && !last.res.error && !last.res.skipped && last.res.passed < last.res.total ? " Some tests failed. React briefly and let them fix it." : " Give your short reaction and ask about complexity now."), true); return; }
       if (current && current.kind === "code" && phase === "main") codeSubmitted(last);
     },
     onHint: (hint, n) => {
@@ -438,6 +439,18 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   async function codeSubmitted(last) {
     current.code = last;
     const r = last.res;
+    current.submits = (current.submits || 0) + 1;
+    if (r && !r.skipped && !r.error && r.passed < r.total && current.submits < 3) {
+      const msg = `Okay, ${r.passed} of ${r.total} tests pass. The failing case is in the pad. Take another look and submit again, or press Hint.`;
+      log.push({who: current.who, t: msg}); renderCaps(""); await say(current.who, msg);
+      if (inCall) status("Fix your code and press Submit again.");
+      return;
+    }
+    if (r && r.error && current.submits < 3) {
+      const msg = "Looks like it didn't run. Check the error in the pad and submit again.";
+      log.push({who: current.who, t: msg}); renderCaps(""); await say(current.who, msg);
+      return;
+    }
     const how = !r || r.skipped ? "Thanks. I'll read through your code." : r.error ? "Okay, it didn't run, but let's talk about your approach." : r.passed === r.total ? "Nice, all the tests pass." : `Okay, ${r.passed} of ${r.total} tests pass.`;
     phase = "follow"; current.followUp = current.f;
     await ask(current, how + " " + current.f);
@@ -552,6 +565,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     log.push({who: "You", t: text || "(no answer)"}); renderCaps("");
     current.answer += (current.answer ? "\n" : "") + text;
     if (useVoice() && text) current.secs += secs;
+    const cc = text && E.coach && (current.coached || 0) < 2 ? E.coach(current, text, phase) : null;
+    if (cc) {
+      current.coached = (current.coached || 0) + 1;
+      if (!cc.again) { phase = "follow"; current.followUp = cc.say; }
+      return ask(current, cc.say);
+    }
     if (phase !== "follow" && current.kind !== "small" && current.kind !== "closing" && text) {
       const fu = E.followUp(current, current.answer);
       if (fu) { phase = "follow"; current.followUp = fu; return ask(current, fu); }
@@ -601,7 +620,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     $("resBody").innerHTML = `
       <div class="score">${ring(sum.overall)}<div><h2 style="font-size:24px">Overall ${sum.overall} / 100</h2><p class="small">${esc($("callTitle").textContent)}</p></div></div>
       <div class="bars">${bar("Clarity", sum.clarity)}${bar("Structure", sum.structure)}${bar("Depth", sum.depth)}</div>
-      <div class="facts"><div><b>${sum.fillers}</b><span>filler words</span></div><div><b>${pace}</b><span>${paceNote}</span></div><div><b>${results.filter(r => r.item.followUp).length}</b><span>follow-ups asked</span></div></div>
+      <div class="facts"><div><b>${sum.fillers}</b><span>filler words</span></div><div><b>${pace}</b><span>${paceNote}</span></div><div><b>${results.reduce((n, r) => n + (r.item.followUp ? String(r.item.followUp).split(" / ").length : 0), 0)}</b><span>follow-ups asked</span></div></div>
       <div class="fix"><b>Top thing to fix:</b> ${esc(sum.fix)}</div>
       <div id="codeRes"></div>
       <h2 style="font-size:20px;margin-bottom:12px">Your answers</h2>${qa}`;
@@ -636,20 +655,27 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   };
   const overlap = (a, b) => { const A = new Set(a.toLowerCase().match(/[a-z]{4,}/g) || []); return (b.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => A.has(w)).length; };
   function liveResults(turns) {
-    const out = []; let q = null, ans = "";
-    const push = () => {
-      if (!q || !ans.trim()) return;
+    /* turn the call's transcript into scored answers, counting the interviewer's follow-ups */
+    const out = []; let cur = null;
+    const isSmall = q => /how'?s your day|how are you( doing)?\b|thanks for joining/i.test(q) && !/\?.*\?/.test(q);
+    turns.forEach(t => {
+      if (t.who === "Pad") return;
+      if (t.who === "You") { if (cur) { cur.text += " " + t.t; cur.secs += t.secs || 0; } return; }
       let best = null, sc = 0;
-      plan.forEach(p => { const v = overlap(p.q, q); if (v > sc) { sc = v; best = p; } });
-      const item = best && sc >= 3 ? Object.assign({}, best, {q: best.q}) : {kind: "behavioral", who: "Maya", q};
-      if (item.kind === "small" || item.kind === "closing" || /how'?s your day|how are you( doing)?\b/i.test(q)) return;
-      const prev = out.find(r => r.item.q === item.q);
-      if (prev) { prev.text += "\n" + ans.trim(); prev.score = E.scoreAnswer(prev.item, prev.text, 0); }
-      else out.push({item, text: ans.trim(), score: E.scoreAnswer(item, ans.trim(), 0)});
-    };
-    turns.forEach(t => { if (t.who === "Pad") return; if (t.who === "You") ans += " " + t.t; else { push(); q = t.t; ans = ""; } });
-    push();
-    return out;
+      plan.forEach(p => { const v = overlap(p.q, t.t); if (v > sc) { sc = v; best = p; } });
+      const matched = best && sc >= 3 ? best : null;
+      if (matched && (matched.kind === "small" || matched.kind === "closing")) { cur = null; return; }
+      if (matched && (!cur || cur.item.q !== matched.q)) {
+        cur = out.find(r => r.item.q === matched.q) || null;
+        if (!cur) { cur = {item: Object.assign({}, matched), text: "", secs: 0}; out.push(cur); }
+        return;
+      }
+      if (!/\?/.test(t.t)) return;
+      if (cur && cur.text.trim()) { cur.item.followUp = cur.item.followUp ? cur.item.followUp + " / " + t.t : t.t; cur.follows = (cur.follows || 0) + 1; return; }
+      if (!cur && isSmall(t.t)) return;
+      if (!cur) { cur = {item: {kind: "behavioral", who: "Maya", q: t.t}, text: "", secs: 0}; out.push(cur); }
+    });
+    return out.filter(r => r.text.trim()).map(r => ({item: r.item, text: r.text.trim(), score: E.scoreAnswer(r.item, r.text.trim(), r.secs)}));
   }
   function startLive(meta) {
     showSend(false); liveMuted = false;
@@ -663,7 +689,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       onSpeaking: (who, on) => $(who === "Me" ? "tMe" : "t" + who).classList.toggle("speaking", on),
       onCaption: (who, t, final) => {
         if (final) { log.push({who, t}); liveLine = null; } else liveLine = {who, t};
-        if (codeItem && who !== "You" && padApi && !padApi.problem() && /code ?pad|coding pad|coding problem/i.test(t)) openPad();
+        if (codeItem && who !== "You" && padApi && !padApi.problem() && /code ?pad|coding pad|coding problem|\bthe pad\b/i.test(t)) openPad();
         liveCaps();
       },
       onEnd: (reason, turns) => {

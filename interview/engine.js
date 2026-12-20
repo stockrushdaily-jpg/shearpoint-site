@@ -61,6 +61,31 @@
     return null;
   }
 
+  /* React to what the candidate said like a real interviewer: answer their question, or probe a weak answer.
+     Returns {say, again} where again means "ask them to answer again" instead of a follow-up, or null. */
+  function coach(item, text, phase) {
+    const t = String(text || "").trim(), low = t.toLowerCase();
+    if (!t || item.kind === "small" || item.kind === "closing") return null;
+    const tech = item.kind === "tech" || item.kind === "code";
+    if (/\b(can|could) you (repeat|say) (that|it|the question)|say (that|it) again|repeat the question|what do you mean|i don'?t (get|understand) the question|can you clarify/.test(low))
+      return {again: true, say: "Sure, let me put it another way. " + (phase === "follow" && item.followUp ? item.followUp : item.q)};
+    if (/\b(is|was) (that|it|this) (bad|ok|okay|wrong|good|fine|alright|a bad answer)\b|\bwas i wrong\b|\bdid i (mess|screw) (that|it) up\b/.test(low)) {
+      if (tech) return {say: "It's not bad. You're on the right track, but I'd like the reasoning behind it. Can you explain why it works that way, step by step?"};
+      if (/\b(fought|fight|yelled|argued|screamed|shouted|blamed|ignored|quit|gave up|walked away)\b/.test(low))
+        return {say: "Honestly, on its own it can come across badly, because interviewers want to see how you handle tough moments with people. It's fixable though. What happened after that, and how would you handle it now?"};
+      return {say: "It's a fair start, but it's a little thin. Interviewers want the situation, what you did yourself, and how it turned out. Can you walk me through it that way?"};
+    }
+    if (tech && /\b(i don'?t know|no idea|not sure|i'?m stuck|can i (get|have) a hint|any hints?|give me a hint)\b/.test(low)) {
+      const k = (item.k || []).slice(0, 2).join(" and ");
+      return {say: "That's okay, let's reason through it together. " + (k ? `Start from what you know about ${k}. ` : "Start from what you do know. ") + "How would that come into it?"};
+    }
+    if (!tech && /\b(fought|got into a fight|yelled|screamed|shouted at|blamed (him|her|them)|ignored (him|her|them|it)|i just quit|gave up|walked away|did it all myself)\b/.test(low))
+      return {say: "Okay, thanks for being honest. What happened after that? And looking back, how would you handle it now?"};
+    if (/\?\s*$/.test(t) && t.split(/\s+/).length <= 25)
+      return {again: true, say: "Good question. What I'm really looking for is how you think, so there's no single right answer. Take a moment, then go ahead."};
+    return null;
+  }
+
   /* Score one answer (main answer plus its follow-up answer). */
   function scoreAnswer(item, text, seconds) {
     const w = words(text), n = w.length;
@@ -144,10 +169,11 @@
   function personas(opts) {
     const ind = opts.industry || "", r = opts.role || "general";
     const co = opts.company && opts.company !== "the company" ? opts.company : "";
-    const teamName = {software: "software", mech: "mechanical", elec: "hardware", aero: "aerospace", civil: "structural engineering", chem: "process engineering", data: "data science", general: ""}[r] || "";
+    const teamName = {software: "software", embedded: "embedded software", mech: "mechanical", elec: "hardware", aero: "aerospace", civil: "structural engineering", chem: "process engineering", data: "data science", general: ""}[r] || "";
     const pick = (map, d) => map[ind] || d;
     const dev = {
       software: pick({semi: "embedded software engineer", auto: "embedded software engineer", robotics: "robotics software engineer", defense: "flight software engineer", tech: "senior backend engineer", consult: "quant developer", korea: "backend software engineer"}, "senior software engineer"),
+      embedded: pick({semi: "firmware engineer", auto: "embedded software engineer", robotics: "robotics firmware engineer", defense: "flight software engineer", energy: "controls firmware engineer", tech: "firmware engineer"}, "embedded software engineer"),
       mech: pick({semi: "thermal-mechanical engineer", auto: "vehicle structures engineer", defense: "mechanical design engineer", energy: "thermal systems engineer", robotics: "mechatronics engineer", tech: "product design engineer", korea: "mechanical design engineer"}, "mechanical design engineer"),
       elec: pick({semi: "analog circuit design engineer", auto: "power electronics engineer", energy: "power electronics engineer", robotics: "embedded hardware engineer", defense: "RF and avionics engineer", tech: "hardware engineer"}, "electrical design engineer"),
       aero: pick({defense: "propulsion engineer"}, "structures and loads engineer"),
@@ -182,23 +208,40 @@
       else if (r.roles[0]) plan.push({kind: "resume", who: lead, q: `Tell me about your work as ${r.roles[0].replace(/,\s*/, " at ")}. What did you work on?`, f: "What was the result of your work there?"});
       else if (r.skills[0]) plan.push({kind: "resume", who: tech, q: `You list ${r.skills[0]} on your resume. Tell me about a time you actually used it.`, f: "What would you do differently if you did it again?"});
     }
-    const techPool = [].concat(role.qs || [], ind ? ind.qs : []);
     if (opts.role !== "general") {
       const coding = (opts.role === "software" || opts.role === "data") && root.SPCode && root.SPCode.problems.length;
-      const probs = coding ? [] : (SP.problems || []).filter(p => p.r === opts.role);
-      const prob = pick(probs, 1, seed + 3)[0];
+      const bankAll = (SP.bank && SP.bank[opts.role]) || [];
+      /* concept questions: different topics, with one that fits the company's industry when there is one */
+      const shuffled = pick(bankAll.filter(q => !q.ind || !opts.industry || q.ind.includes(opts.industry)), bankAll.length, seed + 11);
+      const fit = shuffled.filter(q => q.ind && opts.industry && q.ind.includes(opts.industry));
+      const concepts = [];
+      if (fit[0]) concepts.push(fit[0]);
+      for (const q of shuffled) { if (concepts.length >= (coding ? 2 : 3)) break; if (!concepts.includes(q) && !concepts.some(c => c.t === q.t)) concepts.push(q); }
+      const asTech = q => ({kind: "tech", who: tech, q: q.q, k: q.k, a: q.a, f: q.f, topic: q.t});
+      let worked = null;
       if (coding) {
         const cp = pick(root.SPCode.problems, 1, seed + 5)[0];
-        plan.push({kind: "code", who: tech, prob: cp, k: cp.k, q: `Let's do a coding problem. I've put it in the code pad on your screen. ${cp.say} Talk me through your idea first, then code it in any language you like.`, f: "What's the time and space complexity of your solution?"});
+        worked = {kind: "code", who: tech, prob: cp, k: cp.k, q: `Let's do a coding problem. I've put it in the code pad on your screen. ${cp.say} Talk me through your idea first, then code it in any language you like.`, f: "What's the time and space complexity of your solution?"};
+      } else {
+        const probs = (SP.problems || []).filter(p => p.r === opts.role);
+        const prob = pick(probs, 1, seed + 3)[0];
+        if (prob) worked = {kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?", topic: prob.t};
       }
-      else if (prob) plan.push({kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?"});
-      pick(techPool, (prob || coding) ? 1 : 2, seed).forEach(t => plan.push(Object.assign({kind: "tech", who: tech}, t)));
+      const indQ = ind ? pick(ind.qs, 1, seed)[0] : null;
+      const techItems = [];
+      if (concepts[0]) techItems.push(asTech(concepts[0]));
+      if (worked) techItems.push(worked);
+      if (concepts[1]) techItems.push(asTech(concepts[1]));
+      if (indQ) techItems.push(Object.assign({kind: "tech", who: tech}, indQ));
+      concepts.slice(2).forEach(q => techItems.push(asTech(q)));
+      if (!techItems.length) pick(role.qs || [], 2, seed).forEach(t => techItems.push(Object.assign({kind: "tech", who: tech}, t)));
+      techItems.forEach(t => plan.push(t));
     }
     pick(SP.behavioral, opts.role === "general" ? 3 : 1, seed + 7).forEach(b => plan.push(Object.assign({kind: "behavioral", who: lead}, b)));
     plan.push({kind: "closing", who: lead, q: "That's all our questions. Do you have any questions for us?"});
     return plan;
   }
 
-  const api = {buildPlan, personas, followUp, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
+  const api = {buildPlan, personas, followUp, coach, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
   if (typeof module !== "undefined") module.exports = api; else root.SPEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
