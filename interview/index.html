@@ -55,7 +55,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .vtip{margin:6px 12px 0;font-size:13px;color:var(--soft);text-align:center}
 .rec{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px;align-content:center}
-@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.tile.me{grid-column:span 2;aspect-ratio:auto;height:22vh}}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr;align-content:start;padding-top:4px}.tile{aspect-ratio:auto;height:15vh;min-height:96px}.tile.me{grid-column:span 2;height:18vh}.av{width:clamp(48px,22vw,84px)}.caps{max-height:24vh;font-size:16px}}
+.grid{overflow:hidden}
 .tile{position:relative;background:var(--tile);border-radius:16px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;border:2px solid transparent;transition:border-color .2s}
 .tile.speaking{border-color:var(--acc)}
 .av{width:clamp(64px,30%,120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(26px,5vw,44px) Manrope,sans-serif;color:#fff;position:relative}
@@ -151,6 +152,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <div class="card">
     <label class="toggle"><input id="voiceOn" type="checkbox" checked> Interviewers speak out loud</label>
     <label class="toggle" style="margin-top:10px"><input id="micOn" type="checkbox" checked> Answer with my voice</label>
+    <p class="small" id="vtip" hidden style="margin-top:10px">Tip for iPhone: for a more natural voice, go to Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English and download an Enhanced or Premium voice like Ava or Evan.</p>
   </div>
 
   <button class="btn main big" id="start" type="button">Start interview</button>
@@ -166,7 +168,6 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   </div>
   <div>
     <div class="caps" id="caps" aria-live="polite"></div>
-    <p class="vtip" id="vtip" hidden>On iPhone, a more natural voice: Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English, then download an Enhanced or Premium voice like Ava or Evan.</p>
     <div class="typebox" id="typebox" hidden><textarea id="typed" placeholder="Type your answer"></textarea></div>
   </div>
   <div>
@@ -176,7 +177,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
       <button class="cb" id="capBtn" type="button" aria-label="Hide captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></button>
       <button class="cb" id="kbBtn" type="button" aria-label="Type your answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10"/></svg></button>
       <button class="cb" id="repBtn" type="button" aria-label="Repeat the question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
-      <button class="done" id="doneBtn" type="button" disabled>I'm done answering</button>
+      <button class="done" id="doneBtn" type="button" hidden disabled>Send</button>
       <button class="cb end" id="endBtn" type="button" aria-label="End interview"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-2v-2.5a12 12 0 0 0-7 0V15l-3 2z"/></svg></button>
     </div>
     <p class="status" id="status"></p>
@@ -277,7 +278,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   let voices = [];
   const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|eloquence/i;
   const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang) && !NOVELTY.test(v.name)) : []; };
-  if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  const showTip = () => { if ($("vtip")) $("vtip").hidden = !(IOS && TTS); };
+  if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); showTip(); }; }
   const FEM = /ava|samantha|allison|zoe|susan|nicky|aria|jenny|emma|michelle|ana|sonia|libby|natasha|karen|moira|tessa|serena|victoria|female|google us english|google uk english female/i;
   const MALE = /evan|nathan|tom|aaron|alex|daniel|arthur|oliver|guy|davis|andrew|brian|christopher|eric|roger|steffan|ryan|william|lee|male|google uk english male/i;
   const quality = v => {
@@ -302,6 +304,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     }
     return pick;
   };
+  showTip();
   const goodVoice = () => voices.some(v => /premium|enhanced|siri|natural|neural|online|^google/i.test(v.name));
   const sentences = t => (t.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [t]).map(x => x.trim()).filter(Boolean);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -338,53 +341,78 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   const log = [];
   const renderCaps = (interim) => {
     const last = log.slice(-3).map(l => `<div><span class="who">${esc(l.who)}${l.who === "You" ? "" : " (AI)"}</span><span class="live">${esc(l.t)}</span></div>`).join("");
-    const live = finalText || interim ? `<div><span class="who">You</span><span class="live">${esc(finalText)}</span> <span class="interim">${esc(interim || "")}</span></div>` : "";
+    const now = (typeof heard === "function" && myTurn) ? heard() : finalText;
+    const live = now || interim ? `<div><span class="who">You</span><span class="live">${esc(now)}</span> <span class="interim">${esc(interim || "")}</span></div>` : "";
     $("caps").innerHTML = last + live;
     $("caps").scrollTop = 1e6;
   };
   const status = t => { $("status").textContent = t; };
   const useVoice = () => $("micOn").checked && SR && !micMuted;
 
-  function startListening() {
-    finalText = ""; startedAt = Date.now();
-    $("doneBtn").disabled = false;
-    if (!useVoice()) { $("typebox").hidden = false; $("typed").value = ""; $("typed").focus(); status("Type your answer, then press I'm done answering."); renderCaps(""); return; }
-    listening = true;
-    $("meMic").classList.add("on"); $("tMe").classList.add("speaking");
-    status("Listening… speak your answer, then press I'm done answering.");
-    restarts = 0;
-    rec = new SR(); rec.lang = "en-US"; rec.continuous = !IOS; rec.interimResults = true;
-    rec.onresult = e => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) finalText += (finalText ? " " : "") + r[0].transcript.trim(); else interim += r[0].transcript;
-      }
-      renderCaps(interim);
+  /* turn-taking: you just talk; when you pause, the interviewer replies */
+  let myTurn = false, sessText = "", silenceT = null, idleT = null, nudged = false, heardAny = false;
+  const heard = () => [finalText, sessText].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  const typing = () => !$("typebox").hidden;
+  const showSend = on => { $("doneBtn").hidden = !on; $("doneBtn").disabled = !on; };
+  const gapFor = () => (current && (current.kind === "small" || current.kind === "closing" || phase === "retry")) ? 1500 : 2100;
+  const armSilence = () => { clearTimeout(silenceT); silenceT = setTimeout(() => { if (myTurn && !typing() && heard()) answered(); }, gapFor()); };
+  const armIdle = () => {
+    clearTimeout(idleT);
+    idleT = setTimeout(async () => {
+      if (!myTurn || heard() || typing()) return;
+      if (!nudged) { nudged = true; stopRec(); myTurn = false; await say(current.who, "Take your time. Whenever you're ready."); if (inCall) startListening(true); }
+      else status("Still listening. You can also tap the keyboard to type.");
+    }, nudged ? 15000 : 12000);
+  };
+  function stopRec() {
+    listening = false;
+    if (rec) { const r = rec; rec = null; try { r.onend = null; r.onresult = null; r.abort ? r.abort() : r.stop(); } catch (_) {} }
+  }
+  function newRec() {
+    const r = new SR(); r.lang = "en-US"; r.continuous = !IOS; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {
+      if (rec !== r) return;
+      let t = "";
+      for (let i = 0; i < e.results.length; i++) t += (t ? " " : "") + e.results[i][0].transcript.trim();
+      if (t !== sessText) { sessText = t; if (t) { heardAny = true; armSilence(); clearTimeout(idleT); status("Listening… I'll reply when you pause."); } }
+      renderCaps("");
     };
-    rec.onerror = e => {
+    r.onerror = e => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
         listening = false; micMuted = true; $("micBtn").classList.add("off");
-        $("typebox").hidden = false; status("Microphone access was blocked, so you can type your answer instead.");
+        $("typebox").hidden = false; showSend(true); status("Microphone access was blocked, so you can type your answer instead.");
       }
     };
-    const r0 = rec;
-    rec.onend = () => {
-      if (!listening || rec !== r0 || !inCall) return;
-      if (++restarts > 40) { status("Voice input stopped. Type your answer, or press I'm done answering."); $("typebox").hidden = false; return; }
-      setTimeout(() => { if (listening && rec === r0 && inCall) { try { r0.start(); } catch (_) {} } }, 250);
+    r.onend = () => {
+      if (rec !== r) return;
+      if (sessText) { finalText = heard(); sessText = ""; }
+      if (!listening || !myTurn || !inCall) return;
+      if (++restarts > 80) { status("Voice input stopped. Tap the keyboard to type your answer."); return; }
+      setTimeout(() => { if (listening && myTurn && inCall && rec === r) { try { r.start(); } catch (_) { try { rec = newRec(); rec.start(); } catch (_) {} } } }, 120);
     };
-    try { rec.start(); } catch (_) {}
+    return r;
+  }
+  function startListening(keep) {
+    if (!keep) { finalText = ""; sessText = ""; heardAny = false; nudged = false; startedAt = Date.now(); }
+    myTurn = true; restarts = 0;
+    if (!useVoice()) { $("typebox").hidden = false; showSend(true); if (!keep) $("typed").value = ""; $("typed").focus(); status("Type your answer, then press Send."); renderCaps(""); return; }
+    showSend(typing());
+    listening = true;
+    $("meMic").classList.add("on"); $("tMe").classList.add("speaking");
+    status("Your turn. Just talk, and I'll reply when you pause.");
+    armIdle();
+    setTimeout(() => { if (!myTurn || !inCall || !listening) return; rec = newRec(); try { rec.start(); } catch (_) {} }, IOS ? 350 : 150);
   }
   function stopListening() {
-    listening = false;
+    myTurn = false; clearTimeout(silenceT); clearTimeout(idleT);
     $("meMic").classList.remove("on"); $("tMe").classList.remove("speaking");
-    if (rec) { const r = rec; rec = null; try { r.onend = null; r.abort ? r.abort() : r.stop(); } catch (_) {} }
+    if (rec && sessText) { finalText = heard(); sessText = ""; }
+    stopRec();
   }
 
   async function ask(item, text) {
     if (!inCall) return;
-    $("doneBtn").disabled = true; $("typebox").hidden = true; status("");
+    showSend(false); $("typebox").hidden = true; status("");
     log.push({who: item.who, t: text}); renderCaps("");
     await say(item.who, text);
     if (inCall) startListening();
@@ -399,25 +427,32 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     await ask(current, lead + current.q);
   }
 
+  const ACKS = ["Got it. ", "Okay, thanks. ", "Makes sense. ", "Thanks. ", "Nice. ", "Okay. ", "Great. "];
+  let ackN = 0;
   async function answered() {
-    if (!inCall || !current) return;
-    const typed = $("typebox").hidden ? "" : $("typed").value;
-    const text = [finalText, typed].filter(Boolean).join(" ").trim();
+    if (!inCall || !current || !myTurn) return;
+    const typed = typing() ? $("typed").value : "";
     stopListening();
+    const text = [finalText, typed].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     const secs = (Date.now() - startedAt) / 1000;
-    $("doneBtn").disabled = true; $("typebox").hidden = true;
-    log.push({who: "You", t: text || "(no answer)"}); finalText = ""; renderCaps("");
+    showSend(false); $("typebox").hidden = true; finalText = "";
+    if (!text && phase !== "retry" && current.kind !== "closing") {
+      phase = phase === "follow" ? "follow" : "retry";
+      if (!current.retried) { current.retried = true; return ask(current, "Sorry, I didn't catch that. Could you say it again?"); }
+    }
+    log.push({who: "You", t: text || "(no answer)"}); renderCaps("");
     current.answer += (current.answer ? "\n" : "") + text;
-    if (useVoice()) current.secs += secs;
-    if (phase === "main" && current.kind !== "small" && current.kind !== "closing") {
-      const fu = E.followUp(current, text);
+    if (useVoice() && text) current.secs += secs;
+    if (phase !== "follow" && current.kind !== "small" && current.kind !== "closing" && text) {
+      const fu = E.followUp(current, current.answer);
       if (fu) { phase = "follow"; current.followUp = fu; return ask(current, fu); }
     }
     results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)});
     idx++;
-    if (current.kind === "small") plan[idx].pre = /bad|tired|stress|not (good|great)|rough/i.test(text) ? "Sorry to hear that. Let's keep this relaxed. " : "Glad to hear it. ";
+    if (current.kind === "small" && plan[idx]) plan[idx].pre = /bad|tired|stress|not (good|great)|rough|meh|okay i guess/i.test(text) ? "Sorry to hear that. We'll keep this relaxed. " : "Glad to hear it. ";
+    else if (plan[idx] && !plan[idx].pre) plan[idx].pre = ACKS[ackN++ % ACKS.length];
     if (current.kind === "closing") {
-      const reply = /\?|what|how|why|could|can/i.test(text) && text.split(/\s+/).length > 3 ? "Great question. In a real interview that's exactly the kind of thing to ask. " : "No problem. ";
+      const reply = /\?|what|how|why|could|can/i.test(text) && text.split(/\s+/).length > 3 ? "Good question. That's exactly the kind of thing to ask in a real interview. " : "No problem. ";
       await say(current.who, reply + "Thanks so much for your time today. We'll put your feedback together now.");
       return finish();
     }
@@ -459,7 +494,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   };
   window.addEventListener("error", e => { if (inCall) status("Something went wrong: " + e.message + ". You can still end the call."); });
   const endCall = () => {
-    try { if (current && (finalText || $("typed").value)) { current.answer += (current.answer ? "\n" : "") + (finalText || $("typed").value); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } } catch (_) {}
+    try { const t = [heard(), $("typed").value].filter(Boolean).join(" ").trim(); if (current && (t || current.answer)) { current.answer += (t ? (current.answer ? "\n" : "") + t : ""); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } } catch (_) {}
     finish();
   };
   tap("start", () => {
@@ -473,7 +508,6 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     $("micBtn").classList.toggle("off", micMuted);
     $("callTitle").textContent = `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} interview`;
     inCall = true;
-    $("vtip").hidden = !(IOS && TTS && $("voiceOn").checked && !goodVoice());
     $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
     callStart = Date.now(); clearInterval(timerId);
     timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
@@ -487,15 +521,19 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     if (!SR || !$("micOn").checked) { $("typebox").hidden = false; status("Voice answers aren't on, so type your answer."); return; }
     micMuted = !micMuted; $("micBtn").classList.toggle("off", micMuted);
     $("micBtn").setAttribute("aria-label", micMuted ? "Turn microphone on" : "Turn microphone off");
-    if (!$("doneBtn").disabled) { stopListening(); startListening(); }
+    if (myTurn) { stopListening(); startListening(true); }
   });
-  tap("kbBtn", () => { $("typebox").hidden = !$("typebox").hidden; if (!$("typebox").hidden) $("typed").focus(); });
+  tap("kbBtn", () => {
+    $("typebox").hidden = !$("typebox").hidden;
+    if (typing()) { clearTimeout(silenceT); clearTimeout(idleT); showSend(myTurn); $("typed").focus(); status("Type your answer, then press Send."); }
+    else { showSend(false); if (myTurn && heard()) armSilence(); }
+  });
   tap("capBtn", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
   tap("repBtn", async () => {
-    if (!current || $("doneBtn").disabled) return;
+    if (!current || !myTurn) return;
     const q = phase === "follow" ? current.followUp : current.q;
-    stopListening(); $("doneBtn").disabled = true;
-    await say(current.who, q); startListening();
+    stopListening(); showSend(false);
+    await say(current.who, q); if (inCall) startListening();
   });
   tap("camBtn", async () => {
     if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; $("cam").hidden = true; $("meCam").hidden = false; $("meAv").hidden = false; $("camBtn").setAttribute("aria-label", "Turn camera on"); return; }

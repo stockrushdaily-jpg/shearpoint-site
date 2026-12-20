@@ -23,13 +23,23 @@
     return (ks || []).filter(k => low.includes(k.toLowerCase()));
   }
 
+  /* Pull a short thing the person said ("a drone controller") to echo back. */
+  function topic(answer) {
+    const m = answer.match(/\b(?:built|build|made|designed|design|worked on|work on|led|created|developed|wrote|launched|programmed|coded|tested|ran|started|founded|interned at|working at|work at|studying|study|majoring in)\s+(?:on )?(a |an |the |my |our |some )?([a-z0-9][a-z0-9\- ]{2,40}?)(?=[,.;!?]| and | for | with | because | to | that | which | where | at | in | last | this | next | when | while | during | so | but | or | from | as | over | of | it |$)/i);
+    if (!m) return null;
+    const t = m[2].trim().split(/\s+/).slice(0, 5).join(" ");
+    if (t.length < 3) return null;
+    return (m[1] ? "your " : "") + t;
+  }
+
   /* Decide one follow-up for an answer, or null. */
   function followUp(item, answer) {
     const n = words(answer).length;
-    if (n < 18) return "Can you explain that in a bit more detail?";
+    const tp = topic(answer);
+    if (n < 18) return tp ? `You mentioned ${tp}. Can you tell me a bit more about that?` : "Can you explain that in a bit more detail?";
     if (item.kind === "behavioral" || item.kind === "resume" || item.kind === "about") {
       const s = starParts(answer);
-      if (!s.result) return item.f || "What was the result? Any numbers you can share?";
+      if (!s.result) return tp ? `How did ${tp} turn out in the end? Any numbers you can share?` : (item.f || "What was the result? Any numbers you can share?");
       if (!/\bi\b/i.test(answer) && /\bwe\b/i.test(answer)) return "What was your part specifically?";
       if (!s.action) return "What did you do yourself, step by step?";
       return null;
@@ -126,15 +136,17 @@
 
   /* Build the interview plan. */
   function buildPlan(SP, opts) {
-    const co = opts.company || "the company";
+    const general = !opts.company || opts.company === "the company";
+    const co = general ? "the company" : opts.company;
     const ind = SP.industries[opts.industry] || null;
     const role = SP.roles[opts.role] || SP.roles.general;
     const seed = opts.seed || Date.now();
     const plan = [];
     const lead = "Maya", tech = "Dev";
-    plan.push({kind: "small", who: lead, q: `Hi, thanks for joining! I'm Maya, and this is Dev. We're your AI interviewers today. How's your day going?`});
+    plan.push({kind: "small", who: lead, q: `Hi! Thanks for joining. I'm Maya, and this is Dev. We're your AI interviewers today. How's your day going?`});
     plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
-    plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
+    if (general) plan.push({kind: "goal", who: lead, q: "What kind of role are you hoping to land next, and why that one?"});
+    else plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
     const r = opts.resume;
     if (r) {
       if (r.projects[0]) plan.push({kind: "resume", who: tech, q: `I see "${r.projects[0]}" on your resume. Walk me through what you built and what your part was.`, f: "What was the hardest problem in it, and how did you solve it?"});
@@ -149,6 +161,6 @@
     return plan;
   }
 
-  const api = {buildPlan, followUp, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
+  const api = {buildPlan, followUp, topic, scoreAnswer, summarize, parseResume, fillerCount, starParts, words};
   if (typeof module !== "undefined") module.exports = api; else root.SPEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
