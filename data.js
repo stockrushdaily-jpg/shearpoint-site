@@ -382,7 +382,7 @@ window.SP = (() => {
     ["ib", /investment bank|\bib\b|m ?& ?a\b/], ["am", /asset manage|portfolio|wealth/], ["corpfin", /corporate finance|financial analyst|\bfp ?& ?a\b|treasury/],
     ["consulting", /consult|strategy analyst|business analyst/],
     ["software", /software|\bswe\b|\bsde\b|developer|programmer|back ?end|front ?end|full ?stack|\bweb\b|mobile|\bios\b|android|cloud|devops|\bsre\b|site reliab|security|cyber|infrastructure eng|platform eng/],
-    ["aero", /aerospace|aeronaut|propulsion|\bgnc\b|guidance|flight|aerodynam|rocket|launch|spacecraft|satellite|astronaut/],
+    ["aero", /aerospace|aeronaut|systems eng|propulsion|\bgnc\b|guidance|flight|aerodynam|rocket|launch|spacecraft|satellite|astronaut/],
     ["civil", /civil|structural eng|construction|geotech|transportation|surveying|water resources/],
     ["chem", /chemical|materials|metallurg|petroleum|reservoir|process eng|polymer|chemistry/],
     ["elec", /electrical|\bece\b|\bee\b|hardware|circuit|\bpcb\b|\brf\b|analog|asic|\bchip|semiconductor|silicon|verification|power electron|power systems|controls? eng|electronics/],
