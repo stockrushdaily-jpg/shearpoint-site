@@ -267,6 +267,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <li><a href="#apply">Chrome extension</a></li>
       <li><a href="#live">Live mode</a></li>
       <li><a href="#pricing">Pricing</a></li>
+      <li><a href="account.html">Sign in</a></li>
     </ul>
     <a class="btn main sm" href="#early">Get early access</a>
   </div>
@@ -468,7 +469,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <h2>Simple pricing</h2>
-      <p>Pro pricing is announced at launch. Early access members hear first.</p>
+      <p>Start free. Upgrade when you're interviewing for real. Pro checkout opens soon.</p>
     </div>
     <div class="plans" id="plans"></div>
   </div>
@@ -497,7 +498,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </footer>
 
-<script src="data.js?v=20261220f"></script>
+<script src="site-config.js?v=20261220g"></script>
+<script src="data.js?v=20261220g"></script>
 <script>
 {
 
@@ -506,14 +508,22 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const indKeys = Object.keys(SPD.industries);
   let curInd = "tech", current = "Google";
   const chips = document.getElementById("chips"), bank = document.getElementById("bank"), q = document.getElementById("coSearch"), tabs = document.getElementById("indTabs");
-  const roleSel = () => `<label class="small" for="pickRole" style="display:block;margin-top:18px">Your field</label><select id="pickRole" class="rolesel">${Object.entries(SPD.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("")}</select>`;
-  const startLink = (name, role) => `interview/?c=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}`;
+  let level = "in";
+  const levelSel = () => `<label class="small" for="pickLevel" style="display:block;margin-top:18px">Level</label><select id="pickLevel" class="rolesel"><option value="in"${level === "in" ? " selected" : ""}>Internship</option><option value="ng"${level === "ng" ? " selected" : ""}>New grad (full-time)</option></select>`;
+  const roleSel = () => levelSel() + `<label class="small" for="pickRole" style="display:block;margin-top:18px">Your field</label><select id="pickRole" class="rolesel">${Object.entries(SPD.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("")}</select>`;
+  const startLink = (name, role) => `interview/?c=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}&lv=${level}`;
   const wireStart = name => {
     const sel = document.getElementById("pickRole"), a = document.getElementById("startCo");
     const c = SPD.companies.find(x => x.n === name);
-    sel.value = c ? SPD.roleFor(c.i) : "general";
-    const upd = () => { a.href = startLink(name, sel.value); };
-    sel.addEventListener("change", upd); upd();
+    sel.value = c ? (SPD.roleForCo ? SPD.roleForCo(c) : SPD.roleFor(c.i)) : "general";
+    const lv = document.getElementById("pickLevel");
+    const upd = () => {
+      level = lv.value; a.href = startLink(name, sel.value);
+      a.textContent = `Start ${name} ${level === "ng" ? "new grad" : "internship"} interview`;
+      const len = document.getElementById("callLen");
+      if (len && c) len.textContent = level === "ng" ? c.ng.len : c.len;
+    };
+    sel.addEventListener("change", upd); lv.addEventListener("change", upd); upd();
   };
   const drawTabs = () => {
     tabs.innerHTML = indKeys.map(k => `<button class="chip ind" type="button" data-i="${k}" aria-pressed="${k === curInd}">${esc(SPD.industries[k].name)}</button>`).join("")
@@ -532,7 +542,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
       <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
       <div class="round"><b>Interviewers</b><p>${esc(c.style)} Your practice call matches this.</p></div>
-      ${c.len ? `<div class="round"><b>Call length</b><p>${esc(c.len)}</p></div>` : ""}
+      ${c.len ? `<div class="round"><b>Call length</b><p id="callLen">${esc(level === "ng" ? c.ng.len : c.len)}</p></div>` : ""}
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
     wireStart(c.n);
   };
@@ -613,13 +623,15 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     .map(([n, v]) => `<div><span>${n}</span><span class="t"><b class="${v < 80 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`).join("");
 
   const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const PR = (window.SP_CONFIG || {}).pricing || {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 2, proInterviews: 30};
+  const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
-    {n: "Free", price: "Free", sub: "Start today", cls: "", c: "#0a0a0a",
-     items: ["Voice practice interviews in your browser", "90+ companies, resume questions and feedback", "Daily Torque puzzle"],
-     btn: ["Play Daily Torque", "play/", "alt"]},
-    {n: "Pro", price: "Coming soon", sub: "Price announced at launch", cls: "pro", c: "#E4572E",
-     items: ["AI model follow-ups that adapt to every answer", "Lifelike video interviewers", "Saved history and progress over time"],
-     btn: ["Get early access", "#early", "main"]}
+    {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
+     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 100+ companies", "Daily Torque puzzle"],
+     btn: ["Start free", "account.html", "alt"]},
+    {n: "Pro", price: `${PR.currency}${PR.proMonthly}<span style="font-size:18px;font-weight:600"> / month</span>`, sub: `or ${PR.currency}${PR.proYearly} a year, about ${save}% less`, cls: "pro", c: "#E4572E",
+     items: [`${PR.proInterviews} practice interviews every month`, "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
+     btn: ["Checkout coming soon", "#early", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
     <div class="plan ${p.cls}">

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account · Shearpoint AI</title>
+<link rel="icon" href="shearpoint-mark.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:32px max(5vw,18px) 60px}
+a{color:#fff}
+h1{font:800 clamp(28px,6vw,38px)/1.1 Manrope,sans-serif;margin:24px 0 8px}
+.small{font-size:14px;color:#a3a3ad}
+.card{background:#141416;border:1px solid #2c2c31;border-radius:18px;padding:18px;margin-top:16px}
+input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
+.main{background:#E4572E;color:#fff}.alt{background:#26262b;color:#fff}
+.meter{height:10px;background:#26262b;border-radius:6px;overflow:hidden;margin:8px 0 4px}.meter b{display:block;height:100%;background:#E4572E}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a href="./" class="small">← Shearpoint AI</a>
+  <h1>Your account</h1>
+  <p class="small" id="off" hidden>Accounts are coming soon. For now, practice interviews are open to everyone. <a href="interview/">Start an interview</a></p>
+  <div class="card" id="out" hidden>
+    <label for="email"><b>Sign in or create your free account</b></label>
+    <p class="small">We'll email you a sign-in link. No password needed.</p>
+    <input id="email" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu">
+    <button class="btn main" type="button" id="send">Email me a link</button>
+    <p class="small" id="msg"></p>
+  </div>
+  <div id="in" hidden>
+    <div class="card">
+      <p style="margin:0"><b id="who"></b></p>
+      <p class="small" id="plan" style="margin:4px 0 0"></p>
+    </div>
+    <div class="card">
+      <b>Practice interviews</b>
+      <div class="meter"><b id="iBar" style="width:0"></b></div>
+      <p class="small" id="iTxt"></p>
+      <b>Auto-applications</b>
+      <p class="small" id="aTxt"></p>
+    </div>
+    <a class="btn main" href="interview/">Start an interview</a>
+    <a class="btn alt" href="./#pricing">See plans</a>
+    <button class="btn alt" type="button" id="signout">Sign out</button>
+  </div>
+</main>
+<script src="site-config.js?v=20261220g"></script>
+<script src="auth.js?v=20261220g"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), A = window.SPAuth;
+  async function draw() {
+    if (!A.enabled) { $("off").hidden = false; return; }
+    const s = await A.session();
+    $("out").hidden = !!s; $("in").hidden = !s;
+    if (!s) return;
+    $("who").textContent = s.user.email;
+    const u = await A.usage();
+    if (!u || u.error) { $("plan").textContent = "We couldn't load your plan just now."; return; }
+    $("plan").textContent = u.plan === "pro" ? "Pro plan" : "Free plan";
+    $("iTxt").textContent = `${u.used} of ${u.limit} used${u.plan === "pro" ? " this month" : ""}`;
+    $("iBar").style.width = Math.min(100, Math.round(u.used / Math.max(1, u.limit) * 100)) + "%";
+    $("aTxt").textContent = u.plan === "pro" ? `Unlimited (${u.apps || 0} used this month)` : `${u.apps || 0} of ${u.appLimit} used`;
+  }
+  $("send").addEventListener("click", async () => {
+    const em = $("email").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("msg").textContent = "Enter your email address."; return; }
+    $("msg").textContent = "Sending…";
+    try { await A.signIn(em); $("msg").textContent = "Check your email for a sign-in link. Open it on this device."; }
+    catch (e) { $("msg").textContent = "Couldn't send the link: " + (e.message || e); }
+  });
+  $("signout").addEventListener("click", async () => { await A.signOut(); draw(); });
+  if (A.enabled) A.onChange(() => draw());
+  draw();
+}
+</script>
+</body>
+</html>

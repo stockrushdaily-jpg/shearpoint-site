@@ -58,14 +58,19 @@ window.SP = (() => {
         {q: "How would you pick a motor for a robot arm joint?", k: ["torque", "speed", "gear", "load", "inertia", "power"], f: "How much margin would you add, and why?"},
         {q: "How would you test a robot safely before it works around people?", k: ["simulation", "test", "stop", "limit", "speed", "safety"], f: "What's your plan if it fails a test?"}
       ]},
-    consult: {name: "Consulting & finance",
-      rounds: ["Case or estimation", "Technical or math", "Behavioral"],
-      format: "Case interviews and estimation questions for consulting, and math, probability or coding for finance and trading roles.",
+    consult: {name: "Consulting",
+      rounds: ["Fit questions", "Case interview", "Market sizing"],
+      format: "Usually two back-to-back interviews per round. Each opens with 5 to 10 minutes of fit questions, then a case with market sizing, a framework and some math.",
       qs: [
-        {q: "Estimate how many electric cars are sold in Korea each year. Talk me through it.", k: ["population", "households", "percent", "assume", "cars", "year"], f: "Which of your assumptions is the shakiest?"},
-        {q: "A client's profit fell 20 percent. How would you find out why?", k: ["revenue", "cost", "price", "volume", "customers", "market"], f: "What would you check first, and why?"},
-        {q: "Explain what a stock option is in simple words.", k: ["right", "price", "buy", "sell", "expire", "strike"], f: "Why would someone buy one?"},
-        {q: "How would you check whether a trading strategy really works?", k: ["backtest", "data", "risk", "overfit", "sample", "costs"], f: "How would you avoid fooling yourself?"}
+        {q: "Why consulting, and why this firm instead of another one?", k: ["problem", "learn", "people", "impact", "variety", "specific"], f: "What's one thing you'd want to work on in your first year?"},
+        {q: "Tell me about a time you had to persuade a group that disagreed with you.", k: ["data", "listen", "convinced", "result", "stakeholder"], f: "What would you do if they still said no?"}
+      ]},
+    finance: {name: "Finance & trading",
+      rounds: ["Fit and \"why finance\"", "Technical: accounting and valuation, or markets and probability", "Behavioral"],
+      format: "Banks ask fit plus accounting and valuation. Trading firms ask mental math, probability and market questions. First rounds are often 30 minutes, sometimes with two interviewers.",
+      qs: [
+        {q: "Walk me through your resume and why you want to work in finance.", k: ["interest", "markets", "learned", "because", "role"], f: "What's a deal or market move you've followed recently?"},
+        {q: "Tell me about a market or company you follow and what you think happens next.", k: ["because", "rates", "earnings", "risk", "valuation", "growth"], f: "What would change your mind?"}
       ]},
     korea: {name: "Korean majors",
       rounds: ["Coding or aptitude test", "Technical interview", "Personality and culture interview"],
@@ -79,12 +84,12 @@ window.SP = (() => {
   /* Interview style, written from general public descriptions of each company's process.
      panel: true means candidates usually meet two or more interviewers at once;
      false means rounds are usually one-on-one. These are typical patterns, not rules. */
-  const PANEL_BY_IND = {tech: false, semi: true, defense: true, auto: true, energy: true, robotics: false, consult: false, korea: true};
+  const PANEL_BY_IND = {tech: false, semi: true, defense: true, auto: true, energy: true, robotics: false, consult: false, finance: false, korea: true};
   const PANEL_OVERRIDE = {"Apple": true, "Nvidia": false, "Qualcomm": false, "Palantir": false, "Anduril": false, "Rivian": false,
     "Boston Dynamics": true, "Intuitive": true, "Coupang": false, "Toss": false, "Naver": false, "Kakao": false, "Krafton": false, "Nexon": false};
   /* Practice call length in minutes, from public candidate reports where we found them (Dec 2026).
      Single internship rounds are usually 30 to 45 minutes. "beh" means mostly behavioral questions. */
-  const DUR_BY_IND = {tech: 45, semi: 45, defense: 30, auto: 30, energy: 30, robotics: 40, consult: 30, korea: 30};
+  const DUR_BY_IND = {tech: 45, semi: 45, defense: 30, auto: 30, energy: 30, robotics: 40, consult: 40, finance: 30, korea: 30};
   const INFO = {
     "SpaceX": {d: 35, src: "Candidate reports describe 30 to 45 minute calls, sometimes with two engineers, mostly technical with a project deep dive."},
     "Tesla": {d: 30, src: "Candidate reports describe about 30 minute calls with one engineer: resume, then core mechanics or circuits questions. It varies by team."},
@@ -103,15 +108,41 @@ window.SP = (() => {
     "Nvidia": {d: 45, src: "Candidate reports describe technical rounds with one or two engineers; call length wasn't given, so this is an estimate."},
     "Samsung Electronics": {d: 40, src: "Candidate reports describe a coding or aptitude test, then a technical interview of up to an hour on your major and projects."},
     "Samsung Semiconductor": {d: 40, src: "Candidate reports describe a technical interview of up to an hour on circuits, architecture and projects."},
-    "Jane Street": {d: 60, src: "Estimated: trading interviews often run about an hour of math and probability."},
-    "Citadel": {d: 45, src: "Estimated: technical rounds of about 45 minutes."}
+    "Jane Street": {d: 30, src: "Candidate reports describe a first phone call of about 20 to 45 minutes with a trader, then 3 or 4 technical interviews: mental math, probability and estimates, with the focus on how you think out loud."},
+    "Citadel": {d: 45, src: "Estimated: technical rounds of about 45 minutes."},
+    "McKinsey": {d: 40, src: "Candidate reports describe an online problem-solving game, then 2 online interviews that each pair a case with a personal experience question, then 2 to 3 final interviews. Guides put each at 30 to 45 minutes."},
+    "BCG": {d: 45, src: "Candidate reports describe about 15 minutes of fit questions and a 30 minute case per interview, sometimes after an online timed case test. Cases include market sizing and probability."},
+    "Bain": {d: 40, src: "Public guides describe two or three back-to-back 30 to 45 minute interviews per round: a short fit section, then a case."},
+    "Goldman Sachs": {d: 30, src: "Candidate reports describe a recorded video first round of about 5 questions, then a superday of 3 back-to-back interviews of 20 to 30 minutes, mostly behavioral with some valuation questions. Trading roles add market and math questions."},
+    "JPMorgan": {d: 30, src: "Candidate reports describe a recorded video round of about 3 questions with 2 minute answers, then a superday of short back-to-back interviews: fit plus accounting and valuation."},
+    "BlackRock": {d: 30, src: "Candidate reports describe a recorded video round of about 3 questions, then a superday of 3 interviews over about 4 hours, mostly behavioral and market questions with some technical."},
+    "Morgan Stanley": {d: 30, src: "Public guides describe a short first round, then a superday of back-to-back interviews: fit plus accounting and valuation."}
+  };
+  /* New grad (full-time) practice call: one technical round from the full loop. Public reports describe 30 to 45 minute
+     phone screens, then a final round of 4 to 6 interviews, often with a project presentation at hardware companies. */
+  const NG_BY_IND = {tech: 45, semi: 60, defense: 50, auto: 45, energy: 45, robotics: 60, consult: 45, finance: 45, korea: 40};
+  const NG = {
+    "SpaceX": {d: 60, pres: true, src: "Candidate reports describe several 30 minute phone screens, then about 6 back-to-back onsite rounds and a presentation to the team. This practices one deep technical round with a short project presentation."},
+    "Tesla": {d: 45, pres: true, src: "Candidate reports describe a recruiter call, a technical test or 2 to 3 technical interviews, then a half-day onsite panel, often with a presentation."},
+    "Google": {d: 45, src: "Candidate reports describe a coding assessment, then a final round of 4 interviews: 3 coding and 1 behavioral, each about 45 minutes. This practices one harder coding round."},
+    "Meta": {d: 45, src: "Estimated: coding rounds of about 45 minutes with medium problems, plus a behavioral round."},
+    "Lockheed Martin": {d: 45, beh: true, src: "Estimated from intern reports: panels of two or three, mostly behavioral, a little deeper on technical work."},
+    "Boeing": {d: 45, beh: true, src: "Estimated from intern reports: mostly behavioral with some technical depth."},
+    "Jane Street": {d: 60, src: "Estimated from intern reports: harder probability and game problems, and a full-day final round."},
+    "McKinsey": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."},
+    "BCG": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."},
+    "Bain": {d: 45, src: "Public guides say final rounds weigh fit more heavily and the cases are less structured."}
   };
   const lenNote = (d, p, beh, src) => `About ${d} minutes${p ? " with a panel" : ""}, ${beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral"}. ${src || "Estimated from similar companies."}`;
+  const R = (c, r) => Object.assign(c, {r});
   const C = (n, i, w) => {
     const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i];
     const f = INFO[n] || {};
     const d = f.d || DUR_BY_IND[i] || 30;
-    return {n, i, w, p, d, beh: !!f.beh, len: lenNote(d, p, f.beh, f.src), style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
+    const g = NG[n] || {};
+    const ngd = g.d || NG_BY_IND[i] || 45, ngbeh = g.beh != null ? g.beh : !!f.beh;
+    return {n, i, w, p, d, beh: !!f.beh, len: lenNote(d, p, f.beh, f.src),
+      ng: {d: ngd, beh: ngbeh, pres: !!g.pres, len: lenNote(ngd, p, ngbeh, g.src)}, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
   };
   const companies = [
     C("Google", "tech", "Search, Android, cloud and AI"), C("Meta", "tech", "Facebook, Instagram, WhatsApp and VR"),
@@ -148,8 +179,16 @@ window.SP = (() => {
     C("Doosan Robotics", "robotics", "Collaborative robot arms"), C("Intuitive", "robotics", "Surgical robots"),
     C("McKinsey", "consult", "Management consulting"), C("BCG", "consult", "Management consulting"), C("Bain", "consult", "Management consulting"),
     C("Deloitte", "consult", "Consulting and audit"), C("Accenture", "consult", "Technology consulting"),
-    C("Goldman Sachs", "consult", "Investment banking"), C("JPMorgan", "consult", "Banking"), C("Jane Street", "consult", "Trading"),
-    C("Citadel", "consult", "Trading and investing"), C("Two Sigma", "consult", "Quantitative investing"),
+    C("Oliver Wyman", "consult", "Management and financial services consulting"), C("Kearney", "consult", "Operations and strategy consulting"),
+    C("EY-Parthenon", "consult", "Strategy consulting"), C("PwC Strategy&", "consult", "Strategy consulting"),
+    R(C("Goldman Sachs", "finance", "Investment banking, markets and asset management"), "ib"), R(C("JPMorgan", "finance", "Investment banking and markets"), "ib"),
+    R(C("Morgan Stanley", "finance", "Investment banking and wealth management"), "ib"), R(C("Bank of America", "finance", "Investment banking and markets"), "ib"),
+    R(C("Citi", "finance", "Banking and markets"), "markets"), R(C("Evercore", "finance", "Advisory investment banking"), "ib"),
+    R(C("Lazard", "finance", "Advisory and asset management"), "ib"), R(C("Blackstone", "finance", "Private equity and real estate"), "am"),
+    R(C("BlackRock", "finance", "Asset management"), "am"), R(C("Fidelity", "finance", "Asset management"), "am"),
+    R(C("Jane Street", "finance", "Trading"), "quant"), R(C("Citadel", "finance", "Trading and investing"), "quant"),
+    R(C("Two Sigma", "finance", "Quantitative investing"), "quant"), R(C("Optiver", "finance", "Market making"), "quant"),
+    R(C("Hudson River Trading", "finance", "Algorithmic trading"), "quant"), R(C("Samsung Securities", "finance", "Brokerage and investment banking"), "ib"),
     C("Samsung Electronics", "korea", "Phones, TVs, appliances and chips"), C("LG Electronics", "korea", "Appliances, TVs and car parts"),
     C("SK Telecom", "korea", "Mobile networks and AI"), C("Naver", "korea", "Search, webtoons and cloud"), C("Kakao", "korea", "KakaoTalk, payments and mobility"),
     C("Coupang", "korea", "Online shopping and delivery"), C("Krafton", "korea", "Video games"), C("Nexon", "korea", "Video games"),
@@ -184,6 +223,12 @@ window.SP = (() => {
     data: {name: "Data / ML", t: "Data Science", qs: [
       {q: "How would you tell whether a model is overfitting?", k: ["training", "validation", "test", "gap", "regularization", "data"], f: "What would you do about it?"},
       {q: "Explain precision and recall with an example.", k: ["false", "positive", "negative", "trade", "threshold"], f: "When would you care more about recall?"}]},
+    ib: {name: "Investment banking", t: "Investment Banking", biz: true, qs: []},
+    markets: {name: "Sales & trading", t: "Sales & Trading", biz: true, qs: []},
+    quant: {name: "Quant trading / research", t: "Quantitative Trading", biz: true, qs: []},
+    am: {name: "Asset management", t: "Asset Management", biz: true, qs: []},
+    corpfin: {name: "Corporate finance", t: "Corporate Finance", biz: true, qs: []},
+    consulting: {name: "Management consulting", t: "Consulting", biz: true, qs: []},
     general: {name: "General / behavioral only", t: "", qs: []}
   };
 
@@ -216,8 +261,9 @@ window.SP = (() => {
     {"r":"civil","t":"Structures","q":"A simply supported 6 m beam carries 5 kN/m along its length. Find the support reactions and the maximum bending moment.","a":["Total load = 5 × 6 = 30 kN, so each support takes 15 kN.","M_max = w·L² / 8 = 5 × 36 / 8 = 22.5 kN·m at midspan"],"k":["15","22.5","w L squared over 8","reactions"]},
     {"r":"civil","t":"Materials","q":"In a simply supported concrete beam, where do you put the steel rebar, and why?","a":["Concrete is strong in compression but weak in tension.","Under load the bottom of the beam stretches, so the rebar goes near the bottom.","The steel carries the tension the concrete can't."],"k":["tension","bottom","compression","rebar"]}];
 
-  const roleFor = (ind) => ({tech: "software", semi: "elec", defense: "aero", auto: "mech", energy: "elec", robotics: "mech", consult: "general", korea: "software"}[ind] || "software");
+  const roleFor = (ind) => ({tech: "software", semi: "elec", defense: "aero", auto: "mech", energy: "elec", robotics: "mech", consult: "consulting", finance: "ib", korea: "software"}[ind] || "software");
+  const roleForCo = c => (c && c.r) || roleFor(c && c.i);
   /* "SpaceX · Mechanical Engineering Internship interview" */
-  const internTitle = (co, role) => { const t = (roles[role] && roles[role].t) || ""; return `${co || "General"} · ${t ? t + " " : ""}Internship interview`; };
-  return {industries, companies, roles, behavioral, problems, roleFor, internTitle};
+  const internTitle = (co, role, level) => { const t = (roles[role] && roles[role].t) || ""; return `${co || "General"} · ${t ? t + " " : ""}${level === "ng" ? "New Grad" : "Internship"} interview`; };
+  return {industries, companies, roles, behavioral, problems, roleFor, roleForCo, internTitle};
 })();
