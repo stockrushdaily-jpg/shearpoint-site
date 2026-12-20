@@ -97,6 +97,9 @@ nav ul a:hover{color:var(--ink);background:var(--tint)}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.gen{border-style:dashed}
+.chip.ind{font-size:14px}
+#indTabs{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rolesel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 12px;margin-top:6px}
 .small{font-size:14px;color:var(--soft)}
 .bank{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,32px)}
 .bank h3{font-size:24px}
@@ -125,6 +128,19 @@ nav ul a:hover{color:var(--ink);background:var(--tint)}
 .qc .ans .eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--tint);border-radius:8px;padding:6px 10px;overflow-x:auto;white-space:nowrap}
 .qcount{font-size:14px;color:var(--soft)}
 @media(max-width:760px){.qlist{grid-template-columns:minmax(0,1fr)}}
+
+
+/* request a company */
+.reqbtn{margin-top:4px;min-height:44px;padding:0 16px;border-radius:12px;border:1px dashed var(--ink);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;justify-self:start}
+.reqbtn:hover{background:var(--tint)}
+.req{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+.req form{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;width:min(480px,100%);display:grid;gap:12px;max-height:92vh;overflow:auto}
+.req h3{font-size:22px}
+.req label{font-weight:600;font-size:15px;display:grid;gap:6px}
+.req input,.req select,.req textarea{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:10px 12px}
+.req textarea{min-height:84px;resize:vertical}
+.req .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.req .msg{font-size:15px}
 
 /* apply extension */ block into the page's <style>, and the <section> after
      the "Start free, today" section (id="free"), before Pricing.
@@ -171,7 +187,8 @@ nav ul a:hover{color:var(--ink);background:var(--tint)}
 .cap .w{color:#a8a8b0;font-weight:600}
 .bar{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .bar button{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:600 15px Inter,sans-serif;cursor:pointer;background:#27272a;color:#fff}
-.bar button.end{background:#E4572E}
+.bar button.end{background:#3a3a40}
+.golive{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#E4572E;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
 .bar button:hover{filter:brightness(1.15)}
 .feat{list-style:none;padding:0;margin:0;display:grid;gap:16px}
 .feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
@@ -271,7 +288,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <h1><span>Crack in practice.</span><span>Not in the interview.</span></h1>
       <p class="lede">Pick the company you're interviewing with. Practice out loud with AI interviewers. Get a score and the one thing to fix after every session.</p>
       <div class="cta">
-        <a class="btn main" href="#early">Get early access</a>
+        <a class="btn main" href="interview/">Start a free interview</a>
         <a class="btn alt" href="#company">Pick your company</a>
       </div>
     </div>
@@ -304,7 +321,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <h2>Which company are you interviewing with?</h2>
-      <p>Pick one and practice the rounds it's known for. Or skip it and just do general behavioral.</p>
+      <p>Over 90 companies across tech, chips, defense, cars, energy, robotics, finance and Korea's majors. Pick one, or type any company, and start a voice interview.</p>
     </div>
     <div class="picker">
       <div class="pick-l">
@@ -312,8 +329,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
           <input id="coSearch" type="search" placeholder="Search any company" autocomplete="off" aria-label="Search any company">
         </label>
+        <div class="chips" id="indTabs" role="group" aria-label="Industries"></div>
         <div class="chips" id="chips" role="group" aria-label="Companies"></div>
-        <p class="small">Practice sets are written by us in the style of each company's publicly known interview format. They aren't real questions from these companies, and Shearpoint isn't affiliated with them.</p>
+        <button class="reqbtn" type="button" id="reqOpen">Don't see your company? Request it</button>
+        <p class="small">Interview formats are general patterns for each industry, and all questions are written by us. They aren't real questions from these companies, and Shearpoint isn't affiliated with them.</p>
       </div>
       <div class="bank" id="bank" aria-live="polite"></div>
     </div>
@@ -363,9 +382,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <section class="live band" id="live">
   <div class="wrap">
     <div class="head">
-      <span class="soon">Pro only · Coming soon</span>
+      <span class="soon">Free · Works in your browser</span>
       <h2>Real interview mode</h2>
-      <p>Two AI interviewers join you on a video call. Talk to them like real people, and they talk back. Part of the Pro plan.</p>
+      <p>Two AI interviewers join you on a call with their cameras off. They ask out loud, you answer with your voice, and they follow up like a real interview. Lifelike video interviewers are coming to Pro.</p>
     </div>
     <div class="livegrid">
       <div class="call" aria-label="Sample of real interview mode">
@@ -375,6 +394,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         </div>
         <div class="cap" id="cap"></div>
         <div class="bar">
+          <a class="golive" href="interview/">Start a practice interview</a>
           <button id="playLive" type="button">Play sample</button>
           <button class="end" id="resetLive" type="button">Restart</button>
         </div>
@@ -383,7 +403,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         <li><i>1</i><div><b>A real conversation</b><span>Say hi and they say hi back. They react to what you say, not a script.</span></div></li>
         <li><i>2</i><div><b>A two-person panel</b><span>One leads, the other jumps in with follow-ups, like a real onsite.</span></div></li>
         <li><i>3</i><div><b>Your company's style</b><span>Questions match the company you picked above.</span></div></li>
-        <li><i>4</i><div><b>Always labeled as AI</b><span>The interviewers look and sound real, and they're always clearly AI.</span></div></li>
+        <li><i>4</i><div><b>Asks about your resume</b><span>Upload it and they ask about your projects and skills. It never leaves your browser.</span></div></li>
+        <li><i>5</i><div><b>Feedback at the end</b><span>A score, filler words, pace, what was missing and the one thing to fix. Always labeled as AI.</span></div></li>
       </ul>
     </div>
   </div>
@@ -491,6 +512,23 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </section>
 
+
+<div class="req" id="req" hidden>
+  <form id="reqForm" aria-labelledby="reqTitle">
+    <h3 id="reqTitle">Request a company</h3>
+    <p class="small">Tell us which company you're interviewing with and we'll add its interview set.</p>
+    <label for="reqCo">Company<input id="reqCo" name="company" required autocomplete="organization"></label>
+    <label for="reqField">Your field<select id="reqField" name="field"></select></label>
+    <label for="reqEmail">Email (optional, so we can tell you when it's added)<input id="reqEmail" name="email" type="email" autocomplete="email"></label>
+    <label for="reqNotes">Anything else? (optional)<textarea id="reqNotes" name="notes" placeholder="Role, team, interview date, rounds you heard about"></textarea></label>
+    <p class="msg" id="reqMsg" aria-live="polite"></p>
+    <div class="acts">
+      <button class="btn main" type="submit" id="reqSend">Send request</button>
+      <button class="btn alt" type="button" id="reqClose">Cancel</button>
+    </div>
+  </form>
+</div>
+
 <footer>
   <div class="wrap">
     <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>© 2026 Shearpoint AI</span>
@@ -498,61 +536,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </footer>
 
+<script src="data.js"></script>
+<script src="site-config.js"></script>
 <script>
 {
 
   const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  const banks = {
-    "Google": {fmt: "Mostly coding rounds, plus system design for senior roles and a Googleyness and leadership round.", r: [
-      ["Coding", "Keep a running median as numbers stream in one at a time."],
-      ["System design", "Design autocomplete for a search box used by millions."],
-      ["Googleyness", "Tell us about a time new data made you change your plan."]]},
-    "Meta": {fmt: "Fast coding rounds (often two problems in one session), system or product design, and a behavioral round.", r: [
-      ["Coding", "Return the k points closest to the origin."],
-      ["System design", "Design a news feed for a billion users."],
-      ["Behavioral", "Describe a conflict with a teammate and how it ended."]]},
-    "Amazon": {fmt: "Every round checks the Leadership Principles with STAR stories, alongside coding and system design.", r: [
-      ["Leadership Principles", "Tell us about a time you disagreed with a decision but still committed to it."],
-      ["Coding", "Merge overlapping delivery time windows."],
-      ["System design", "Design a system that tracks orders from warehouse to door."]]},
-    "Apple": {fmt: "Team-specific technical deep dives, coding, and questions about projects you know end to end.", r: [
-      ["Deep dive", "Walk us through a project you built, down to the hardest bug."],
-      ["Coding", "Implement a least-recently-used cache."],
-      ["Product sense", "An app takes four seconds to open. How would you make it faster?"]]},
-    "Netflix": {fmt: "Senior-level system design and behavioral rounds built around its culture of candor and ownership.", r: [
-      ["System design", "Design video streaming that adapts to a bad network."],
-      ["Culture", "Tell us about feedback you gave that was hard to say."],
-      ["Coding", "Find the top ten most-watched titles from a huge log."]]},
-    "Microsoft": {fmt: "Coding, design and behavioral rounds, often with a focus on learning and growth.", r: [
-      ["Coding", "Reverse a linked list in groups of k."],
-      ["System design", "Design a document editor several people use at once."],
-      ["Behavioral", "Tell us about a failure and what you changed afterward."]]},
-    "Nvidia": {fmt: "C++ and systems questions, GPU and computer architecture, and coding.", r: [
-      ["GPU", "Explain how GPU threads are grouped and scheduled."],
-      ["Performance", "Speed up a matrix multiply by using the cache well."],
-      ["Coding", "Find a cycle in a linked list without extra memory."]]},
-    "Tesla": {fmt: "Hands-on, first-principles engineering questions and deep dives into what you've built.", r: [
-      ["First principles", "Estimate how much cooling a battery pack needs while fast charging."],
-      ["Deep dive", "Walk us through a design you built and the first thing that broke."],
-      ["Mechanical", "Why might a bolted joint loosen under vibration, and how do you stop it?"]]},
-    "Samsung": {fmt: "An algorithm coding test with simulation-style problems, then technical and personality interviews.", r: [
-      ["Coding test", "Simulate a robot vacuum cleaning a grid with walls."],
-      ["Technical", "Explain the difference between a process and a thread."],
-      ["Personality", "Why this team, and what will you do in your first year?"]]},
-    "Naver": {fmt: "Coding test, computer science fundamentals and project-based technical interviews.", r: [
-      ["CS basics", "What happens when you type a web address and press Enter?"],
-      ["Coding", "Find the shortest path through a maze."],
-      ["Project", "What would you change if you rebuilt your best project today?"]]},
-    "Kakao": {fmt: "Online coding test, then technical interviews on fundamentals and your experience.", r: [
-      ["Coding test", "Turn a messy log of chat events into clean user sessions."],
-      ["CS basics", "How does a database index make a query faster?"],
-      ["Experience", "Tell us about a time you had to ship with a tight deadline."]]}
-  };
-  const general = {fmt: "Behavioral questions most companies ask, answered in STAR format.", r: [
-    ["Conflict", "Tell me about a time you disagreed with your manager."],
-    ["Failure", "Describe a project that went wrong and what you learned."],
-    ["Motivation", "Why do you want this job?"]]};
-
   const Q = [
     {f:"Mechanical", t:"Beam bending", d:"Medium", c:["Tesla","SpaceX","Apple","Samsung"], h:"Cantilever beam stress and deflection",
      q:"A 2 m steel cantilever has a 1 kN load at its tip. Its cross-section is 50 mm wide and 100 mm tall (E = 200 GPa). Find the maximum bending stress and the tip deflection.",
@@ -632,28 +621,55 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   cs.addEventListener("change", () => { cSel = cs.value; drawQ(); });
   drawQ();
 
-  const names = Object.keys(banks);
-  let current = "Google";
-  const chips = document.getElementById("chips"), bank = document.getElementById("bank"), q = document.getElementById("coSearch");
+  const SPD = window.SP;
+  const indKeys = Object.keys(SPD.industries);
+  let curInd = "tech", current = "Google";
+  const chips = document.getElementById("chips"), bank = document.getElementById("bank"), q = document.getElementById("coSearch"), tabs = document.getElementById("indTabs");
+  const roleSel = () => `<label class="small" for="pickRole" style="display:block;margin-top:18px">Your field</label><select id="pickRole" class="rolesel">${Object.entries(SPD.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("")}</select>`;
+  const startLink = (name, role) => `interview/?c=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}`;
+  const wireStart = name => {
+    const sel = document.getElementById("pickRole"), a = document.getElementById("startCo");
+    const c = SPD.companies.find(x => x.n === name);
+    sel.value = c ? SPD.roleFor(c.i) : "general";
+    const upd = () => { a.href = startLink(name, sel.value); };
+    sel.addEventListener("change", upd); upd();
+  };
+  const drawTabs = () => {
+    tabs.innerHTML = indKeys.map(k => `<button class="chip ind" type="button" data-i="${k}" aria-pressed="${k === curInd}">${esc(SPD.industries[k].name)}</button>`).join("")
+      + `<button class="chip gen" type="button" data-i="__general" aria-pressed="${curInd === "__general"}">General behavioral</button>`;
+  };
   const drawChips = filter => {
     const f = filter.trim().toLowerCase();
-    const list = names.filter(n => n.toLowerCase().includes(f));
-    chips.innerHTML = list.map(n => `<button class="chip" type="button" data-n="${esc(n)}" aria-pressed="${n === current}">${esc(n)}</button>`).join("")
-      + `<button class="chip gen" type="button" data-n="__general" aria-pressed="${current === "__general"}">General behavioral</button>`;
+    const list = f ? SPD.companies.filter(c => c.n.toLowerCase().includes(f)) : SPD.companies.filter(c => c.i === curInd);
+    chips.innerHTML = list.map(c => `<button class="chip" type="button" data-n="${esc(c.n)}" aria-pressed="${c.n === current}">${esc(c.n)}</button>`).join("");
     if (f && !list.length) showCustom(filter.trim());
   };
   const showBank = n => {
-    const b = n === "__general" ? general : banks[n];
-    const title = n === "__general" ? "General behavioral" : n;
-    bank.innerHTML = `<h3>${esc(title)}</h3><p class="fmt">${esc(b.fmt)}</p>` +
-      b.r.map(([r, t]) => `<div class="round"><b>${esc(r)}</b><p>${esc(t)}</p></div>`).join("") +
-      `<a class="btn main" href="#questions">See practice questions</a>`;
+    const c = SPD.companies.find(x => x.n === n); if (!c) return;
+    const ind = SPD.industries[c.i];
+    bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
+      <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
+      <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
+      <div class="round"><b>Sample question</b><p>${esc(ind.qs[0].q)}</p></div>
+      ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} interview</a>`;
+    wireStart(c.n);
+  };
+  const showGeneral = () => {
+    bank.innerHTML = `<h3>General behavioral</h3><p class="fmt">The questions almost every company asks, answered in STAR format: situation, task, action, result.</p>` +
+      SPD.behavioral.slice(0, 3).map(b => `<div class="round"><b>Behavioral</b><p>${esc(b.q)}</p></div>`).join("") +
+      `<a class="btn main" href="${startLink("", "general")}">Start behavioral interview</a>`;
   };
   const showCustom = name => {
-    bank.innerHTML = `<h3>${esc(name)}</h3><p class="fmt">We'll build a practice set for ${esc(name)} from its public interview guides when you sign up. Until then, start with general behavioral.</p>` +
-      general.r.map(([r, t]) => `<div class="round"><b>${esc(r)}</b><p>${esc(t)}</p></div>`).join("") +
-      `<a class="btn main" href="#early">Get early access</a>`;
+    bank.innerHTML = `<h3>${esc(name)}</h3><p class="fmt">We don't have a set for ${esc(name)} yet. You'll get questions for your field plus behavioral and "why ${esc(name)}" questions.</p>${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(name)} interview</a>
+      <button class="reqbtn" type="button" data-req="${esc(name)}" style="margin-left:8px">Request ${esc(name)}</button>`;
+    wireStart(name);
   };
+  tabs.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    curInd = b.dataset.i; q.value = ""; drawTabs();
+    if (curInd === "__general") { chips.innerHTML = ""; showGeneral(); return; }
+    const first = SPD.companies.find(c => c.i === curInd); current = first.n; drawChips(""); showBank(current);
+  });
   chips.addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
     current = b.dataset.n; drawChips(q.value); showBank(current);
@@ -661,11 +677,43 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   });
   q.addEventListener("input", () => {
     drawChips(q.value);
-    const f = q.value.trim().toLowerCase();
-    const hit = names.find(n => n.toLowerCase() === f);
-    if (hit) { current = hit; drawChips(q.value); showBank(hit); }
+    const hit = SPD.companies.find(c => c.n.toLowerCase() === q.value.trim().toLowerCase());
+    if (hit) { current = hit.n; drawChips(q.value); showBank(hit.n); }
   });
-  drawChips(""); showBank(current);
+  drawTabs(); drawChips(""); showBank(current);
+
+  const reqBox = document.getElementById("req"), reqForm = document.getElementById("reqForm"), reqMsg = document.getElementById("reqMsg");
+  document.getElementById("reqField").innerHTML = Object.entries(SPD.roles).map(([k, r]) => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join("");
+  const openReq = name => {
+    reqForm.reset(); reqMsg.textContent = ""; document.getElementById("reqSend").hidden = false;
+    document.getElementById("reqCo").value = name || "";
+    reqBox.hidden = false; document.getElementById("reqCo").focus();
+  };
+  const closeReq = () => { reqBox.hidden = true; document.getElementById("reqOpen").focus(); };
+  document.getElementById("reqOpen").addEventListener("click", () => openReq(q.value.trim()));
+  document.getElementById("reqClose").addEventListener("click", closeReq);
+  reqBox.addEventListener("click", e => { if (e.target === reqBox) closeReq(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !reqBox.hidden) closeReq(); });
+  bank.addEventListener("click", e => { const b = e.target.closest("[data-req]"); if (b) openReq(b.dataset.req); });
+  reqForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(reqForm).entries());
+    const endpoint = (window.SP_CONFIG && window.SP_CONFIG.requestFormEndpoint || "").trim();
+    if (endpoint) {
+      reqMsg.textContent = "Sending…";
+      try {
+        const r = await fetch(endpoint, {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: JSON.stringify(data)});
+        if (!r.ok) throw new Error();
+        reqMsg.textContent = `Thanks! We got your request for ${data.company}.`;
+        document.getElementById("reqSend").hidden = true;
+        return;
+      } catch (_) { reqMsg.textContent = "That didn't send. You can message us on Instagram instead."; }
+    }
+    const text = `Company request: ${data.company} (${data.field})${data.notes ? ". " + data.notes : ""}`;
+    try { await navigator.clipboard.writeText(text); } catch (_) {}
+    reqMsg.innerHTML = `Send this to us in an Instagram message. We copied it for you:<br><b>${esc(text)}</b><br><a class="btn main" style="margin-top:10px" href="https://ig.me/m/shearpoint.ai" target="_blank" rel="noopener">Message @shearpoint.ai</a>`;
+    document.getElementById("reqSend").hidden = true;
+  });
 
   const lines = [
     ["You", "Hi, nice to meet you both!"],
@@ -720,10 +768,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const plans = [
     {n: "Free", price: "Free", sub: "Start today", cls: "", c: "#0a0a0a",
-     items: ["Daily Torque puzzle", "Practice question sets for every company", "Daily interview question on Instagram"],
+     items: ["Voice practice interviews in your browser", "90+ companies, resume questions and feedback", "Daily Torque puzzle"],
      btn: ["Play Daily Torque", "play/", "alt"]},
     {n: "Pro", price: "Coming soon", sub: "Price announced at launch", cls: "pro", c: "#E4572E",
-     items: ["Voice mock interviews with scored reports", "Real interview mode with two AI interviewers", "Saved transcripts and drills"],
+     items: ["AI model follow-ups that adapt to every answer", "Lifelike video interviewers", "Saved history and progress over time"],
      btn: ["Get early access", "#early", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
