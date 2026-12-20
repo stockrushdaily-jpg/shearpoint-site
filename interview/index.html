@@ -188,13 +188,19 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
         <datalist id="coList"></datalist>
       </div>
       <div>
-        <label for="role">Your field</label>
-        <select id="role"></select>
+        <label for="roleTitle">Role you applied for</label>
+        <input id="roleTitle" type="text" maxlength="80" placeholder="e.g. Propulsion Engineering Intern" autocomplete="off">
       </div>
     </div>
-    <div style="margin-top:12px">
+    <div class="row2" style="margin-top:12px">
+      <div>
+        <label for="role">Closest field</label>
+        <select id="role"></select>
+      </div>
+      <div>
       <label for="level">Level</label>
       <select id="level"><option value="in">Internship</option><option value="ng">New grad (full-time)</option></select>
+      </div>
     </div>
     <p class="small" id="coInfo" style="margin-top:10px"></p>
   </div>
@@ -283,14 +289,14 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../profiles.js?v=20261220t"></script>
-<script src="../data.js?v=20261220t"></script>
-<script src="../questions.js?v=20261220t"></script>
-<script src="code.js?v=20261220t"></script>
-<script src="engine.js?v=20261220t"></script>
-<script src="../site-config.js?v=20261220t"></script>
-<script src="live.js?v=20261220t"></script>
-<script src="../auth.js?v=20261220t"></script>
+<script src="../profiles.js?v=20261220u"></script>
+<script src="../data.js?v=20261220u"></script>
+<script src="../questions.js?v=20261220u"></script>
+<script src="code.js?v=20261220u"></script>
+<script src="engine.js?v=20261220u"></script>
+<script src="../site-config.js?v=20261220u"></script>
+<script src="live.js?v=20261220u"></script>
+<script src="../auth.js?v=20261220u"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -306,10 +312,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   $("role").innerHTML = Object.entries(SP.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("");
   const params = new URLSearchParams(location.search);
   const findCo = name => SP.companies.find(c => c.n.toLowerCase() === String(name || "").trim().toLowerCase());
+  const roleTitle = () => $("roleTitle").value.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  const roleRep = c => (c && $("level").value === "in" && SP.roleInfo) ? SP.roleInfo(c, $("role").value) : null;
   const showCo = () => {
-    const c = findCo($("co").value);
-    $("coInfo").textContent = c ? `${c.w}. Practice call: ${$("level").value === "ng" ? c.ng.len : c.len}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
+    const c = findCo($("co").value), rt = roleTitle(), RI = roleRep(c);
+    const roleBit = RI ? ` Reports for ${RI.label || SP.roles[$("role").value].name + " roles"} here: ${RI.len}` : (c && rt ? ` We don't have reports for this exact role here yet, so the call follows ${c.n}'s usual format and asks about the work a ${rt} does.` : "");
+    $("coInfo").textContent = c ? (RI ? `${c.w}.${roleBit}` : `${c.w}. Practice call: ${$("level").value === "ng" ? c.ng.len : c.len}${roleBit}`) : ($("co").value.trim() ? `We'll use general questions for this company, plus questions for ${rt ? "a " + rt : "your field"}.` : "Pick from the list or type any company.");
   };
+  $("roleTitle").addEventListener("input", () => { const k = SP.matchRole ? SP.matchRole(roleTitle()) : null; if (k && SP.roles[k]) $("role").value = k; showCo(); });
+  $("role").addEventListener("change", showCo);
   $("co").addEventListener("input", () => {
     showCo();
     const c = findCo($("co").value);
@@ -318,6 +329,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   $("level").addEventListener("change", showCo);
   if (params.get("lv") === "ng") $("level").value = "ng";
   if (params.get("c")) $("co").value = params.get("c");
+  if (params.get("rt")) $("roleTitle").value = params.get("rt").slice(0, 80);
   const c0 = findCo($("co").value);
   $("role").value = params.get("r") && SP.roles[params.get("r")] ? params.get("r") : (c0 ? (SP.roleForCo ? SP.roleForCo(c0) : SP.roleFor(c0.i)) : "software");
   showCo();
@@ -837,14 +849,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     const role = $("role").value;
     showParsed();
     const panel = !!(c && c.p) && role !== "general";
-    const lv = $("level").value, L = c ? (lv === "ng" ? c.ng : c) : null;
+    const lv = $("level").value, RI = roleRep(c), L = RI || (c ? (lv === "ng" ? c.ng : c) : null), rt = roleTitle();
     callMins = L ? L.d : (lv === "ng" ? 45 : 30);
-    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now(), minutes: callMins, behHeavy: !!(L && L.beh), fmt: L ? L.fmt : null, topics: c ? c.topics : [], level: lv, present: !!(lv === "ng" && c && c.ng.pres)});
+    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now(), minutes: callMins, behHeavy: !!(L && L.beh), fmt: L ? L.fmt : null, topics: RI ? RI.topics : (c ? c.topics : []), level: lv, present: !!(lv === "ng" && c && c.ng.pres)});
+    const roleNote = RI ? `For ${RI.label || "this role"} at this company, candidates report: ${RI.note}${c.note ? " The company in general: " + c.note : ""}` : (c ? (c.note || "") + (rt ? `${c.note ? " " : ""}There are no reports for the exact role "${rt}" here, so keep the company's usual format but ask about the work this role does.` : "") : "");
     idx = 0; results = []; log.length = 0; micMuted = !useVoice();
     $("micBtn").classList.toggle("off", micMuted);
-    $("callTitle").textContent = SP.internTitle ? SP.internTitle(c ? c.n : (typedCo || "General"), role, lv) : `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} internship interview`;
+    $("callTitle").textContent = rt ? `${c ? c.n : (typedCo || "General")} · ${rt}${lv === "ng" && !/new grad|full.?time/i.test(rt) ? " (new grad)" : ""} interview` : SP.internTitle ? SP.internTitle(c ? c.n : (typedCo || "General"), role, lv) : `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} internship interview`;
     inCall = true;
-    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: (SP.roles[role].t || SP.roles[role].name) + (lv === "ng" ? " new grad" : " internship"), level: lv, panel, minutes: callMins, fmt: L ? L.fmt : null, note: c ? c.note : "", title: $("callTitle").textContent};
+    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: rt ? rt + (lv === "ng" && !/new grad|full.?time/i.test(rt) ? " (new grad)" : (lv === "in" && !/intern|co.?op/i.test(rt) ? " internship" : "")) : (SP.roles[role].t || SP.roles[role].name) + (lv === "ng" ? " new grad" : " internship"), roleTitle: rt, level: lv, panel, minutes: callMins, fmt: L ? L.fmt : null, note: roleNote, title: $("callTitle").textContent};
     $("tDev").hidden = !panel;
     codeItem = plan.find(p => p.kind === "code") || null;
     $("codeBtn").hidden = !codeItem;
