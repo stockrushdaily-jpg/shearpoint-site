@@ -15,7 +15,8 @@ html,body{height:100%}
 body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;letter-spacing:-.02em}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cb *,.done *{pointer-events:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 .small{font-size:14px;color:var(--soft)}
@@ -46,10 +47,12 @@ button{cursor:pointer}
 .warn{background:#2a1610;border:1px solid #5a2a18;color:#ffc2a8;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 
 /* call */
-.call{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto auto;background:var(--call);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.call{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--call);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .cbar{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:14px;color:var(--soft)}
 .cbar b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cbar .tm{margin-left:auto;font-variant-numeric:tabular-nums}
+.leave{position:relative;z-index:10;color:#fff;background:#d93a2b;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;text-decoration:none;flex:none}
+.vtip{margin:6px 12px 0;font-size:13px;color:var(--soft);text-align:center}
 .rec{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px;align-content:center}
 @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.tile.me{grid-column:span 2;aspect-ratio:auto;height:22vh}}
@@ -71,7 +74,7 @@ button{cursor:pointer}
 .caps .interim{color:var(--soft)}
 .typebox{margin:8px 12px 0;display:flex;gap:8px}
 .typebox textarea{flex:1;background:#0b0b0c;border:1px solid var(--line);border-radius:12px;color:#fff;padding:10px 12px;min-height:52px;font-size:16px}
-.ctrl{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 12px 16px;flex-wrap:wrap}
+.ctrl{position:relative;z-index:10;display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 12px 16px;flex-wrap:wrap}
 .cb{width:52px;height:52px;border-radius:50%;border:0;background:#2a2a30;color:#fff;display:grid;place-items:center}
 .cb:hover{background:#34343b}
 .cb.off{background:#5a2a18}
@@ -155,7 +158,7 @@ button{cursor:pointer}
 </main>
 
 <section class="call" id="call" hidden aria-label="Interview call">
-  <div class="cbar"><span class="rec"></span><b id="callTitle">Interview</b><span class="tm" id="timer">00:00</span></div>
+  <div class="cbar"><span class="rec"></span><b id="callTitle">Interview</b><span class="tm" id="timer">00:00</span><a class="leave" id="leave" href="./">Leave</a></div>
   <div class="grid">
     <div class="tile" id="tMaya"><div class="av" style="background:#7c3aed">M</div><span class="camoff">Camera off</span><span class="tag">Maya <span class="ai">AI</span></span></div>
     <div class="tile" id="tDev"><div class="av" style="background:#0e7490">D</div><span class="camoff">Camera off</span><span class="tag">Dev <span class="ai">AI</span></span></div>
@@ -163,6 +166,7 @@ button{cursor:pointer}
   </div>
   <div>
     <div class="caps" id="caps" aria-live="polite"></div>
+    <p class="vtip" id="vtip" hidden>On iPhone, a more natural voice: Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English, then download an Enhanced or Premium voice like Ava or Evan.</p>
     <div class="typebox" id="typebox" hidden><textarea id="typed" placeholder="Type your answer"></textarea></div>
   </div>
   <div>
@@ -269,34 +273,67 @@ button{cursor:pointer}
   });
 
   /* speech */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let voices = [];
-  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang)) : []; };
+  const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy|eloquence/i;
+  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang) && !NOVELTY.test(v.name)) : []; };
   if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  const FEM = /ava|samantha|allison|zoe|susan|nicky|aria|jenny|emma|michelle|ana|sonia|libby|natasha|karen|moira|tessa|serena|victoria|female|google us english|google uk english female/i;
+  const MALE = /evan|nathan|tom|aaron|alex|daniel|arthur|oliver|guy|davis|andrew|brian|christopher|eric|roger|steffan|ryan|william|lee|male|google uk english male/i;
+  const quality = v => {
+    let q = 0;
+    if (/premium/i.test(v.name)) q += 60;
+    if (/enhanced/i.test(v.name)) q += 50;
+    if (/siri/i.test(v.name)) q += 45;
+    if (/natural|neural|online/i.test(v.name)) q += 40;
+    if (/^google/i.test(v.name)) q += 30;
+    if (/en(-|_)US/i.test(v.lang)) q += 6;
+    if (/ava|evan|samantha|allison|zoe|nathan|tom|aria|jenny|guy|andrew|emma/i.test(v.name)) q += 8;
+    return q;
+  };
   const voiceFor = who => {
     if (!voices.length) return null;
-    const us = voices.filter(v => /en(-|_)US/i.test(v.lang));
-    const list = us.length ? us : voices;
-    const fem = list.find(v => /samantha|female|zira|aria|jenny|google us english/i.test(v.name));
-    const male = list.find(v => /daniel|alex|male|guy|david|fred|aaron/i.test(v.name));
-    return who === "Maya" ? (fem || list[0]) : (male || list[1] || list[0]);
+    const want = who === "Maya" ? FEM : MALE;
+    const ranked = voices.slice().sort((a, b) => quality(b) - quality(a));
+    const pick = ranked.find(v => want.test(v.name)) || ranked[0];
+    if (who === "Dev") {
+      const maya = voiceFor("Maya");
+      if (maya && pick && pick.name === maya.name) return ranked.find(v => v.name !== maya.name) || pick;
+    }
+    return pick;
   };
-  const say = (who, text) => new Promise(done => {
-    setSpeaking(who, true);
-    if (!$("voiceOn").checked || !TTS) { setTimeout(() => { setSpeaking(who, false); done(); }, Math.min(2500, 400 + text.length * 25)); return; }
-    speechSynthesis.cancel();
+  const goodVoice = () => voices.some(v => /premium|enhanced|siri|natural|neural|online|^google/i.test(v.name));
+  const sentences = t => (t.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [t]).map(x => x.trim()).filter(Boolean);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let sayToken = 0;
+  const speakOne = (text, v, who) => new Promise(done => {
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceFor(who); if (v) u.voice = v;
-    u.rate = 1; u.pitch = who === "Maya" ? 1.05 : 0.92;
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = IOS ? 0.98 : 0.94; u.pitch = 1;
     let finished = false;
-    const end = () => { if (finished) return; finished = true; setSpeaking(who, false); done(); };
+    const end = () => { if (finished) return; finished = true; done(); };
     u.onend = end; u.onerror = end;
-    setTimeout(end, 4000 + text.length * 90);
+    setTimeout(end, 2500 + text.length * 85);
     speechSynthesis.speak(u);
   });
+  const say = async (who, text) => {
+    const my = ++sayToken;
+    setSpeaking(who, true);
+    try {
+      if (!$("voiceOn").checked || !TTS) { await wait(Math.min(2500, 400 + text.length * 25)); return; }
+      speechSynthesis.cancel();
+      const v = voiceFor(who);
+      for (const part of sentences(text)) {
+        if (my !== sayToken || !inCall) return;
+        await speakOne(part, v, who);
+        await wait(/\?$/.test(part) ? 120 : 260);
+      }
+    } finally { if (my === sayToken) setSpeaking(who, false); }
+  };
   const setSpeaking = (who, on) => { $("t" + who).classList.toggle("speaking", on); };
 
   /* call state */
-  let plan = [], idx = 0, results = [], current = null, rec = null, listening = false, micMuted = false;
+  let plan = [], idx = 0, results = [], current = null, rec = null, listening = false, micMuted = false, inCall = false, restarts = 0;
   let finalText = "", startedAt = 0, phase = "main", callStart = 0, timerId = null, capsOn = true, camStream = null;
   const log = [];
   const renderCaps = (interim) => {
@@ -315,7 +352,8 @@ button{cursor:pointer}
     listening = true;
     $("meMic").classList.add("on"); $("tMe").classList.add("speaking");
     status("Listening… speak your answer, then press I'm done answering.");
-    rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true;
+    restarts = 0;
+    rec = new SR(); rec.lang = "en-US"; rec.continuous = !IOS; rec.interimResults = true;
     rec.onresult = e => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -325,28 +363,35 @@ button{cursor:pointer}
       renderCaps(interim);
     };
     rec.onerror = e => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
         listening = false; micMuted = true; $("micBtn").classList.add("off");
         $("typebox").hidden = false; status("Microphone access was blocked, so you can type your answer instead.");
       }
     };
-    rec.onend = () => { if (listening) { try { rec.start(); } catch (_) {} } };
+    const r0 = rec;
+    rec.onend = () => {
+      if (!listening || rec !== r0 || !inCall) return;
+      if (++restarts > 40) { status("Voice input stopped. Type your answer, or press I'm done answering."); $("typebox").hidden = false; return; }
+      setTimeout(() => { if (listening && rec === r0 && inCall) { try { r0.start(); } catch (_) {} } }, 250);
+    };
     try { rec.start(); } catch (_) {}
   }
   function stopListening() {
     listening = false;
     $("meMic").classList.remove("on"); $("tMe").classList.remove("speaking");
-    if (rec) { try { rec.stop(); } catch (_) {} rec = null; }
+    if (rec) { const r = rec; rec = null; try { r.onend = null; r.abort ? r.abort() : r.stop(); } catch (_) {} }
   }
 
   async function ask(item, text) {
+    if (!inCall) return;
     $("doneBtn").disabled = true; $("typebox").hidden = true; status("");
     log.push({who: item.who, t: text}); renderCaps("");
     await say(item.who, text);
-    startListening();
+    if (inCall) startListening();
   }
 
   async function next() {
+    if (!inCall) return;
     if (idx >= plan.length) return finish();
     current = plan[idx]; phase = "main";
     current.answer = ""; current.secs = 0;
@@ -355,6 +400,7 @@ button{cursor:pointer}
   }
 
   async function answered() {
+    if (!inCall || !current) return;
     const typed = $("typebox").hidden ? "" : $("typed").value;
     const text = [finalText, typed].filter(Boolean).join(" ").trim();
     stopListening();
@@ -379,10 +425,12 @@ button{cursor:pointer}
   }
 
   function finish() {
-    stopListening(); if (TTS) speechSynthesis.cancel();
-    clearInterval(timerId);
-    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    inCall = false; sayToken++;
     $("call").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
+    try { stopListening(); } catch (_) {}
+    try { if (TTS) speechSynthesis.cancel(); } catch (_) {}
+    clearInterval(timerId);
+    try { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } } catch (_) {}
     const sum = E.summarize(results);
     if (!sum) { $("resBody").innerHTML = `<p class="small" style="margin-top:12px">You ended before answering any questions, so there's no feedback yet.</p>`; return; }
     const ring = v => `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Score ${v} out of 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#26262b" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(v / 100 * 263.9).toFixed(1)} 263.9" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="28" fill="#fff">${v}</text></svg>`;
@@ -402,43 +450,58 @@ button{cursor:pointer}
       <h2 style="font-size:20px;margin-bottom:12px">Your answers</h2>${qa}`;
   }
 
-  /* buttons */
-  $("start").addEventListener("click", () => {
-    const coName = $("co").value.trim() || "the company";
+  /* buttons: work by tap or click, and never break the call on an error */
+  const tap = (id, fn) => {
+    const el = $(id); let lastTouch = 0;
+    const run = e => { try { const r = fn(e); if (r && r.catch) r.catch(err => status("Something went wrong: " + err.message)); } catch (err) { status("Something went wrong: " + err.message); } };
+    el.addEventListener("touchend", e => { if (el.disabled) return; e.preventDefault(); lastTouch = Date.now(); run(e); }, {passive: false});
+    el.addEventListener("click", e => { if (Date.now() - lastTouch < 800) return; run(e); });
+  };
+  window.addEventListener("error", e => { if (inCall) status("Something went wrong: " + e.message + ". You can still end the call."); });
+  const endCall = () => {
+    try { if (current && (finalText || $("typed").value)) { current.answer += (current.answer ? "\n" : "") + (finalText || $("typed").value); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } } catch (_) {}
+    finish();
+  };
+  tap("start", () => {
+    const typedCo = $("co").value.trim();
+    const coName = typedCo || "the company";
     const c = findCo(coName);
     const role = $("role").value;
     showParsed();
     plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, seed: Date.now()});
     idx = 0; results = []; log.length = 0; micMuted = !useVoice();
     $("micBtn").classList.toggle("off", micMuted);
-    $("callTitle").textContent = `${c ? c.n : coName} · ${SP.roles[role].name} interview`;
+    $("callTitle").textContent = `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} interview`;
+    inCall = true;
+    $("vtip").hidden = !(IOS && TTS && $("voiceOn").checked && !goodVoice());
     $("setup").hidden = true; $("res").hidden = true; $("call").hidden = false;
     callStart = Date.now(); clearInterval(timerId);
     timerId = setInterval(() => { const s = Math.floor((Date.now() - callStart) / 1000); $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
     if (TTS && $("voiceOn").checked) { const w = new SpeechSynthesisUtterance(""); speechSynthesis.speak(w); }
     next();
   });
-  $("doneBtn").addEventListener("click", answered);
-  $("endBtn").addEventListener("click", () => { if (current && (finalText || $("typed").value)) { current.answer += (current.answer ? "\n" : "") + (finalText || $("typed").value); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } finish(); });
-  $("micBtn").addEventListener("click", () => {
+  tap("doneBtn", answered);
+  tap("endBtn", endCall);
+  $("leave").addEventListener("click", e => { e.preventDefault(); try { endCall(); } catch (_) { location.reload(); } });
+  tap("micBtn", () => {
     if (!SR || !$("micOn").checked) { $("typebox").hidden = false; status("Voice answers aren't on, so type your answer."); return; }
     micMuted = !micMuted; $("micBtn").classList.toggle("off", micMuted);
     $("micBtn").setAttribute("aria-label", micMuted ? "Turn microphone on" : "Turn microphone off");
     if (!$("doneBtn").disabled) { stopListening(); startListening(); }
   });
-  $("kbBtn").addEventListener("click", () => { $("typebox").hidden = !$("typebox").hidden; if (!$("typebox").hidden) $("typed").focus(); });
-  $("capBtn").addEventListener("click", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
-  $("repBtn").addEventListener("click", async () => {
+  tap("kbBtn", () => { $("typebox").hidden = !$("typebox").hidden; if (!$("typebox").hidden) $("typed").focus(); });
+  tap("capBtn", () => { capsOn = !capsOn; $("caps").style.visibility = capsOn ? "visible" : "hidden"; $("capBtn").classList.toggle("off", !capsOn); $("capBtn").setAttribute("aria-label", capsOn ? "Hide captions" : "Show captions"); });
+  tap("repBtn", async () => {
     if (!current || $("doneBtn").disabled) return;
     const q = phase === "follow" ? current.followUp : current.q;
     stopListening(); $("doneBtn").disabled = true;
     await say(current.who, q); startListening();
   });
-  $("camBtn").addEventListener("click", async () => {
+  tap("camBtn", async () => {
     if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; $("cam").hidden = true; $("meCam").hidden = false; $("meAv").hidden = false; $("camBtn").setAttribute("aria-label", "Turn camera on"); return; }
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
-      $("cam").srcObject = camStream; $("cam").hidden = false; $("meCam").hidden = true; $("meAv").hidden = true;
+      camStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}, audio: false});
+      $("cam").srcObject = camStream; $("cam").hidden = false; try { await $("cam").play(); } catch (_) {} $("meCam").hidden = true; $("meAv").hidden = true;
       $("camBtn").setAttribute("aria-label", "Turn camera off");
     } catch (_) { status("Your camera isn't available. You can keep going with it off."); }
   });

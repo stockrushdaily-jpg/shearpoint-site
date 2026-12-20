@@ -132,7 +132,7 @@
     const seed = opts.seed || Date.now();
     const plan = [];
     const lead = "Maya", tech = "Dev";
-    plan.push({kind: "small", who: lead, q: `Hi, thanks for joining! I'm Maya, and this is Dev. We're both AI interviewers for this practice round. How's your day going so far?`});
+    plan.push({kind: "small", who: lead, q: `Hi, thanks for joining! I'm Maya, and this is Dev. We're your AI interviewers today. How's your day going?`});
     plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
     plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
     const r = opts.resume;
