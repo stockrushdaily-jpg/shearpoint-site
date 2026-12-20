@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shearpoint AI</title>
-<meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
+<meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It lets you pick the company you are interviewing with and see sample practice questions per round, previews a live mode with two AI video interviewers, and explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%230a0a0a%22/%3E%3Cpath d=%22M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2246.10%22 cy=%2243.60%22 r=%223.4%22 fill=%22%23E4572E%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +85,52 @@ nav ul a:hover{color:var(--ink);background:var(--tint)}
 .fix b{white-space:nowrap}
 .sample{font-size:14px;color:var(--soft);margin-top:12px;text-align:right}
 
+
+/* company picker */
+.picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.pick-l{display:grid;gap:14px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card)}
+.search input{flex:1;border:0;background:none;font:16px Inter,sans-serif;color:var(--ink);min-height:50px;outline:none}
+.search:focus-within{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.gen{border-style:dashed}
+.small{font-size:14px;color:var(--soft)}
+.bank{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,32px)}
+.bank h3{font-size:24px}
+.bank .fmt{color:var(--soft);margin-top:6px}
+.round{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.round b{display:inline-block;font-size:13px;font-weight:700;background:var(--tint);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.round p{font-weight:500}
+.bank .btn{margin-top:22px}
+@media(max-width:820px){.picker{grid-template-columns:minmax(0,1fr)}}
+
+/* live mode */
+.live{background:#0a0a0a;color:#fff}
+.live .head p{color:#a8a8b0}
+.live .soon{display:inline-block;background:#E4572E;color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;margin-bottom:16px}
+.livegrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.call{background:#141416;border:1px solid #27272a;border-radius:24px;padding:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#1f1f22}
+.tile svg{width:100%;height:100%;display:block}
+.tile .nm{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600}
+.tile .ai{position:absolute;right:10px;top:10px;background:#E4572E;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
+.tile.talk{outline:3px solid #E4572E;outline-offset:-3px}
+.cap{margin-top:12px;background:#1a1a1d;border-radius:14px;padding:14px 16px;min-height:96px;display:grid;gap:6px;font-size:15px}
+.cap .w{color:#a8a8b0;font-weight:600}
+.bar{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.bar button{min-height:44px;padding:0 18px;border-radius:999px;border:0;font:600 15px Inter,sans-serif;cursor:pointer;background:#27272a;color:#fff}
+.bar button.end{background:#E4572E}
+.bar button:hover{filter:brightness(1.15)}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.feat li i{width:28px;height:28px;border-radius:8px;background:#E4572E;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.feat b{display:block}.feat span{color:#a8a8b0;font-size:16px}
+@media(max-width:860px){.livegrid{grid-template-columns:minmax(0,1fr)}}
+
 /* how */
 .how{background:var(--tint)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -160,9 +206,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <svg height="34" viewBox="0 0 248.1 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/><g transform="translate(80 44)"><path d="M11.2060546875 0.3984375C17.298828125 0.3984375 21.017578125 -2.5400390625 21.017578125 -7.3046875C21.017578125 -11.0234375 18.6767578125 -13.1982421875 13.3974609375 -14.310546875L11.0234375 -14.8251953125C7.9853515625 -15.4892578125 6.7568359375 -16.3359375 6.7568359375 -17.86328125C6.7568359375 -19.6728515625 8.533203125 -20.9345703125 11.056640625 -20.9345703125C13.712890625 -20.9345703125 15.4560546875 -19.490234375 15.638671875 -17.1494140625H20.419921875C20.2705078125 -22.1298828125 16.734375 -25.134765625 11.0400390625 -25.134765625C5.412109375 -25.134765625 1.6435546875 -22.11328125 1.6435546875 -17.6142578125C1.6435546875 -14.078125 4.017578125 -11.8037109375 8.9150390625 -10.7412109375L11.521484375 -10.1767578125C14.6591796875 -9.49609375 15.9541015625 -8.56640625 15.9541015625 -6.97265625C15.9541015625 -5.046875 14.078125 -3.8017578125 11.2392578125 -3.8017578125C8.068359375 -3.8017578125 6.1591796875 -5.3955078125 6.0927734375 -8.1181640625H1.162109375C1.162109375 -2.7392578125 4.8642578125 0.3984375 11.2060546875 0.3984375Z M28.2037109375 -9.7451171875C28.2037109375 -12.4677734375 29.61484375 -13.6796875 31.640234375 -13.6796875C33.6822265625 -13.6796875 34.8609375 -12.4345703125 34.8609375 -10.0771484375V0.0H39.741796875V-10.9736328125C39.741796875 -15.40625 37.3345703125 -17.896484375 33.59921875 -17.896484375C31.1255859375 -17.896484375 29.382421875 -16.8173828125 28.2037109375 -14.8916015625V-24.736328125H23.30625V0.0H28.2037109375Z M50.6134765625 0.3984375C54.8634765625 0.3984375 58.2501953125 -2.025390625 58.89765625 -5.51171875H54.4318359375C53.98359375 -4.150390625 52.6720703125 -3.2705078125 50.762890625 -3.2705078125C48.1896484375 -3.2705078125 46.6955078125 -4.947265625 46.6125 -7.537109375H59.0802734375V-8.8486328125C59.0802734375 -14.1943359375 55.610546875 -17.9296875 50.4474609375 -17.9296875C45.4171875 -17.9296875 41.8478515625 -14.0947265625 41.8478515625 -8.7490234375C41.8478515625 -3.419921875 45.3009765625 0.3984375 50.6134765625 0.3984375ZM46.645703125 -10.658203125C46.911328125 -12.849609375 48.3556640625 -14.2109375 50.5470703125 -14.2109375C52.755078125 -14.2109375 54.216015625 -12.849609375 54.4650390625 -10.658203125Z M66.46562499999999 0.298828125C69.15507812499999 0.298828125 70.66582031249999 -0.763671875 71.59550781249999 -2.4736328125H71.66191406249999V0.0H76.44316406249999V-11.88671875C76.44316406249999 -15.638671875 73.68730468749999 -17.896484375 68.88945312499999 -17.896484375C64.07499999999999 -17.896484375 61.219531249999996 -15.60546875 61.003710937499996 -11.986328125H65.60234374999999C65.71855468749999 -13.3310546875 66.91386718749999 -14.2607421875 68.74003906249999 -14.2607421875C70.53300781249999 -14.2607421875 71.61210937499999 -13.3642578125 71.61210937499999 -12.0693359375V-11.953125C71.61210937499999 -10.82421875 70.48320312499999 -10.6748046875 67.27910156249999 -10.359375C63.626757812499996 -10.02734375 60.439257812499996 -8.8984375 60.439257812499996 -4.947265625C60.439257812499996 -1.4443359375 62.962695312499996 0.298828125 66.46562499999999 0.298828125ZM67.82695312499999 -3.1044921875C66.18339843749999 -3.1044921875 65.12089843749999 -3.8349609375 65.12089843749999 -5.080078125C65.12089843749999 -6.474609375 66.44902343749999 -7.1220703125 68.12578124999999 -7.37109375C69.70292968749999 -7.6201171875 71.08085937499999 -7.8525390625 71.64531249999999 -8.16796875V-6.408203125C71.64531249999999 -4.515625 70.18437499999999 -3.1044921875 67.82695312499999 -3.1044921875Z M79.2962890625 0.0H84.19375V-9.49609375C84.19375 -12.1357421875 85.6712890625 -13.5302734375 87.680078125 -13.5302734375C88.51015625 -13.5302734375 89.4232421875 -13.4638671875 89.7884765625 -13.447265625V-17.6142578125C89.3900390625 -17.630859375 88.90859375 -17.6474609375 88.344140625 -17.6474609375C86.0365234375 -17.6474609375 84.7083984375 -16.6513671875 84.0609375 -14.54296875H84.0111328125V-17.53125H79.2962890625Z M91.3798828125 6.939453125H96.27734375V-2.623046875H96.3271484375C97.33984375 -0.6474609375 99.1162109375 0.365234375 101.423828125 0.365234375C106.005859375 0.365234375 109.0107421875 -3.287109375 109.0107421875 -8.7822265625C109.0107421875 -14.1611328125 105.939453125 -17.896484375 101.45703125 -17.896484375C99.1826171875 -17.896484375 97.33984375 -16.9833984375 96.2607421875 -15.1572265625H96.2109375V-17.53125H91.3798828125ZM100.162109375 -3.619140625C97.6884765625 -3.619140625 96.044921875 -5.64453125 96.044921875 -8.7822265625C96.044921875 -11.9033203125 97.6884765625 -13.9453125 100.162109375 -13.9453125C102.5361328125 -13.9453125 104.080078125 -12.0693359375 104.080078125 -8.7822265625C104.080078125 -5.4951171875 102.5361328125 -3.619140625 100.162109375 -3.619140625Z M119.2349609375 0.3984375C124.5640625 0.3984375 128.15 -3.25390625 128.15 -8.7490234375C128.15 -14.244140625 124.5640625 -17.9296875 119.2349609375 -17.9296875C113.9224609375 -17.9296875 110.3365234375 -14.244140625 110.3365234375 -8.7490234375C110.3365234375 -3.25390625 113.9224609375 0.3984375 119.2349609375 0.3984375ZM119.2349609375 -3.5693359375C116.8609375 -3.5693359375 115.2671875 -5.4951171875 115.2671875 -8.7490234375C115.2671875 -12.01953125 116.8775390625 -13.9619140625 119.2349609375 -13.9619140625C121.608984375 -13.9619140625 123.2193359375 -12.01953125 123.2193359375 -8.7490234375C123.2193359375 -5.4951171875 121.6255859375 -3.5693359375 119.2349609375 -3.5693359375Z M130.239453125 0.0H135.1369140625V-17.53125H130.239453125Z M142.88750000000002 -9.7451171875C142.88750000000002 -12.4677734375 144.29863281250002 -13.6796875 146.32402343750002 -13.6796875C148.36601562500002 -13.6796875 149.54472656250002 -12.4345703125 149.54472656250002 -10.0771484375V0.0H154.42558593750002V-10.9736328125C154.42558593750002 -15.40625 152.01835937500002 -17.896484375 148.28300781250002 -17.896484375C145.75957031250002 -17.896484375 143.98320312500002 -16.767578125 142.80449218750002 -14.775390625V-17.53125H137.99003906250002V0.0H142.88750000000002Z M167.37246093750002 -17.53125H163.78652343750002V-22.3125H158.88906250000002V-17.53125H155.86757812500002V-13.6962890625H158.88906250000002V-4.6484375C158.88906250000002 -1.4609375 160.66542968750002 0.0 164.51699218750002 0.0H167.37246093750002V-3.8349609375H165.49648437500002C164.16835937500002 -3.8349609375 163.78652343750002 -4.216796875 163.78652343750002 -5.412109375V-13.6962890625H167.37246093750002Z" fill="currentColor"/><circle cx="132.69" cy="-22.73" r="3.0" fill="#E4572E"/></g></svg>
     </a>
     <ul>
+      <li><a href="#company">Companies</a></li>
       <li><a href="#how">How it works</a></li>
-      <li><a href="#types">Interviews</a></li>
-      <li><a href="#free">Free practice</a></li>
+      <li><a href="#live">Live mode</a></li>
       <li><a href="#pricing">Pricing</a></li>
     </ul>
     <a class="btn main sm" href="#early">Get early access</a>
@@ -174,10 +220,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <div>
       <span class="tag">For engineering interviews</span>
       <h1><span>Crack in practice.</span><span>Not in the interview.</span></h1>
-      <p class="lede">Do mock interviews out loud with an AI interviewer. Get a score and the one thing to fix after every session.</p>
+      <p class="lede">Pick the company you're interviewing with. Practice out loud with AI interviewers. Get a score and the one thing to fix after every session.</p>
       <div class="cta">
         <a class="btn main" href="#early">Get early access</a>
-        <a class="btn alt" href="#free">Try the free puzzle</a>
+        <a class="btn alt" href="#company">Pick your company</a>
       </div>
     </div>
 
@@ -204,10 +250,31 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </header>
 
+
+<section class="band" id="company">
+  <div class="wrap">
+    <div class="head">
+      <h2>Which company are you interviewing with?</h2>
+      <p>Pick one and practice the rounds it's known for. Or skip it and just do general behavioral.</p>
+    </div>
+    <div class="picker">
+      <div class="pick-l">
+        <label class="search" for="coSearch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="coSearch" type="search" placeholder="Search any company" autocomplete="off" aria-label="Search any company">
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Companies"></div>
+        <p class="small">Practice sets are written by us in the style of each company's publicly known interview format. They aren't real questions from these companies, and Shearpoint isn't affiliated with them.</p>
+      </div>
+      <div class="bank" id="bank" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <section class="how band" id="how">
   <div class="wrap">
     <div class="head">
-      <h2>Practise before. Improve after.</h2>
+      <h2>Practice before. Improve after.</h2>
       <p>Reading answers doesn't prepare you. Saying them out loud under a clock does.</p>
     </div>
     <div class="cols">
@@ -223,6 +290,36 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       </div>
     </div>
     <div class="promise"><b>Practice only.</b><span>Shearpoint never gives you answers during a real interview. The skill you build is yours.</span></div>
+  </div>
+</section>
+
+
+<section class="live band" id="live">
+  <div class="wrap">
+    <div class="head">
+      <span class="soon">Pro only · Coming soon</span>
+      <h2>Real interview mode</h2>
+      <p>Two AI interviewers join you on a video call. Talk to them like real people, and they talk back. Part of the Pro plan.</p>
+    </div>
+    <div class="livegrid">
+      <div class="call" aria-label="Sample of real interview mode">
+        <div class="tiles">
+          <div class="tile" id="tMaya"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#232327"/><path d="M30 120c4-26 24-38 50-38s46 12 50 38z" fill="#3a3a40"/><rect x="71" y="66" width="18" height="18" rx="6" fill="#e8b896"/><ellipse cx="80" cy="50" rx="22" ry="25" fill="#e8b896"/><path d="M57 52c-2-22 10-34 25-33 15 1 24 12 21 33-4-12-12-17-23-17s-19 5-23 17z" fill="#2b1d16"/><path d="M57 52c-3 14 0 30 6 38l-4 2c-8-12-8-28-2-40z" fill="#2b1d16"/><path d="M103 52c3 14 0 30-6 38l4 2c8-12 8-28 2-40z" fill="#2b1d16"/><circle cx="72" cy="52" r="2.2" fill="#1a1a1a"/><circle cx="88" cy="52" r="2.2" fill="#1a1a1a"/><path d="M73 62q7 5 14 0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="ai">AI</span><span class="nm">Maya · AI interviewer</span></div>
+          <div class="tile" id="tDev"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#232327"/><path d="M30 120c4-26 24-38 50-38s46 12 50 38z" fill="#E4572E"/><rect x="71" y="66" width="18" height="18" rx="6" fill="#a8714f"/><ellipse cx="80" cy="50" rx="22" ry="25" fill="#a8714f"/><path d="M58 46c0-17 10-26 22-26s22 9 22 26c-5-8-12-11-22-11s-17 3-22 11z" fill="#121212"/><circle cx="72" cy="52" r="2.2" fill="#1a1a1a"/><circle cx="88" cy="52" r="2.2" fill="#1a1a1a"/><path d="M73 62q7 5 14 0" stroke="#7a3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="ai">AI</span><span class="nm">Dev · AI interviewer</span></div>
+        </div>
+        <div class="cap" id="cap"></div>
+        <div class="bar">
+          <button id="playLive" type="button">Play sample</button>
+          <button class="end" id="resetLive" type="button">Restart</button>
+        </div>
+      </div>
+      <ul class="feat">
+        <li><i>1</i><div><b>A real conversation</b><span>Say hi and they say hi back. They react to what you say, not a script.</span></div></li>
+        <li><i>2</i><div><b>A two-person panel</b><span>One leads, the other jumps in with follow-ups, like a real onsite.</span></div></li>
+        <li><i>3</i><div><b>Your company's style</b><span>Questions match the company you picked above.</span></div></li>
+        <li><i>4</i><div><b>Always labeled as AI</b><span>The interviewers look and sound real, and they're always clearly AI.</span></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -242,7 +339,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <h2>Start free, today</h2>
       <p>Solve one engineering puzzle a day on Daily Torque, and get one interview question a day on Instagram.</p>
       <div class="cta">
-        <a class="btn main" href="https://claude.ai/artifact/CsdyNyDZZeV8azMtJjrpsP">Play Daily Torque</a>
+        <a class="btn main" href="play/">Play Daily Torque</a>
         <a class="btn alt" href="https://www.instagram.com/shearpoint.ai/">@shearpoint.ai</a>
       </div>
     </div>
@@ -287,6 +384,118 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <script>
 {
+
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const banks = {
+    "Google": {fmt: "Mostly coding rounds, plus system design for senior roles and a Googleyness and leadership round.", r: [
+      ["Coding", "Keep a running median as numbers stream in one at a time."],
+      ["System design", "Design autocomplete for a search box used by millions."],
+      ["Googleyness", "Tell us about a time new data made you change your plan."]]},
+    "Meta": {fmt: "Fast coding rounds (often two problems in one session), system or product design, and a behavioral round.", r: [
+      ["Coding", "Return the k points closest to the origin."],
+      ["System design", "Design a news feed for a billion users."],
+      ["Behavioral", "Describe a conflict with a teammate and how it ended."]]},
+    "Amazon": {fmt: "Every round checks the Leadership Principles with STAR stories, alongside coding and system design.", r: [
+      ["Leadership Principles", "Tell us about a time you disagreed with a decision but still committed to it."],
+      ["Coding", "Merge overlapping delivery time windows."],
+      ["System design", "Design a system that tracks orders from warehouse to door."]]},
+    "Apple": {fmt: "Team-specific technical deep dives, coding, and questions about projects you know end to end.", r: [
+      ["Deep dive", "Walk us through a project you built, down to the hardest bug."],
+      ["Coding", "Implement a least-recently-used cache."],
+      ["Product sense", "An app takes four seconds to open. How would you make it faster?"]]},
+    "Netflix": {fmt: "Senior-level system design and behavioral rounds built around its culture of candor and ownership.", r: [
+      ["System design", "Design video streaming that adapts to a bad network."],
+      ["Culture", "Tell us about feedback you gave that was hard to say."],
+      ["Coding", "Find the top ten most-watched titles from a huge log."]]},
+    "Microsoft": {fmt: "Coding, design and behavioral rounds, often with a focus on learning and growth.", r: [
+      ["Coding", "Reverse a linked list in groups of k."],
+      ["System design", "Design a document editor several people use at once."],
+      ["Behavioral", "Tell us about a failure and what you changed afterward."]]},
+    "Nvidia": {fmt: "C++ and systems questions, GPU and computer architecture, and coding.", r: [
+      ["GPU", "Explain how GPU threads are grouped and scheduled."],
+      ["Performance", "Speed up a matrix multiply by using the cache well."],
+      ["Coding", "Find a cycle in a linked list without extra memory."]]},
+    "Tesla": {fmt: "Hands-on, first-principles engineering questions and deep dives into what you've built.", r: [
+      ["First principles", "Estimate how much cooling a battery pack needs while fast charging."],
+      ["Deep dive", "Walk us through a design you built and the first thing that broke."],
+      ["Mechanical", "Why might a bolted joint loosen under vibration, and how do you stop it?"]]},
+    "Samsung": {fmt: "An algorithm coding test with simulation-style problems, then technical and personality interviews.", r: [
+      ["Coding test", "Simulate a robot vacuum cleaning a grid with walls."],
+      ["Technical", "Explain the difference between a process and a thread."],
+      ["Personality", "Why this team, and what will you do in your first year?"]]},
+    "Naver": {fmt: "Coding test, computer science fundamentals and project-based technical interviews.", r: [
+      ["CS basics", "What happens when you type a web address and press Enter?"],
+      ["Coding", "Find the shortest path through a maze."],
+      ["Project", "What would you change if you rebuilt your best project today?"]]},
+    "Kakao": {fmt: "Online coding test, then technical interviews on fundamentals and your experience.", r: [
+      ["Coding test", "Turn a messy log of chat events into clean user sessions."],
+      ["CS basics", "How does a database index make a query faster?"],
+      ["Experience", "Tell us about a time you had to ship with a tight deadline."]]}
+  };
+  const general = {fmt: "Behavioral questions most companies ask, answered in STAR format.", r: [
+    ["Conflict", "Tell me about a time you disagreed with your manager."],
+    ["Failure", "Describe a project that went wrong and what you learned."],
+    ["Motivation", "Why do you want this job?"]]};
+  const names = Object.keys(banks);
+  let current = "Google";
+  const chips = document.getElementById("chips"), bank = document.getElementById("bank"), q = document.getElementById("coSearch");
+  const drawChips = filter => {
+    const f = filter.trim().toLowerCase();
+    const list = names.filter(n => n.toLowerCase().includes(f));
+    chips.innerHTML = list.map(n => `<button class="chip" type="button" data-n="${esc(n)}" aria-pressed="${n === current}">${esc(n)}</button>`).join("")
+      + `<button class="chip gen" type="button" data-n="__general" aria-pressed="${current === "__general"}">General behavioral</button>`;
+    if (f && !list.length) showCustom(filter.trim());
+  };
+  const showBank = n => {
+    const b = n === "__general" ? general : banks[n];
+    const title = n === "__general" ? "General behavioral" : n;
+    bank.innerHTML = `<h3>${esc(title)}</h3><p class="fmt">${esc(b.fmt)}</p>` +
+      b.r.map(([r, t]) => `<div class="round"><b>${esc(r)}</b><p>${esc(t)}</p></div>`).join("") +
+      `<a class="btn main" href="#early">Practice ${esc(title)} interviews</a>`;
+  };
+  const showCustom = name => {
+    bank.innerHTML = `<h3>${esc(name)}</h3><p class="fmt">We'll build a practice set for ${esc(name)} from its public interview guides when you sign up. Until then, start with general behavioral.</p>` +
+      general.r.map(([r, t]) => `<div class="round"><b>${esc(r)}</b><p>${esc(t)}</p></div>`).join("") +
+      `<a class="btn main" href="#early">Get early access</a>`;
+  };
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    current = b.dataset.n; drawChips(q.value); showBank(current);
+  });
+  q.addEventListener("input", () => {
+    drawChips(q.value);
+    const f = q.value.trim().toLowerCase();
+    const hit = names.find(n => n.toLowerCase() === f);
+    if (hit) { current = hit; drawChips(q.value); showBank(hit); }
+  });
+  drawChips(""); showBank(current);
+
+  const lines = [
+    ["You", "Hi, nice to meet you both!"],
+    ["Maya", "Hi! Great to meet you too. I'm Maya, and this is Dev."],
+    ["Dev", "Hey! Thanks for joining. How's your day going?"],
+    ["You", "Pretty good, a little nervous but excited."],
+    ["Maya", "That's normal. Let's start easy: tell us about a project you're proud of."],
+    ["You", "I built a tool that turns sensor data into daily reports."],
+    ["Dev", "Nice. What was the hardest part, and how did you fix it?"]
+  ];
+  const cap = document.getElementById("cap"), tM = document.getElementById("tMaya"), tD = document.getElementById("tDev");
+  let step = 0, timer = null;
+  const render = () => {
+    const shown = lines.slice(Math.max(0, step - 3), step);
+    cap.innerHTML = shown.length ? shown.map(([w, t]) => `<div><span class="w">${esc(w)}${w === "You" ? "" : " (AI)"}:</span> ${esc(t)}</div>`).join("") : '<div class="w">Press Play sample to hear how a session starts.</div>';
+    const last = shown[shown.length - 1]?.[0];
+    tM.classList.toggle("talk", last === "Maya"); tD.classList.toggle("talk", last === "Dev");
+  };
+  document.getElementById("playLive").addEventListener("click", () => {
+    clearInterval(timer);
+    if (step >= lines.length) step = 0;
+    step++; render();
+    timer = setInterval(() => { if (step >= lines.length) return clearInterval(timer); step++; render(); }, 1800);
+  });
+  document.getElementById("resetLive").addEventListener("click", () => { clearInterval(timer); step = 0; render(); });
+  render();
+
   const steps = (arr) => arr.map(([b, s]) => `<li><div><b>${b}</b><span>${s}</span></div></li>`).join("");
   document.getElementById("before").innerHTML = steps([
     ["Pick your role", "Backend, frontend, ML, hardware or mechanical."],
@@ -314,10 +523,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const plans = [
     {n: "Free", price: "Free", sub: "Start today", cls: "", c: "#0a0a0a",
-     items: ["Daily Torque puzzle", "Daily interview question on Instagram", "Launch news before anyone else"],
-     btn: ["Play Daily Torque", "https://claude.ai/artifact/CsdyNyDZZeV8azMtJjrpsP", "alt"]},
+     items: ["Daily Torque puzzle", "Practice question sets for every company", "Daily interview question on Instagram"],
+     btn: ["Play Daily Torque", "play/", "alt"]},
     {n: "Pro", price: "Coming soon", sub: "Price announced at launch", cls: "pro", c: "#E4572E",
-     items: ["Unlimited voice mock interviews", "Scored reports and saved transcripts", "Drills for your weakest spots"],
+     items: ["Voice mock interviews with scored reports", "Real interview mode with two AI interviewers", "Saved transcripts and drills"],
      btn: ["Get early access", "#early", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
