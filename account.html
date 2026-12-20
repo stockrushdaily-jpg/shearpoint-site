@@ -50,8 +50,8 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     <button class="btn alt" type="button" id="signout">Sign out</button>
   </div>
 </main>
-<script src="site-config.js?v=20261220g"></script>
-<script src="auth.js?v=20261220g"></script>
+<script src="site-config.js?v=20261220h"></script>
+<script src="auth.js?v=20261220h"></script>
 <script>
 {
   const $ = id => document.getElementById(id), A = window.SPAuth;
@@ -63,6 +63,7 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     $("who").textContent = s.user.email;
     const u = await A.usage();
     if (!u || u.error) { $("plan").textContent = "We couldn't load your plan just now."; return; }
+    if (u.accounts === false) { $("plan").textContent = "Free plan"; $("iTxt").textContent = "Limits start soon"; $("aTxt").textContent = "Limits start soon"; return; }
     $("plan").textContent = u.plan === "pro" ? "Pro plan" : "Free plan";
     $("iTxt").textContent = `${u.used} of ${u.limit} used${u.plan === "pro" ? " this month" : ""}`;
     $("iBar").style.width = Math.min(100, Math.round(u.used / Math.max(1, u.limit) * 100)) + "%";
