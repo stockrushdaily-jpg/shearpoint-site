@@ -1015,5 +1015,243 @@ window.SP_PROFILES = {
    "src": "New grad reports describe a similar mix.",
    "pres": false
   }
+ },
+ "Jacobs": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": true,
+  "t": "Personality and fit|Engineering basics|Teamwork",
+  "n": "Mostly about personality and fit in a relaxed panel, though some teams ask a lot of technical questions and run long. Prepare both.",
+  "src": "Only a few candidate reports (3 engineering intern reports on Glassdoor) describe approachable interviews focused on personality, with one team asking many technical questions for about an hour.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Full time reports describe a team interview mixing behavioral and technical questions.",
+   "pres": false
+  }
+ },
+ "The Boring Company": {
+  "f": "tech",
+  "d": 45,
+  "p": false,
+  "t": "Beam bending|Gears and torque|Thermal expansion",
+  "n": "Mechanical fundamentals and project work: beam stresses under load, gear ratios with speed and torque, thermal expansion of different metals, load sharing in composite parts. A short intro, then mostly technical.",
+  "src": "Only a few candidate reports (6 mechanical intern reports on Glassdoor) describe two rounds focused on mechanical fundamentals like beam bending and on past projects, after a short intro.",
+  "ng": {
+   "f": "tech",
+   "d": 45,
+   "src": "Full time reports describe similar fundamentals with project deep dives.",
+   "pres": false
+  }
+ },
+ "Adobe": {
+  "f": "mixed",
+  "d": 45,
+  "p": true,
+  "t": "Coding|Personal projects|Use of AI",
+  "n": "After a coding test, one coding interview at about a medium level, then a behavioral panel with two engineers about personal projects and how you use AI tools.",
+  "src": "Candidate reports (31 software intern reports on Glassdoor) describe a coding test, one technical interview and a behavioral panel interview.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports describe more coding rounds.",
+   "pres": false
+  }
+ },
+ "Eaton": {
+  "f": "beh-lean",
+  "d": 30,
+  "p": false,
+  "t": "Resume projects|Domain questions|Behavioral",
+  "n": "A short HR screen, then a 30 minute interview with a hiring manager or senior engineers, mostly behavioral with domain and resume questions; software roles add data structure problems.",
+  "src": "Candidate reports (68 intern reports on Glassdoor) describe a short HR screen and a 30 minute interview, mostly behavioral with resume and domain questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Leadership program reports add some technical questions.",
+   "pres": false
+  }
+ },
+ "Bosch": {
+  "f": "beh-lean",
+  "d": 45,
+  "p": true,
+  "t": "Interests|Past experience|Role specific work",
+  "n": "One main round with a couple of team members: mostly behavioral about interests and past work, with some discussion of past technical work related to the role.",
+  "src": "Candidate reports (50 intern reports on Glassdoor) describe an HR screen and one main team interview, mostly behavioral with discussion of past work.",
+  "ng": {
+   "f": "mixed",
+   "d": 45,
+   "src": "New grad reports add more technical questions.",
+   "pres": false
+  }
+ },
+ "Synopsys": {
+  "f": "tech",
+  "d": 45,
+  "p": false,
+  "t": "C and C++|Linux|Digital logic",
+  "n": "A non technical first round, then a technical round deep into projects: C and C++, data structures, Linux commands and digital logic for chip roles.",
+  "src": "Candidate reports (61 intern reports on Glassdoor) describe an HR screen with some resume questions, then a technical round on projects, C and C++, Linux and digital logic.",
+  "ng": {
+   "f": "tech",
+   "d": 60,
+   "src": "New grad reports describe several technical rounds.",
+   "pres": false
+  }
+ },
+ "Relativity Space": {
+  "f": "mixed",
+  "d": 30,
+  "p": false,
+  "t": "Team specific engineering|Behavioral|Problem walkthrough",
+  "n": "Two short calls, one with an engineer and one with the manager: a couple of behavioral questions and focused technical questions on the kind of engineering the team does. Ask for specifics and draw things out.",
+  "src": "Only a few candidate reports (6 intern reports on Glassdoor) describe a 30 minute call with an engineer and a 30 minute call with the manager, mixing behavioral questions with team specific technical ones.",
+  "ng": {
+   "f": "tech",
+   "d": 45,
+   "src": "Full time reports describe more technical rounds.",
+   "pres": false
+  }
+ },
+ "Palantir": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Coding|Breaking down a problem|Learning a new system",
+  "n": "After a recruiter chat about genuine interest, a coding interview, then a round on breaking down an open ended problem and learning something new on the spot, plus discussion of a past project.",
+  "src": "Candidate reports (42 software intern reports on Glassdoor) describe a recruiter screen, a coding test, a 45 minute coding interview, then problem breakdown and learning rounds.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe the same coding plus problem breakdown rounds.",
+   "pres": false
+  }
+ },
+ "Lam Research": {
+  "f": "beh",
+  "d": 45,
+  "p": false,
+  "t": "Internship project|Your experience|Questions for them",
+  "n": "Conversational, often an hour with the hiring manager: company overview, the internship project, your experience, then your questions. Little technical testing.",
+  "src": "Candidate reports (13 intern reports on Glassdoor) describe one conversational interview with the hiring manager about the project and your experience.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Full time reports add technical questions on the role.",
+   "pres": false
+  }
+ },
+ "Waymo": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Coding|Machine learning|Projects",
+  "n": "A coding test, then rounds mixing coding with machine learning or role questions, and discussion of your projects and skills.",
+  "src": "Only a few candidate reports (5 intern reports on Glassdoor) describe a coding test and up to three rounds mixing coding, machine learning and project questions.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "Full time reports describe several coding and design rounds.",
+   "pres": false
+  }
+ },
+ "Stripe": {
+  "f": "code",
+  "d": 45,
+  "p": false,
+  "t": "Parsing data|Hash maps|Multi part practical coding",
+  "n": "Practical coding, not puzzle style: a multi part problem like parsing a data format with hash maps, building on each part. Some rounds allow AI help or ask you to integrate with an existing system.",
+  "src": "Candidate reports (34 software intern reports on Glassdoor) describe an online test and 45 minute practical coding rounds, often parsing data, with an integration round.",
+  "ng": {
+   "f": "code",
+   "d": 60,
+   "src": "New grad reports describe the same practical coding plus integration and bug fixing rounds.",
+   "pres": false
+  }
+ },
+ "Cadence": {
+  "f": "tech",
+  "d": 30,
+  "p": false,
+  "t": "Digital electronics|Timing analysis|Object oriented design",
+  "n": "Mostly technical: digital electronics and timing for chip roles, or core programming and object oriented design for software roles. Some teams ask for a 10 minute project presentation.",
+  "src": "Candidate reports (65 intern reports on Glassdoor) describe a short screen and one or two technical interviews on digital design or programming, sometimes with a short presentation.",
+  "ng": {
+   "f": "tech",
+   "d": 45,
+   "src": "New grad reports describe two technical rounds and an HR chat.",
+   "pres": false
+  }
+ },
+ "Johnson Controls": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Who you are|What you would contribute|Teamwork",
+  "n": "Friendly and behavioral: who you are, what you could contribute, teamwork. A recruiter round then a hiring manager round.",
+  "src": "Candidate reports (28 intern reports on Glassdoor) describe a recruiter call and a hiring manager interview, both mostly behavioral.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Graduate program reports add some technical questions.",
+   "pres": false
+  }
+ },
+ "GE Vernova": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Leadership|Teamwork|Interest in energy",
+  "n": "Mostly behavioral: leadership, working in a team, spotting and reducing failures, what you know about the business (wind, gas, grid) and your studies.",
+  "src": "Only a few candidate reports (8 engineering intern reports on Glassdoor) describe a manager interview that is mostly behavioral with questions about the business and your studies.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Edison program reports add technical questions.",
+   "pres": false
+  }
+ },
+ "Marvell": {
+  "f": "mixed",
+  "d": 45,
+  "p": false,
+  "t": "Resume and internships|Digital logic|Computer architecture",
+  "n": "A first round on your resume and past internships, then a technical round on digital logic, computer architecture or the team's specialty.",
+  "src": "Candidate reports (20 intern reports on Glassdoor) describe two rounds: one on background and resume, then a very technical round on digital logic and architecture.",
+  "ng": {
+   "f": "tech",
+   "d": 45,
+   "src": "Full time reports describe several technical rounds.",
+   "pres": false
+  }
+ },
+ "Oracle": {
+  "f": "mixed",
+  "d": 60,
+  "p": false,
+  "t": "Projects walkthrough|Coding|Resume",
+  "n": "A behavioral round walking through your projects, then live coding at an easy to medium level, sometimes with an architect discussing your resume.",
+  "src": "Candidate reports (41 software intern reports on Glassdoor) describe a phone screen, then rounds mixing behavioral project walkthroughs with live coding.",
+  "ng": {
+   "f": "mixed",
+   "d": 60,
+   "src": "New grad reports describe a similar mix over a Superday.",
+   "pres": false
+  }
+ },
+ "Corning": {
+  "f": "beh",
+  "d": 30,
+  "p": false,
+  "t": "Resume walkthrough|Past internships|Why Corning",
+  "n": "Relaxed and behavioral: walk through your resume, projects and past internships, and why Corning.",
+  "src": "Candidate reports (29 intern reports on Glassdoor) describe a phone interview and one or two video calls with the department, walking through the resume with behavioral questions.",
+  "ng": {
+   "f": "beh-lean",
+   "d": 45,
+   "src": "Rotation program reports add some technical questions.",
+   "pres": false
+  }
  }
 };
