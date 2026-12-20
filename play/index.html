@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Torque · Shearpoint</title>
+<meta name="description" content="Daily Torque is a free daily word game for engineers by Shearpoint. Five quick engineering prompts a day. The more unique your answer, the deeper you dig.">
+<meta property="og:title" content="Daily Torque · a daily word game for engineers">
+<meta property="og:description" content="Five quick engineering prompts a day. The more unique your answer, the deeper you dig.">
+<link rel="icon" href="shearpoint-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0c);--ink:light-dark(#0a0a0a,#f5f5f5);--soft:light-dark(#5c5c63,#a8a8b0);--line:light-dark(#e8e8e6,#27272a);--tint:light-dark(#f5f5f4,#18181a);--card:light-dark(#ffffff,#141416);--acc:#E4572E;--acc-ink:light-dark(#c2401b,#ff8f6b);--acc-soft:light-dark(#fdece6,#2b1710)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em;font-weight:800}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+header.band{padding-block:14px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-weight:800;font-size:19px;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand small{font:500 14px Inter,sans-serif;color:var(--soft)}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--tint);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.chip b{color:var(--acc)}
+.hero h1{font-size:clamp(34px,5.6vw,58px);max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--soft);margin-top:14px;max-width:58ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px;padding:0;list-style:none}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{background:var(--tint);border-radius:18px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.steps b.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:Manrope,sans-serif;font-size:15px}
+.steps strong{display:block;font-weight:700}
+.steps span{font-size:15px;color:var(--soft)}
+.game{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,.85fr);gap:clamp(14px,3vw,30px);align-items:start}
+@media(max-width:900px){.game{grid-template-columns:48px minmax(0,1fr)}.side{grid-column:1/-1}}
+.shaft{position:relative;height:clamp(380px,56vh,540px);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shaft div{flex:1}
+.drill{position:absolute;left:50%;transform:translate(-50%,-100%);top:9%;width:36px;transition:top .8s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.drill{transition:none}html{scroll-behavior:auto}}
+.depth{font-family:Manrope,sans-serif;font-weight:800;text-align:center;margin-top:8px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3.5vw,30px)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:600;color:var(--soft);font-size:14px;flex-wrap:wrap;align-items:center}
+.dots{display:flex;gap:6px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.prompt{font-size:clamp(28px,4.2vw,40px);margin:16px 0 8px}
+.sub{color:var(--soft);margin-bottom:16px}
+.timer{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.timer b{display:block;height:100%;background:var(--acc);width:100%}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=number]{font:500 18px Inter,sans-serif;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--tint);color:var(--ink)}
+input[type=text]{flex:1 1 220px}
+input:focus{outline:none;border-color:var(--ink)}
+.btn{min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+input:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{min-height:24px;margin-top:10px;font-weight:600;color:var(--soft)}
+.reveal{display:grid;gap:8px}
+.big{font-family:Manrope,sans-serif;font-size:clamp(22px,3vw,28px);font-weight:800}
+.tier{display:inline-block;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px;vertical-align:middle}
+.note{color:var(--soft);font-size:15px}
+.tiers{display:grid;gap:9px;margin:12px 0 0;padding:0;list-style:none}
+.tiers li{display:flex;align-items:center;gap:10px;font-size:15px}
+.tiers li i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid var(--line)}
+.tiers li span{margin-left:auto;color:var(--soft)}
+.side h2{font-size:clamp(21px,2.6vw,25px);margin-bottom:4px}
+.side .card{margin-bottom:14px}
+.small{font-size:14px;color:var(--soft)}
+.res{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.res li em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--soft)}
+.rank{font-family:Manrope,sans-serif;font-size:clamp(24px,3.2vw,32px);font-weight:800;color:var(--acc)}
+.card-img{display:block;width:100%;max-width:340px;border-radius:14px;border:1px solid var(--line);margin:14px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat b{display:block;font-family:Manrope,sans-serif;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+footer.band{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+@media(max-width:700px){.kit{grid-template-columns:minmax(0,1fr)}}
+.kit figure{margin:0}
+.kit img{width:100%;border-radius:14px;border:1px solid var(--line)}
+#dayPick{width:120px;min-height:44px;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a class="brand" href="../"><img src="shearpoint-mark.svg" alt="">Daily Torque <small>by Shearpoint</small></a>
+  <div class="chips"><span class="chip" id="chipDay">Dig #1</span><span class="chip">Streak <b id="chipStreak">0</b></span></div>
+</div></header>
+
+<section class="band hero" id="heroBand"><div class="wrap">
+  <h1>The daily word game for people who think like <em>engineers</em>.</h1>
+  <p class="lead">Five quick engineering prompts a day. Anyone into tech can answer. The best players think of answers nobody else does.</p>
+  <ol class="steps">
+    <li><b class="n">1</b><div><strong>5 prompts, 20 seconds each</strong><span>Like "Name a programming language". Type any answer. Typos get fixed.</span></div></li>
+    <li><b class="n">2</b><div><strong>Unique answers dig deeper</strong><span>Python stays near the surface. An answer almost nobody gives breaks through to the core.</span></div></li>
+    <li><b class="n">3</b><div><strong>See where you rank</strong><span>Compare your depth with everyone who played today, then post your card.</span></div></li>
+  </ol>
+</div></section>
+
+<main id="play" class="band" style="padding-top:0"><div class="wrap game">
+  <div>
+    <div class="shaft" id="shaft"></div>
+    <div class="depth" id="depth">0 m</div>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <div class="meta"><span id="dateLine">Today</span><span class="dots" id="dots"></span></div>
+    <div id="startBox">
+      <h2 class="prompt">Ready to dig?</h2>
+      <p class="sub">5 prompts. The timer starts when you press start. Free, no sign-up.</p>
+      <button class="btn acc" id="start" type="button">Start today's dig</button>
+    </div>
+    <div id="ask" hidden>
+      <h2 class="prompt" id="prompt">Loading…</h2>
+      <p class="sub">Any answer counts. The more unique, the deeper you go.</p>
+      <div class="timer"><b id="bar"></b></div>
+      <form id="form" autocomplete="off">
+        <input type="text" id="answer" placeholder="Type your answer" aria-label="Your answer" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn acc" type="submit">Drill</button>
+        <button class="btn" type="button" id="skip">Skip</button>
+      </form>
+      <p class="msg" id="msg"></p>
+    </div>
+    <div class="reveal" id="reveal" hidden>
+      <p class="big" id="revTier"></p>
+      <p class="note" id="revFix"></p>
+      <p class="note" id="revCommon"></p>
+      <p class="note" id="revDeep"></p>
+      <div class="row"><button class="btn dark" id="next" type="button">Next prompt</button></div>
+    </div>
+    <div id="doneBox" hidden>
+      <h2 class="prompt">Today's dig is done.</h2>
+      <p class="sub">Five new prompts unlock at midnight. Next dig in <b id="countdown">--:--:--</b>.</p>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="pre">
+      <h2>The layers</h2>
+      <ul class="tiers" id="tierList"></ul>
+      <p class="small" style="margin-top:12px" id="rarityNote">How rare an answer is starts as our estimate.</p>
+    </div>
+    <div class="card" id="result" hidden>
+      <h2 id="resTitle">You drilled 0 m</h2>
+      <p class="rank" id="rankLine"></p>
+      <p class="small" id="rankNote"></p>
+      <ul class="res" id="resList"></ul>
+      <img class="card-img" id="cardImg" alt="Your Daily Torque score card">
+      <div class="row">
+        <button class="btn acc" id="shareBtn" type="button" hidden>Share card</button>
+        <a class="btn dark" id="saveBtn" download="daily-torque.png" href="#">Save card</a>
+        <button class="btn" id="copyBtn" type="button">Copy result</button>
+      </div>
+      <p class="small" id="copyNote" style="margin-top:8px"></p>
+    </div>
+    <div class="card stats">
+      <div class="stat"><b id="stPlayed">0</b><span>digs</span></div>
+      <div class="stat"><b id="stBest">0 m</b><span>best</span></div>
+      <div class="stat"><b id="stAvg">0 m</b><span>average</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>streak</span></div>
+    </div>
+    <p class="small" id="shareNote" hidden>Your answers and depth are saved without your name so everyone can see how rare each answer is.</p>
+  </aside>
+</div></main>
+
+<section id="creator" class="band" hidden><div class="wrap">
+  <h2>Creator kit</h2>
+  <p style="margin-top:8px">Cards for each day's posts: the prompts in the morning, the answers at night. Sized 1080 by 1920 for Reels and Stories.</p>
+  <div class="row">
+    <label for="dayPick"><b>Dig number</b></label>
+    <input id="dayPick" type="number" min="1" step="1">
+    <button class="btn" id="todayBtn" type="button">Today</button>
+  </div>
+  <div class="kit">
+    <figure><img id="qCard" alt="Prompts card"><div class="row"><a class="btn acc" id="saveQ" download="prompts.png" href="#">Save prompts card</a></div></figure>
+    <figure><img id="aCard" alt="Answers card"><div class="row"><a class="btn acc" id="saveA" download="answers.png" href="#">Save answers card</a></div></figure>
+  </div>
+  <h3 style="margin-top:24px">Coming up</h3>
+  <ol id="upnext"></ol>
+  <p class="small">This view shows answers. It isn't linked from the game, but anyone with the address can open it.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Daily Torque by <a href="../">Shearpoint</a></span>
+  <a href="https://www.instagram.com/shearpoint.ai/">Instagram</a>
+  <a href="#">Play</a>
+</div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+/* Each prompt: answers ordered from most common to rarest. "/" separates spellings of one answer. */
+const P=[
+["Name a programming language","python|javascript/js|java|c++/cpp|c|c#/csharp/c sharp|sql|php|swift|ruby|go/golang|typescript/ts|kotlin|rust|r|matlab|perl|scala|dart|lua|assembly/asm|haskell|bash/shell|objective c/objc|visual basic/vb|fortran|cobol|julia|elixir|erlang|lisp|clojure|f#/fsharp|pascal|prolog|scratch|ocaml|zig|nim|groovy|racket|smalltalk|brainfuck|ada|apl|forth|verilog|vhdl|solidity|elm"],
+["Name a social media app","instagram/insta/ig|tiktok|facebook/fb|youtube|twitter/x|snapchat|whatsapp|reddit|linkedin|pinterest|threads|discord|telegram|twitch|bereal|tumblr|wechat|kakaotalk/kakao|line|weibo|quora|vk|mastodon|bluesky|clubhouse|vine|myspace|flickr|behance|dribbble|strava|letterboxd|goodreads|rednote/xiaohongshu|douyin|nextdoor|signal|viber"],
+["Name something with a battery","phone/smartphone/cellphone|laptop|remote/tv remote|electric car/car/ev|watch/smartwatch|flashlight/torch|tablet/ipad|headphones/earbuds/airpods|camera|controller/game controller|electric toothbrush/toothbrush|clock|drone|calculator|smoke detector/smoke alarm|ebike/e bike|scooter|vape|hearing aid|pacemaker|toy|keyboard|mouse|power bank|kindle/ereader/e reader|robot vacuum/roomba|drill|thermometer|doorbell|car key/key fob|satellite|wheelchair|insulin pump|defibrillator|metal detector|walkie talkie|digital scale"],
+["Name something with a motor","car|fan|blender|drill|washing machine|drone|robot vacuum/roomba|hair dryer|electric toothbrush|lawn mower|fridge/refrigerator|elevator|boat|motorcycle|scooter|vacuum cleaner/vacuum|dishwasher|printer|garage door|escalator|treadmill|ceiling fan|mixer|air conditioner|microwave|hard drive|cd player|electric razor|chainsaw|wheelchair|robot|3d printer|cnc machine|conveyor belt|crane|pump|clock|toy car|camera lens|massage gun|ceiling hoist|disk drive|telescope mount|stepper motor"],
+["Name a tool in a toolbox","hammer|screwdriver|wrench/spanner|pliers|tape measure/measuring tape|drill|saw|level/spirit level|allen key/hex key|utility knife/box cutter|ratchet/socket wrench|chisel|file|clamp|crowbar/pry bar|vise grips/locking pliers|wire cutters|wire stripper|stud finder|multimeter|soldering iron|mallet|awl|hacksaw|try square/square|putty knife|torque wrench|caulking gun|tin snips|rivet gun|hand plane/plane|multitool|nail set|center punch|feeler gauge|calipers|bolt cutters|pipe wrench|deburring tool"],
+["Name an element on the periodic table","oxygen|hydrogen|carbon|gold|iron|helium|nitrogen|silver|copper|sodium|chlorine|calcium|aluminum/aluminium|potassium|lithium|uranium|neon|zinc|lead|mercury|magnesium|silicon|platinum|sulfur/sulphur|titanium|phosphorus|nickel|plutonium|iodine|fluorine|argon|tin|cobalt|radium|chromium|tungsten|boron|manganese|krypton|xenon|radon|beryllium|cesium/caesium|barium|arsenic|bismuth|palladium|strontium|selenium|cadmium|vanadium|zirconium|osmium|iridium|gallium|germanium|francium|antimony|polonium|thorium|molybdenum|rubidium|tellurium|bromine|indium|scandium|neodymium|americium|einsteinium|curium|technetium|tantalum|niobium|rhodium|ruthenium|hafnium|rhenium|thallium|yttrium|lanthanum|cerium|europium|gadolinium|promethium|samarium|terbium|dysprosium|holmium|erbium|thulium|ytterbium|lutetium|praseodymium|actinium|protactinium|neptunium|berkelium|californium|fermium|mendelevium|nobelium|lawrencium|astatine|rutherfordium|dubnium|seaborgium|bohrium|hassium|meitnerium|darmstadtium|roentgenium|copernicium|nihonium|flerovium|moscovium|livermorium|tennessine|oganesson"],
+["Name a video game console","playstation/ps5/ps4/ps|xbox|nintendo switch/switch|wii|game boy/gameboy|nintendo ds/ds|nes|playstation 2/ps2|snes/super nintendo|nintendo 64/n64|gamecube|psp|3ds|xbox 360|steam deck|sega genesis/mega drive|game boy advance/gba|dreamcast|atari 2600/atari|wii u|ps vita/vita|sega saturn|game gear|virtual boy|neo geo|turbografx/pc engine|ouya|n gage|3do|atari jaguar/jaguar|colecovision|intellivision|wonderswan|magnavox odyssey/odyssey|playdate"],
+["Name a tech company","apple|google|microsoft|amazon|samsung|meta/facebook|tesla|netflix|nvidia|intel|ibm|sony|openai|spacex|oracle|adobe|uber|airbnb|spotify|lg|huawei|xiaomi|dell|hp|cisco|amd|qualcomm|salesforce|bytedance/tiktok|alibaba|tencent|anthropic|baidu|paypal|stripe|shopify|zoom|slack|dropbox|lenovo|asus|acer|sk hynix|tsmc|asml|naver|palantir|red hat|sap|atlassian|canva|figma|github|arm|logitech|razer"],
+["Name a unit of measurement","meter/metre|inch|kilogram/kg|foot/feet|mile|gram|liter/litre|second|pound|centimeter/centimetre/cm|kilometer/kilometre/km|celsius|fahrenheit|ounce|yard|gallon|volt|watt|newton|joule|ampere/amp|ohm|kelvin|hertz|pascal|calorie|mole|byte|bit|horsepower|acre|hectare|light year|decibel|knot|candela|tesla|coulomb|lumen|tonne/ton|stone|teaspoon|pint|carat|angstrom|nautical mile|psi|farad|henry|weber|becquerel|sievert|lux|radian|fathom|furlong|parsec|erg|dyne|cubit|barn|smoot"],
+["Name a computer part","cpu/processor|gpu/graphics card|ram/memory|motherboard|hard drive/hdd|ssd|keyboard|mouse|monitor/screen|power supply/psu|fan|case|heatsink/heat sink|cooler|usb port|battery|webcam|speaker|network card|thermal paste|sound card|dvd drive/optical drive|chipset|cache|capacitor|transistor|nvme|cmos battery|pcie slot|vrm|sata cable|bios|trackpad/touchpad|northbridge|southbridge"],
+["Name a key on a keyboard","enter|space/spacebar|shift|backspace|escape/esc|tab|control/ctrl|alt|delete/del|caps lock|windows key/windows|command/cmd|arrow key/arrow|fn/function|f1|home|end|page up|page down|insert|print screen|num lock|option|scroll lock|pause|f12|return|menu key|sysrq"],
+["Name a file extension","pdf|jpg/jpeg|png|txt|docx/doc|mp3|mp4|exe|zip|html|gif|xlsx/xls|pptx/ppt|csv|py|js|json|css|mov|wav|java|cpp|svg|apk|iso|dmg|rar|psd|md|xml|sql|sh|bat|rb|go|rs|ts|tar|gz|heic|webp|avi|mkv|flac|dll|log|ini|yaml/yml|toml|swift|kt|ipynb|epub|tiff|bmp|ttf|stl|obj"],
+["Name a word that rhymes with code","road|load|mode|node|toad|owed|rode|showed|glowed|flowed|slowed|towed|mowed|strode|bode|goad|explode|episode|abode|erode|decode|encode|download|upload|overload|payload|corrode|implode|commode|anode|cathode|diode|geode|lode|ode|woad|rowed|stowed|bestowed|overflowed|unicode|zip code"],
+["Name a way to make electricity","solar|wind|hydro/hydroelectric/water|nuclear|coal|gas/natural gas|oil|geothermal|biomass|tidal|wave|hydrogen|diesel/generator|biofuel|fusion|steam|ethanol|biogas/methane|wood|thorium|hamster wheel|bicycle/pedal power|ocean thermal|osmotic|piezoelectric|kite power|space solar|static electricity|lemon battery|thermoelectric"],
+["Name a famous engineer","elon musk/musk|nikola tesla/tesla|thomas edison/edison|leonardo da vinci/da vinci/leonardo|wright brothers|henry ford/ford|james watt/watt|gustave eiffel/eiffel|steve wozniak/wozniak/woz|isambard kingdom brunel/brunel|archimedes|margaret hamilton|wernher von braun/von braun|george stephenson/stephenson|karl benz/benz|rudolf diesel/diesel|ferdinand porsche/porsche|soichiro honda|hedy lamarr|john roebling/roebling|emily roebling|robert noyce/noyce|jack kilby/kilby|gordon moore|claude shannon/shannon|kalpana chawla|frank whittle/whittle|igor sikorsky/sikorsky|kelly johnson|burt rutan|mary jackson|lillian gilbreth|fazlur khan|joseph strauss|othmar ammann|thomas telford/telford|john smeaton/smeaton|hero of alexandria|imhotep"],
+["Name a famous computer scientist or programmer","alan turing/turing|ada lovelace/lovelace|bill gates/gates|linus torvalds/torvalds/linus|steve jobs/jobs|mark zuckerberg/zuckerberg|tim berners lee/berners lee|grace hopper/hopper|steve wozniak/wozniak|dennis ritchie/ritchie|john von neumann/von neumann|larry page|sergey brin|donald knuth/knuth|guido van rossum|ken thompson|bjarne stroustrup/stroustrup|james gosling/gosling|margaret hamilton|edsger dijkstra/dijkstra|claude shannon/shannon|john carmack/carmack|richard stallman/stallman|geoffrey hinton/hinton|yann lecun/lecun|andrew ng|fei fei li|charles babbage/babbage|vint cerf|brendan eich|john mccarthy|alan kay|barbara liskov/liskov|tony hoare/hoare|niklaus wirth/wirth|john backus/backus|frances allen|radia perlman|leslie lamport/lamport|fabrice bellard"],
+["Name a rocket","saturn v/saturn 5|falcon 9|starship|falcon heavy|space shuttle|soyuz|sls/space launch system|atlas v/atlas|delta iv/delta|ariane 5/ariane 6/ariane|new glenn|electron|long march|vulcan|nuri|h3|h2a|pslv|gslv|titan|v2|proton|angara|antares|vega|redstone|n1|energia|minotaur|pegasus|juno|vanguard|kuaizhou|zhuque 2|terran|naro"],
+["Name a spacecraft or space mission","apollo 11/apollo|space station/iss|hubble|voyager|james webb/jwst|space shuttle|curiosity|perseverance|sputnik|dragon/crew dragon|artemis|new horizons|cassini|juno|mir|skylab|pioneer|orion|gemini|vostok|kepler|spirit|opportunity|ingenuity|rosetta|parker solar probe|osiris rex|hayabusa|chang e|tiangong|danuri|galileo|viking|mariner|chandra|sojourner|philae|messenger|dawn|ulysses|magellan|luna 9|venera|beresheet|chandrayaan|mangalyaan"],
+["Name a data structure","array|linked list|stack|queue|hash map/hash table/hashmap/dictionary/map|tree|graph|binary tree|heap|binary search tree/bst|set|matrix|list|string|vector|tuple|trie|deque|priority queue|red black tree|avl tree|b tree|circular buffer/ring buffer|bloom filter|skip list|segment tree|union find/disjoint set|fenwick tree|suffix tree|suffix array|quadtree|kd tree|rope|splay tree|treap|fibonacci heap|van emde boas tree"],
+["Name a sorting algorithm","bubble sort|quicksort/quick sort|merge sort|insertion sort|selection sort|heap sort|bogo sort/bogosort|radix sort|counting sort|bucket sort|shell sort|timsort/tim sort|cocktail sort/cocktail shaker sort|gnome sort|comb sort|introsort|odd even sort|pancake sort|sleep sort|stooge sort|bitonic sort|cycle sort|tree sort|patience sort|strand sort|smoothsort|block sort|library sort|bead sort|spaghetti sort"],
+["Name a famous algorithm","binary search|dijkstra|breadth first search/bfs|depth first search/dfs|a star/astar|pagerank|rsa|gradient descent|backpropagation|k means|fft/fast fourier transform|minimax|kruskal|prim|bellman ford|floyd warshall|huffman coding/huffman|sha 256/sha|md5|dynamic programming|knapsack|topological sort|kmp/knuth morris pratt|rabin karp|lz77|viterbi|simplex|euclidean algorithm|sieve of eratosthenes|monte carlo|newton raphson|kalman filter|union find|boyer moore|ford fulkerson|tarjan|aho corasick|reservoir sampling|fisher yates"],
+["Name a building material","concrete|steel|wood/timber|brick|glass|stone|aluminum/aluminium|cement|asphalt|rebar|plastic|sand|gravel|marble|granite|clay|drywall/plasterboard|plywood|copper|bamboo|fiberglass|carbon fiber|iron|tile|mortar|ceramic|insulation|rubber|adobe|cross laminated timber/clt|rammed earth|straw bale|hempcrete|cob|etfe|basalt fiber|ferrocement|aerogel|mycelium|graphene"],
+["Name a type of bridge","suspension|arch|beam|cable stayed|truss|drawbridge|cantilever|footbridge/pedestrian bridge|bascule|floating/pontoon|swing|lift/vertical lift|viaduct|covered bridge|rope bridge|tied arch|box girder|moon bridge|stress ribbon|transporter bridge|rolling bridge|tilt bridge|log bridge|clapper bridge|living root bridge"],
+["Name a famous bridge","golden gate|brooklyn bridge|tower bridge|london bridge|sydney harbour bridge/harbour bridge|rialto|ponte vecchio|charles bridge|bay bridge|banpo bridge|gwangan bridge|verrazzano|akashi kaikyo|millau viaduct|mackinac|forth bridge|chain bridge|bridge of sighs|oresund|tsing ma|seohae bridge|pont du gard|stari most|sunshine skyway|millennium bridge|1915 canakkale|hong kong zhuhai macau|danyang kunshan|quebec bridge|tacoma narrows|confederation bridge|chesapeake bay bridge|sundial bridge|helix bridge|dragon bridge|rolling bridge"],
+["Name a famous skyscraper","burj khalifa|empire state building|one world trade center|shanghai tower|taipei 101|lotte world tower|petronas towers|willis tower/sears tower|chrysler building|the shard/shard|merdeka 118|abraj al bait/clock tower|ping an finance center|gherkin|432 park avenue|flatiron building|transamerica pyramid|marina bay sands|burj al arab|central park tower|jin mao tower|international commerce centre|bank of china tower|shanghai world financial center|john hancock center|lakhta center|guangzhou ctf|turning torso|kingdom centre|jeddah tower|q1|63 building|parc1|cayan tower|absolute towers"],
+["Name a robot, real or from a movie","roomba|r2 d2/r2d2|wall e/walle|terminator|c 3po/c3po|optimus|atlas|baymax|asimo|spot|sophia|bender|robocop|bb 8/bb8|eve|johnny 5|iron giant|tars|hal 9000/hal|data|pepper|nao|aibo|da vinci surgical robot|canadarm|marvin|k 2so/k2so|gort|robby the robot|hubo|unimate|shakey|elektro|curiosity|valkyrie|ameca|digit|k9|huey dewey louie"],
+["Name a chip maker","intel|amd|nvidia|qualcomm|samsung|tsmc|apple|arm|sk hynix|micron|broadcom|texas instruments|mediatek|ibm|globalfoundries|infineon|nxp|stmicroelectronics|analog devices|marvell|microchip|renesas|smic|kioxia|western digital|xilinx|lattice|cerebras|graphcore|groq|tenstorrent|rapidus|ampere|sifive|rockchip|allwinner|nordic semiconductor|cirrus logic|furiosa ai|rebellions"],
+["Name a Linux command","ls|cd|sudo|rm|mkdir|cp|mv|cat|grep|pwd|echo|chmod|touch|top|ssh|ping|man|apt|kill|ps|nano|vim|find|tar|curl|wget|head|tail|less|df|du|whoami|history|clear|exit|chown|sed|awk|ln|uname|htop|xargs|crontab|systemctl|rsync|diff|sort|uniq|wc|tee|dd|lsof|strace|nohup|tmux|jq|netcat/nc|iptables|dmesg|mount|fdisk|cowsay|sl"],
+["Name a git command","commit|push|pull|clone|add|status|merge|branch|checkout|init|log|diff|fetch|rebase|stash|reset|revert|tag|remote|cherry pick|switch|restore|blame|bisect|reflog|show|config|rm|mv|clean|worktree|submodule|gc|shortlog|describe|archive|bundle|notes|filter branch|fsck"],
+["Name a web browser","chrome|safari|firefox|edge|opera|brave|internet explorer/ie|samsung internet|naver whale/whale|arc|vivaldi|duckduckgo|tor|chromium|netscape|uc browser|yandex|opera gx|mosaic|lynx|waterfox|pale moon|librewolf|konqueror|midori|seamonkey|falkon|ladybird|w3m|links"],
+["Name an operating system","windows|macos/mac os/mac|linux|android|ios|ubuntu|chromeos/chrome os|ipados|unix|debian|fedora|arch/arch linux|linux mint/mint|red hat|centos|ms dos/dos|freebsd|harmonyos|kali|watchos|tizen|solaris|gentoo|openbsd|netbsd|slackware|haiku|beos|amigaos|os 2/os2|symbian|blackberry os|palm os|minix|qnx|freertos|fuchsia|nixos|alpine|plan 9|templeos|reactos"],
+["Name a database","mysql|postgresql/postgres|mongodb/mongo|oracle|sqlite|sql server/mssql|redis|firebase|dynamodb|mariadb|cassandra|elasticsearch|supabase|snowflake|bigquery|neo4j|firestore|couchdb|influxdb|cockroachdb|db2|clickhouse|duckdb|couchbase|hbase|timescaledb|memcached|microsoft access/access|teradata|spanner|scylladb|rocksdb|leveldb|arangodb|realm|etcd|foundationdb|faunadb|tigerbeetle"],
+["Name a JavaScript framework or library","react|node/nodejs/node js|angular|vue|jquery|next/nextjs/next js|express|svelte|react native|nuxt|three/threejs/three js|d3|electron|nest/nestjs|gatsby|tailwind|remix|astro|ember|backbone|deno|bun|solid/solidjs|preact|alpine|lit|htmx|qwik|ionic|meteor|knockout|polymer|mithril|aurelia|dojo"],
+["Name a cloud provider","aws/amazon web services|azure/microsoft azure|google cloud/gcp|oracle cloud|ibm cloud|alibaba cloud|digitalocean|cloudflare|vercel|heroku|netlify|firebase|naver cloud|linode/akamai|supabase|render|railway|fly io/fly|hetzner|ovh|vultr|tencent cloud|kt cloud|backblaze|scaleway|rackspace"],
+["Name an HTTP status code","404|200|500|403|401|301|400|502|503|302|201|418|429|204|304|504|405|409|422|100|307|308|202|410|451|413|415|101|206|102|226|511|508|426|103"],
+["Name a network protocol","http|https|tcp|ip|wifi/wi fi|bluetooth|udp|ftp|ssh|dns|smtp|dhcp|tls/ssl|imap|pop3|ethernet|websocket|icmp|arp|bgp|telnet|snmp|ntp|sftp|rdp|mqtt|quic|ipv6|nfc|zigbee|ospf|ldap|sip|rtp|smb|nfs|ipsec|ppp|lora|modbus|can bus|stp|coap|gre"],
+["Name a type of engine","electric|gasoline/petrol|diesel|jet|v8|steam|rocket|hybrid|v6|turbine/gas turbine|v12|turbofan|rotary/wankel|two stroke|four stroke|inline four|boxer|turboprop|w16|hydrogen|radial|ramjet|scramjet|ion|stirling|pulsejet|nuclear|flathead|hit and miss|aerospike"],
+["Name an electronic component","resistor|capacitor|transistor|led|diode|battery|switch|chip/ic/integrated circuit|inductor|relay|fuse|potentiometer|transformer|microcontroller|speaker|motor|buzzer|crystal oscillator|thermistor|photoresistor/ldr|mosfet|op amp|zener diode|voltage regulator|optocoupler|thyristor/scr|triac|varistor|hall sensor|piezo|solenoid|memristor|varactor|tunnel diode|vacuum tube"],
+["Name a sensor","temperature sensor/thermometer|camera|gps|accelerometer|microphone|gyroscope|motion sensor/pir|light sensor|fingerprint|touch|pressure|proximity|humidity|infrared|ultrasonic|lidar|radar|smoke|gas|magnetometer/compass|barometer|heart rate|strain gauge|thermocouple|hall effect|encoder|load cell|sonar|geiger counter|flow sensor|ph sensor|seismometer|tilt sensor|capacitive sensor|piezo sensor|photodiode|bolometer"],
+["Name a type of engineering","civil|mechanical|electrical|software|chemical|aerospace|computer|biomedical|industrial|environmental|nuclear|structural|robotics|petroleum|materials|mechatronics|marine|mining|agricultural|systems|geotechnical|automotive|acoustic|ocean|textile|naval architecture|fire protection|optical|packaging|sound|transportation|metallurgical|ceramic"],
+["Name a metal or alloy","steel|aluminum/aluminium|copper|iron|gold|titanium|silver|brass|bronze|stainless steel|zinc|nickel|lead|tin|chrome/chromium|tungsten|cast iron|magnesium|platinum|cobalt|solder|pewter|inconel|duralumin|invar|nitinol|monel|hastelloy|nichrome|constantan|babbitt|galinstan|electrum|kovar|alnico|maraging steel|stellite|mumetal|woods metal"],
+["Name a type of gear","spur|helical|bevel|worm|rack and pinion|planetary|sprocket|ratchet|herringbone|internal|crown|hypoid|double helical|miter|epicyclic|cycloidal|harmonic drive/strain wave|face gear|spiral bevel|non circular|magnetic gear|screw gear"],
+["Name a type of wave","sound|light|radio|microwave|ocean/water|x ray|infrared|ultraviolet/uv|gamma|seismic/earthquake|shock wave|electromagnetic|visible light|tsunami|sine|square|ultrasound|longitudinal|transverse|standing wave|gravitational|brain wave|plasma|p wave|s wave|rayleigh|love wave|alfven|kelvin wave|rogue wave"],
+["Name a Python library","numpy|pandas|matplotlib|requests|django|flask|tensorflow|pytorch/torch|scikit learn/sklearn|opencv|beautifulsoup/bs4|seaborn|scipy|fastapi|pygame|keras|selenium|pillow/pil|plotly|streamlit|sqlalchemy|pytest|transformers|tkinter|jupyter|polars|nltk|spacy|celery|pydantic|boto3|click|rich|asyncio|numba|sympy|networkx|dask|tqdm|jax|httpx"],
+["Name something 3D printers print with","plastic|pla|abs|resin|petg|filament|nylon|tpu|metal|wood filament|carbon fiber|concrete|asa|polycarbonate|chocolate|titanium|steel|ceramic|wax|clay|glass|food|pva|hips|peek|sand|bioink|cells|sugar|ice"],
+["Name a smartphone brand","apple/iphone|samsung/galaxy|google/pixel|xiaomi|huawei|oneplus|oppo|vivo|motorola|nokia|sony|lg|asus|realme|honor|nothing|blackberry|htc|zte|fairphone|tecno|infinix|meizu|redmi|poco|alcatel|sharp|kyocera|cat|pantech"],
+["Name a programming keyword","if|else|for|while|return|function|class|def|import|int|true|false|null|var|let|const|print|switch|case|break|continue|try|catch|void|public|private|static|new|this|async|await|elif|lambda|yield|struct|enum|interface|extends|throw|finally|goto|volatile|typedef|unsafe|nonlocal|defer"],
+["Name a port or cable type","usb|usb c|hdmi|ethernet|lightning|aux/headphone jack|vga|displayport|thunderbolt|sd card|power cord|micro usb|sata|rj45|dvi|coaxial|firewire|serial|ps 2|xlr|rca|optical/toslink|magsafe|scart|pcie|gpio|jtag|rj11|db9|thunderbolt 4"],
+["Name an engineering software","excel|matlab|autocad|solidworks|fusion 360|blender|revit|ansys|catia|labview|sketchup|simulink|inventor|creo|kicad|altium|ltspice|comsol|abaqus|rhino|siemens nx/nx|freecad|openfoam|eagle|tinkercad|onshape|etabs|sap2000|staad pro|civil 3d|grasshopper|hfss|spice|qucs|modelica"],
+["Name a unit of digital storage","byte|gigabyte/gb|megabyte/mb|terabyte/tb|kilobyte/kb|bit|petabyte/pb|exabyte|nibble|zettabyte|yottabyte|word|kibibyte|mebibyte|gibibyte|brontobyte|qubit"],
+["Name an error you see while coding","syntax error|null pointer/null pointer exception|404|segmentation fault/segfault|stack overflow|undefined|type error|index out of range|infinite loop|memory leak|merge conflict|timeout|division by zero|nan|key error|indentation error|out of memory|race condition|deadlock|cors error/cors|import error|off by one|buffer overflow|permission denied|dependency hell|bus error|heisenbug|kernel panic|blue screen of death/bsod"],
+["Name a code editor or IDE","vs code/vscode/visual studio code|vim|notepad|intellij|visual studio|eclipse|sublime text/sublime|pycharm|notepad++|xcode|android studio|cursor|emacs|nano|atom|jupyter|neovim|webstorm|netbeans|replit|brackets|zed|rider|clion|goland|kate|gedit|textmate|bbedit|helix|micro|acme|ed"],
+["Name a game engine","unity|unreal/unreal engine|godot|roblox studio|gamemaker|cryengine|source|frostbite|rpg maker|construct|id tech|cocos2d|phaser|defold|ren py|re engine|decima|anvil|creation engine|snowdrop|luminous|fox engine|bevy|love2d|pico 8"],
+["Name a type of plastic","pvc|polyethylene|pet|abs|nylon|polystyrene/styrofoam|polypropylene|acrylic/plexiglass/pmma|polycarbonate|teflon/ptfe|hdpe|ldpe|silicone|polyurethane|epoxy|bakelite|kevlar|pla|delrin/pom/acetal|mylar|peek|uhmwpe|melamine|celluloid|ultem"],
+["Name a measuring instrument","ruler|thermometer|scale|tape measure|stopwatch|multimeter|caliper|protractor|barometer|compass|speedometer|voltmeter|ammeter|oscilloscope|micrometer|level|anemometer|hygrometer|odometer|seismograph|tachometer|theodolite|sextant|manometer|spectrometer|geiger counter|ph meter|dial indicator|pyrometer|galvanometer|interferometer|planimeter"]
+];
+
+const TIERS=[{n:"Topsoil",p:10,c:"#e7e5e4",t:"#0a0a0a"},{n:"Clay",p:25,c:"#b8b3ae",t:"#0a0a0a"},{n:"Bedrock",p:50,c:"#6b6661",t:"#ffffff"},{n:"Crystal",p:75,c:"#26231f",t:"#ffffff"},{n:"Core",p:100,c:"#E4572E",t:"#ffffff"}];
+const DUST={n:"Dust",p:2,c:"#f5f5f4",t:"#5c5c63"};
+const tierObj=t=>t>=0?TIERS[t]:t===-2?DUST:null;
+const ptsOf=a=>{const t=a&&tierObj(a.t);return t?t.p*2:0;};
+const SQ=["⬜","🟫","⬛","💎","🟧"];
+const ACC="#E4572E",WHITE="#ffffff",INK="#0a0a0a";
+const PER=5,SECS=20,MAXM=PER*100*2,MIN_CROWD=10;
+const EPOCH=Date.UTC(2026,11,20);
+const KEY="dailytorque:v2";
+const $=id=>document.getElementById(id);
+const STOP=new Set(["name","famous","type","something","with","from","real","movie","your","that","while","what","solar","system","find","make","around","printers","print"]);
+
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\+/g,"plus").replace(/#/g,"sharp").replace(/^the\s+/,"").replace(/[^a-z0-9]/g,"");}
+function skel(k){return k.replace(/ph/g,"f").replace(/ch/g,"k").replace(/ck/g,"k").replace(/[cq]/g,"k").replace(/x/g,"ks").replace(/z/g,"s").replace(/y/g,"i").replace(/(.)\1+/g,"$1");}
+const DB=P.map(([q,list])=>{
+  const items=list.split("|").map(x=>x.split("/"));
+  const map=new Map(),sk=new Map();
+  items.forEach((al,i)=>al.forEach(a=>{const k=norm(a);if(k&&!map.has(k))map.set(k,i);const s=skel(k);if(s&&!sk.has(s))sk.set(s,i);}));
+  const words=q.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>=4&&!STOP.has(w));
+  return {q,items,map,sk,words,len:items.length};
+});
+function tierOf(i,len){const f=i/len;return f<.15?0:f<.35?1:f<.6?2:f<.85?3:4;}
+function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[a.length][b.length];}
+const NUMW={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10"};
+const numify=r=>r.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,w=>NUMW[w.toLowerCase()]);
+function stripWords(p,raw){const drop=new Set();p.words.forEach(w=>{drop.add(w);drop.add(w+"s");drop.add(w.replace(/s$/,""));drop.add(w.replace(/ing$/,""));});return raw.split(/\s+/).filter(t=>!drop.has(t.toLowerCase().replace(/[^a-z]/g,""))).join(" ");}
+/* returns {i, fixed} where fixed means the spelling was corrected */
+function match(p,raw){
+  const tries=[raw,stripWords(p,raw),numify(raw),numify(stripWords(p,raw))];
+  for(const r of tries){
+    const k=norm(r);if(!k)continue;const dg=k.match(/^\d{3}/);
+    for(const c of [k,k.replace(/es$/,""),k.replace(/s$/,""),k+"s",k+"es",k+"sort",k.replace(/^(git|sudo)/,""),k.replace(/\d+$/,""),dg?dg[0]:""])if(c&&p.map.has(c))return {i:p.map.get(c),fixed:false};
+  }
+  for(const r of tries){
+    const k=norm(r);if(k.length<4)continue;const s=skel(k);
+    if(p.sk.has(s))return {i:p.sk.get(s),fixed:true};
+    const lim=s.length<6?0:s.length<9?1:s.length<12?2:3;if(!lim)continue;
+    let best=-1,bd=9;for(const [key,i] of p.sk){if(key.length<4||key[0]!==s[0])continue;const d=lev(s,key);if(d<=lim&&d<bd){bd=d;best=i;}}
+    if(best>=0)return {i:best,fixed:true};
+  }
+  for(const t of stripWords(p,raw).split(/\s+/)){const k=norm(t);if(k.length<3)continue;if(p.map.has(k))return {i:p.map.get(k),fixed:false};const s=skel(k);if(s.length>=4&&p.sk.has(s))return {i:p.sk.get(s),fixed:true};}
+  return {i:-1,fixed:false};
+}
+const shown=(p,i)=>p.items[i][0];
+const cap=s=>String(s).replace(/\b\w/g,c=>c.toUpperCase());
+
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function promptsFor(n){
+  const per=Math.floor(DB.length/PER),blk=Math.floor((n-1)/per),pos=(n-1)%per;
+  const r=rng(9973+blk*7919),ord=DB.map((_,i)=>i);
+  for(let i=ord.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]];}
+  return ord.slice(pos*PER,pos*PER+PER);
+}
+function dayNum(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/86400000)+1;}
+function dateFor(n){const t=new Date(EPOCH+(n-1)*86400000);return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());}
+function fmtDate(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}
+
+
+let store={days:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.days)store=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+let playerId="";try{playerId=localStorage.getItem("dailytorque:pid")||"";if(!playerId){playerId=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem("dailytorque:pid",playerId);}}catch(e){playerId="";}
+
+const N=Math.max(1,dayNum(new Date()));
+const IDS=promptsFor(N);
+let st=store.days[N];
+if(!st||!Array.isArray(st.ans))st=store.days[N]={started:false,i:0,ans:[],done:false,showing:false};
+const meters=d=>(d.ans||[]).reduce((s,a)=>s+ptsOf(a),0);
+
+function streak(){let s=0,d=N;if(!(store.days[d]&&store.days[d].done))d--;while(store.days[d]&&store.days[d].done){s++;d--;}return s;}
+function stats(){
+  const v=Object.values(store.days).filter(x=>x.done),ms=v.map(meters);
+  $("stPlayed").textContent=v.length;
+  $("stBest").textContent=(ms.length?Math.max(...ms):0)+" m";
+  $("stAvg").textContent=(ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0)+" m";
+  $("stStreak").textContent=streak();$("chipStreak").textContent=streak();
+}
+
+/* optional live data (Supabase). Without config.js values, the game runs on estimates only. */
+const CFG=window.DT_CONFIG||{};
+const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+let rows=[],liveReady=false;
+const H=()=>({apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey,"Content-Type":"application/json"});
+async function loadRows(){
+  if(!LIVE)return;
+  try{
+    const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/plays?day=eq."+N+"&select=player,answers,meters&limit=10000",{headers:H()});
+    if(!r.ok)return;const j=await r.json();
+    rows=Array.isArray(j)?j.filter(x=>x&&x.player!==playerId&&Array.isArray(x.answers)):[];liveReady=true;
+  }catch(e){}
+}
+async function pushPlay(){
+  if(!LIVE||!playerId||st.pushed)return;
+  try{
+    const answers=IDS.map((_,k)=>{const a=st.ans[k];if(!a||a.t===-1)return "";return a.t===-2?String(a.k||""):String(a.k||norm(a.w||""));});
+    const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/plays?on_conflict=day,player",{method:"POST",headers:Object.assign(H(),{Prefer:"resolution=ignore-duplicates,return=minimal"}),body:JSON.stringify({day:N,player:playerId,answers,meters:meters(st)})});
+    if(r.ok){st.pushed=true;save();}
+  }catch(e){}
+}
+function counts(k){const c=new Map();let total=0;for(const r of rows){const w=r.answers[k];if(typeof w!=="string")continue;total++;if(w)c.set(w,(c.get(w)||0)+1);}return {c,total};}
+function crowdTier(k,key){const {c,total}=counts(k);if(total<MIN_CROWD)return null;const sh=(c.get(key)||0)/total;return sh>=.25?0:sh>=.1?1:sh>=.04?2:sh>0?3:4;}
+/* an answer not on our list counts once at least 2 other players gave the same one */
+function crowdValid(k,key){const {c}=counts(k);return (c.get("?"+key)||0)>=2;}
+
+/* shaft */
+const DRILL=`<svg class="drill" id="drill" viewBox="0 0 46 80" aria-hidden="true"><rect x="9" y="0" width="28" height="22" rx="5" fill="${INK}" stroke="#fff" stroke-width="2"/><polygon points="11,22 35,22 23,78" fill="${ACC}" stroke="#fff" stroke-width="2"/><path d="M14,34 L32,30 M16,46 L30,42 M19,58 L27,55" stroke="#fff" stroke-width="3"/></svg>`;
+$("shaft").innerHTML=TIERS.map(t=>`<div style="background:${t.c}" title="${t.n}"></div>`).join("")+DRILL;
+$("tierList").innerHTML=TIERS.map(t=>`<li><i style="background:${t.c}"></i><b>${t.n}</b><span>+${t.p*2} m</span></li>`).join("")+`<li><i style="background:${DUST.c}"></i><b>Dust</b><span>+${DUST.p*2} m, off-topic</span></li>`;
+$("rarityNote").textContent=LIVE?"How rare an answer is comes from what players type. Until enough people have played a prompt, it's our estimate.":"For now, rarity is our estimate. Live player data is coming soon.";
+function setDepth(m){$("depth").textContent=m+" m";$("drill").style.top=Math.max(9,Math.min(100,9+m/MAXM*91))+"%";}
+function tag(t){const s=document.createElement("span");s.className="tier";s.style.background=t.c;s.style.color=t.t;s.textContent=t.n;return s;}
+
+/* game flow */
+let timer=null,t0=0;
+function dots(){$("dots").innerHTML=IDS.map((_,i)=>`<i class="${i<st.ans.length?"on":""}"></i>`).join("");}
+function stopTimer(){clearInterval(timer);timer=null;}
+function view(which){["startBox","ask","reveal","doneBox"].forEach(id=>$(id).hidden=id!==which);}
+function startPrompt(){
+  const p=DB[IDS[st.i]];
+  view("ask");$("prompt").textContent=p.q;$("msg").textContent="";$("answer").value="";
+  dots();$("bar").style.width="100%";t0=Date.now();
+  setTimeout(()=>$("answer").focus(),50);
+  stopTimer();timer=setInterval(()=>{const left=SECS-(Date.now()-t0)/1000;$("bar").style.width=Math.max(0,left/SECS*100)+"%";if(left<=0)finish(null);},100);
+}
+function finish(a){stopTimer();st.ans[st.i]=a||{t:-1,w:"",k:""};st.showing=true;save();showReveal();}
+function showReveal(){
+  const p=DB[IDS[st.i]],a=st.ans[st.i],t=tierObj(a.t);
+  view("reveal");$("prompt").textContent=p.q;dots();
+  const rt=$("revTier");rt.textContent="";
+  if(a.t>=0)rt.append(cap(a.w)+"  ",tag(t),"  +"+t.p*2+" m");
+  else if(a.t===-2)rt.textContent=`"${a.raw}" isn't on our list. +${DUST.p*2} m`;
+  else rt.textContent="No answer this time.";
+  $("revFix").textContent=a.fixed?`We read "${a.raw}" as ${cap(a.w)}.`:a.crowd?"Not on our list, but other players gave it too, so it counts.":"";
+  $("revFix").hidden=!$("revFix").textContent;
+  $("revCommon").textContent="Most common: "+cap(shown(p,0))+", "+cap(shown(p,1))+".";
+  $("revDeep").textContent="Rare finds: "+cap(shown(p,p.len-1))+", "+cap(shown(p,p.len-2))+".";
+  $("next").textContent=st.i>=PER-1?"See my depth":"Next prompt";
+  setDepth(meters(st));$("next").focus();
+}
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();if(!timer)return;
+  const raw=$("answer").value.trim().slice(0,80);if(!raw)return;
+  const p=DB[IDS[st.i]],{i,fixed}=match(p,raw);
+  if(i>=0){const key=norm(shown(p,i)),ct=crowdTier(st.i,key);finish({t:ct!==null?ct:tierOf(i,p.len),w:shown(p,i),k:key,raw,fixed});return;}
+  const key=norm(stripWords(p,raw)||raw);
+  if(key&&crowdValid(st.i,key)){const ct=crowdTier(st.i,"?"+key);finish({t:ct!==null?Math.max(ct,3):3,w:raw.toLowerCase(),k:"?"+key,raw,crowd:true});return;}
+  finish({t:-2,w:"",k:key?"?"+key:"",raw});
+});
+$("skip").onclick=()=>{if(timer)finish(null);};
+$("next").onclick=()=>{st.showing=false;st.i++;if(st.i>=PER){st.done=true;save();showResult();pushPlay();}else{save();startPrompt();}};
+$("start").onclick=()=>{st.started=true;save();startPrompt();};
+
+function resultTitle(m){return m>=800?"Core breaker":m>=550?"Crystal hunter":m>=300?"Bedrock driller":m>=120?"Clay digger":"Surface scratcher";}
+function rankInfo(){
+  if(!liveReady)return null;const o=rows.map(r=>r.meters).filter(x=>typeof x==="number"),m=meters(st);if(!o.length)return null;
+  const place=o.filter(x=>x>m).length+1,total=o.length+1;return {place,total,top:Math.max(1,Math.round(place/total*100))};
+}
+function ord(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function shareText(){
+  const m=meters(st),r=rankInfo();
+  return `Daily Torque #${N}  ⛏ ${m} m\n${st.ans.map(a=>a.t>=0?SQ[a.t]:"▫️").join("")}\n${resultTitle(m)}${r?` · ${ord(r.place)} of ${r.total}`:""} · streak ${streak()}\nCan you dig deeper? ${location.href.split("#")[0]}`;
+}
+let fontsOk=false,cardCanvas=null;
+function renderRank(){
+  if(!st.done)return;
+  const r=rankInfo();
+  if(r){$("rankLine").textContent=`${ord(r.place)} of ${r.total} players today`;$("rankNote").textContent=`That's the top ${r.top}%.`;}
+  else if(liveReady){$("rankLine").textContent="You're the first today";$("rankNote").textContent="Your rank appears as others play.";}
+  else{$("rankLine").textContent="";$("rankNote").textContent="";}
+  refreshCard();
+}
+function refreshCard(){
+  if(!st.done||!fontsOk)return;
+  cardCanvas=scoreCard();const url=cardCanvas.toDataURL("image/png");
+  $("cardImg").src=url;$("saveBtn").href=url;$("saveBtn").download="daily-torque-"+N+".png";
+}
+async function showResult(){
+  stopTimer();view("doneBox");dots();
+  const m=meters(st);setDepth(m);
+  $("pre").hidden=true;$("result").hidden=false;
+  $("resTitle").textContent=`You drilled ${m} m. ${resultTitle(m)}.`;
+  $("resList").innerHTML=IDS.map(()=>`<li><span></span><span></span><em></em></li>`).join("");
+  [...$("resList").children].forEach((li,k)=>{
+    const p=DB[IDS[k]],a=st.ans[k]||{t:-1},t=tierObj(a.t);
+    li.children[0].textContent=p.q.replace(/^Name /,"")+": "+(a.t>=0?cap(a.w):a.t===-2?cap(a.raw||""):"no answer");
+    if(t)li.children[1].replaceWith(tag(t));else li.children[1].textContent="Skipped";
+    li.children[2].textContent="Rare find: "+cap(shown(p,p.len-1));
+  });
+  stats();
+  try{await document.fonts.ready;}catch(e){}
+  fontsOk=true;
+  if(LIVE){await loadRows();}
+  renderRank();
+}
+$("copyBtn").onclick=()=>{const t=shareText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("copyNote").textContent="Copied. Paste it in your story or caption.";},()=>{$("copyNote").textContent=t;});};
+$("shareBtn").onclick=()=>{if(!cardCanvas)return;cardCanvas.toBlob(b=>{const f=new File([b],"daily-torque-"+N+".png",{type:"image/png"});navigator.share({files:[f],text:shareText()}).catch(()=>{});},"image/png");};
+try{const probe=new File([new Blob(["x"])],"x.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[probe]}))$("shareBtn").hidden=false;}catch(e){}
+
+/* canvas */
+function rr(x,X,Y,w,h,r){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);}
+function wrap(x,text,X,Y,maxW,lh,maxL){const ws=text.split(" ");let line="",ls=[];for(const w of ws){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){ls.push(line);line=w;}else line=t;}if(line)ls.push(line);if(maxL&&ls.length>maxL){ls=ls.slice(0,maxL);ls[maxL-1]+="…";}ls.forEach((l,i)=>x.fillText(l,X,Y+i*lh));return Y+ls.length*lh;}
+function drawShaft(x,X,Y,W,H,m){
+  const h=H/5;TIERS.forEach((t,i)=>{x.fillStyle=t.c;x.fillRect(X,Y+i*h,W,h);});
+  const d=Y+(.09+Math.min(1,m/MAXM)*.91)*H,cx=X+W/2;
+  x.fillStyle="rgba(10,10,10,.25)";x.fillRect(cx-12,Y,24,d-Y);
+  x.fillStyle=INK;rr(x,cx-32,d-166,64,58,10);x.fill();
+  x.fillStyle=ACC;x.beginPath();x.moveTo(cx-28,d-108);x.lineTo(cx+28,d-108);x.lineTo(cx,d);x.closePath();x.fill();x.strokeStyle="#fff";x.lineWidth=4;x.stroke();
+}
+function scoreCard(){
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),m=meters(st),r=rankInfo();
+  x.fillStyle=WHITE;x.fillRect(0,0,1080,1350);
+  drawShaft(x,830,120,170,1110,m);
+  x.fillStyle=INK;x.font="800 68px Manrope, sans-serif";x.fillText("Daily Torque",80,170);
+  x.fillStyle="#5c5c63";x.font="500 34px Inter, sans-serif";x.fillText("Dig #"+N+" · "+fmtDate(dateFor(N)),80,226);
+  x.fillStyle=INK;x.font="800 150px Manrope, sans-serif";x.fillText(m+" m",80,420);
+  x.fillStyle=ACC;x.font="800 52px Manrope, sans-serif";x.fillText(resultTitle(m),80,496);
+  if(r){x.fillStyle=INK;x.font="600 38px Inter, sans-serif";x.fillText(`${ord(r.place)} of ${r.total} players · top ${r.top}%`,80,556);}
+  st.ans.forEach((a,k)=>{const y=616+k*104,t=a?tierObj(a.t):null;x.fillStyle=t?t.c:"#f5f5f4";rr(x,80,y,74,74,14);x.fill();x.strokeStyle="#e8e8e6";x.lineWidth=2;x.stroke();x.fillStyle=INK;x.font="700 40px Manrope, sans-serif";x.fillText(t?t.n:"Skipped",180,y+51);});
+  x.fillStyle=INK;x.font="700 42px Inter, sans-serif";x.fillText("Streak: "+streak(),80,1186);
+  x.fillStyle="#5c5c63";x.font="500 34px Inter, sans-serif";x.fillText("Can you dig deeper? · Shearpoint",80,1250);
+  return c;
+}
+function kitCard(n,answers){
+  const ids=promptsFor(n),c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);
+  const h=1920/5;TIERS.forEach((t,i)=>{x.fillStyle=t.c;x.fillRect(1010,i*h,70,h);});
+  x.fillStyle=WHITE;x.font="800 72px Manrope, sans-serif";x.fillText("Daily Torque",80,170);
+  x.fillStyle="#a8a8b0";x.font="500 36px Inter, sans-serif";x.fillText("Dig #"+n+(answers?" · The answers":" · Name the rarest answer you can"),80,234);
+  let y=330;
+  ids.forEach((id,k)=>{
+    const p=DB[id];
+    x.fillStyle="#18181a";rr(x,80,y,890,answers?250:220,24);x.fill();
+    x.fillStyle=ACC;x.font="800 44px Manrope, sans-serif";x.fillText(String(k+1),120,y+75);
+    x.fillStyle=WHITE;x.font="800 46px Manrope, sans-serif";wrap(x,p.q,180,y+75,750,56,2);
+    if(answers){x.font="500 34px Inter, sans-serif";x.fillStyle="#a8a8b0";x.fillText("Most common: "+cap(shown(p,0)),180,y+180);x.fillStyle=ACC;x.font="700 34px Inter, sans-serif";wrap(x,"Rare: "+cap(shown(p,p.len-1))+", "+cap(shown(p,p.len-2)),180,y+226,770,40,1);}
+    y+=answers?280:250;
+  });
+  x.fillStyle=WHITE;x.font="800 50px Manrope, sans-serif";x.fillText(answers?"Did you hit the core?":"Comment your rarest answers.",80,1760);
+  x.fillStyle=ACC;x.font="700 38px Inter, sans-serif";x.fillText("New dig every day · link in bio",80,1840);
+  return c;
+}
+
+function tick(){
+  const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  if(dayNum(now)!==N){location.reload();return;}
+  const s=Math.max(0,Math.floor((mid-now)/1000));
+  $("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
+}
+setInterval(tick,1000);tick();
+
+/* creator kit */
+let kitN=N;
+async function renderKit(){
+  try{await document.fonts.ready;}catch(e){}
+  $("dayPick").value=kitN;
+  const q=kitCard(kitN,false).toDataURL("image/png"),a=kitCard(kitN,true).toDataURL("image/png");
+  $("qCard").src=q;$("aCard").src=a;$("saveQ").href=q;$("saveA").href=a;
+  $("saveQ").download="daily-torque-"+kitN+"-prompts.png";$("saveA").download="daily-torque-"+kitN+"-answers.png";
+  $("upnext").innerHTML=Array.from({length:7},()=>"<li></li>").join("");
+  [...$("upnext").children].forEach((li,i)=>{const n=N+i;li.textContent=`#${n} · ${fmtDate(dateFor(n))} · `+promptsFor(n).map(id=>DB[id].q).join(" / ");});
+}
+$("dayPick").addEventListener("change",()=>{const v=parseInt($("dayPick").value,10);if(v>=1){kitN=v;renderKit();}});
+$("todayBtn").onclick=()=>{kitN=N;renderKit();};
+function route(){const kit=location.hash==="#creator";$("creator").hidden=!kit;$("play").hidden=kit;$("heroBand").hidden=kit;if(kit)renderKit();}
+addEventListener("hashchange",route);
+
+$("chipDay").textContent="Dig #"+N;$("dateLine").textContent=fmtDate(dateFor(N));
+if(LIVE)$("shareNote").hidden=false;
+stats();setDepth(meters(st));dots();
+if(st.done){showResult();pushPlay();}
+else{if(st.showing&&st.ans[st.i])showReveal();else if(st.started)startPrompt();else view("startBox");loadRows();}
+route();
+}
+</script>
+</body>
+</html>
