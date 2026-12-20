@@ -51,6 +51,7 @@
       const hits = keywordHits(answer, item.k);
       if (hits.length < 2) return item.f || "Can you go one level deeper on how that works?";
       if (!/\b(because|so|since|that's why|which means)\b/i.test(answer)) return "Why does it work that way?";
+      if (item.deep) return "Good. Let's go one level deeper: what are the trade-offs, and how would you check it in a real test?";
       return null;
     }
     if (item.kind === "why") {
@@ -192,6 +193,17 @@
   function personas(opts) {
     const ind = opts.industry || "", r = opts.role || "general";
     const co = opts.company && opts.company !== "the company" ? opts.company : "";
+    const poss = n => /s$/i.test(n) ? n + "'" : n + "'s";
+    const at = co ? poss(co) : "the firm's";
+    const BIZ = {
+      ib: [`a vice president in ${at} investment banking group`, "an analyst on the deal team", "investment banking analyst"],
+      markets: [`a managing director on ${at} trading floor`, "a trader on the desk", "trader"],
+      quant: [`a senior trader at ${co || "the firm"}`, "a quant researcher", "quant researcher"],
+      am: [`a portfolio manager at ${co || "the firm"}`, "an investment analyst on the team", "investment analyst"],
+      corpfin: [`the finance manager at ${co || "the company"}`, "a financial analyst on the team", "financial analyst"],
+      consulting: [`an engagement manager at ${co || "the firm"}`, "a consultant on the team", "consultant"]
+    };
+    if (BIZ[r]) return {maya: BIZ[r][0], dev: BIZ[r][1], devShort: BIZ[r][2]};
     const teamName = {software: "software", embedded: "embedded software", mech: "mechanical", elec: "hardware", aero: "aerospace", civil: "structural engineering", chem: "process engineering", data: "data science", general: ""}[r] || "";
     const pick = (map, d) => map[ind] || d;
     const dev = {
@@ -204,7 +216,7 @@
       data: pick({consult: "quantitative researcher"}, "data scientist"), general: ""
     }[r] || "senior engineer";
     const mgr = r === "general" ? "hiring manager" : (r === "data" ? "data science manager" : "engineering manager");
-    const where = co ? `${co}'s ${teamName ? teamName + " " : ""}team` : (teamName ? `a ${teamName} team` : "the team");
+    const where = co ? `${poss(co)} ${teamName ? teamName + " " : ""}team` : (teamName ? `a ${teamName} team` : "the team");
     return {maya: `the ${mgr} for ${where}`, dev: `a ${dev} on the team`, devShort: dev};
   }
 
@@ -224,6 +236,9 @@
     plan.push({kind: "about", who: lead, pre: "Great, thanks for sharing. ", q: "Let's start easy. Tell us a little about yourself.", f: "What's one project you're proud of, and what was your part?"});
     if (general) plan.push({kind: "goal", who: lead, q: "What kind of role are you hoping to land next, and why that one?"});
     else plan.push({kind: "why", who: lead, company: co, q: `Why do you want to work at ${co}?`, f: `What specifically about ${co} stands out to you compared with other companies?`});
+    const ng = opts.level === "ng";
+    if (ng && opts.present && opts.role !== "general")
+      plan.push({kind: "resume", who: lead, q: "We'd like a short presentation on the project you're proudest of, about five minutes: the problem, your design and why, how you tested it, and what you'd change. Take it away whenever you're ready.", f: "What was the biggest trade-off you made, and what data backed it up?"});
     const r = opts.resume;
     if (r) {
       if (r.projects[0]) plan.push({kind: "resume", who: tech, q: `I see "${r.projects[0]}" on your resume. Walk me through what you built and what your part was.`, f: "What was the hardest problem in it, and how did you solve it?"});
@@ -239,7 +254,7 @@
       const fit = shuffled.filter(q => q.ind && opts.industry && q.ind.includes(opts.industry));
       /* how many technical questions fit the call: about 5 minutes each, about 20 for a coding problem */
       const mins = opts.minutes || 45;
-      let nTech = coding ? Math.max(1, Math.round((mins - 15 - 20) / 6)) : Math.max(3, Math.round((mins - 15) / 5));
+      let nTech = coding ? Math.max(1, Math.round((mins - 15 - 20) / 6)) : Math.max(3, Math.round((mins - 15 - (ng && opts.present ? 8 : 0)) / 5));
       if (opts.behHeavy) nTech = Math.max(2, Math.round(nTech / 2));
       const nWorked = coding ? 0 : (nTech >= 5 ? 2 : 1);
       const nConcepts = Math.max(1, nTech - nWorked - 1);
@@ -247,15 +262,16 @@
       if (fit[0]) concepts.push(fit[0]);
       for (const q of shuffled) { if (concepts.length >= nConcepts) break; if (!concepts.includes(q) && !concepts.some(c => c.t === q.t)) concepts.push(q); }
       for (const q of shuffled) { if (concepts.length >= nConcepts) break; if (!concepts.includes(q)) concepts.push(q); }
-      const asTech = q => ({kind: "tech", who: tech, q: q.q, k: q.k, a: q.a, f: q.f, topic: q.t});
+      const asTech = q => ({kind: "tech", who: tech, q: q.q, k: q.k, a: q.a, f: q.f, topic: q.t, deep: ng});
       let worked = null, worked2 = null;
       if (coding) {
-        const cp = pick(root.SPCode.problems, 1, seed + 5)[0];
+        const pool = ng ? root.SPCode.problems.filter(p => p.level !== "Easy") : root.SPCode.problems;
+        const cp = pick(pool.length ? pool : root.SPCode.problems, 1, seed + 5)[0];
         worked = {kind: "code", who: tech, prob: cp, k: cp.k, q: `Let's do a coding problem. I've put it in the code pad on your screen. ${cp.say} Talk me through your idea first, then code it in any language you like.`, f: "What's the time and space complexity of your solution?"};
       } else {
         const probs = (SP.problems || []).filter(p => p.r === opts.role);
         const two = pick(probs, nWorked, seed + 3);
-        const asWorked = prob => prob ? {kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?", topic: prob.t} : null;
+        const asWorked = prob => prob ? {kind: "tech", who: tech, q: prob.q, k: prob.k, a: prob.a, f: "How would you sanity-check that answer?", topic: prob.t, deep: ng} : null;
         worked = asWorked(two[0]); worked2 = asWorked(two[1]);
       }
       const indQ = ind ? pick(ind.qs, 1, seed)[0] : null;

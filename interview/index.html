@@ -162,6 +162,20 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <h1>Practice interview</h1>
   <p class="lead">Two AI interviewers ask you questions out loud. Answer with your voice, and they follow up like a real interview. You get feedback at the end. Free.</p>
 
+  <div class="card" id="acct" hidden>
+    <div id="acctOut">
+      <label for="email">Sign in to start</label>
+      <p class="small" style="margin:0 0 10px">The free plan includes <span id="freeN">1</span> practice interview. We'll email you a sign-in link, no password needed.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="email" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu" style="flex:1;min-width:200px"><button class="btn main" type="button" id="sendLink">Email me a link</button></div>
+      <p class="small" id="acctMsg" style="margin:8px 0 0"></p>
+    </div>
+    <div id="acctIn" hidden>
+      <p style="margin:0"><b id="acctEmail"></b></p>
+      <p class="small" style="margin:4px 0 0"><span id="acctPlan"></span> · <a href="../account.html" style="color:#fff">Account</a> · <a href="../#pricing" style="color:#fff">Plans</a></p>
+    </div>
+  </div>
+  <div class="warn" id="limitMsg" hidden></div>
+
   <div class="warn" id="noVoice" hidden>Your browser can't turn speech into text, so you'll type your answers. For voice answers, use Chrome or Edge on a computer or Android, or Safari on iPhone or Mac.</div>
 
   <div class="card">
@@ -175,6 +189,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
         <label for="role">Your field</label>
         <select id="role"></select>
       </div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="level">Level</label>
+      <select id="level"><option value="in">Internship</option><option value="ng">New grad (full-time)</option></select>
     </div>
     <p class="small" id="coInfo" style="margin-top:10px"></p>
   </div>
@@ -263,12 +281,13 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js?v=20261220f"></script>
-<script src="../questions.js?v=20261220f"></script>
-<script src="code.js?v=20261220f"></script>
-<script src="engine.js?v=20261220f"></script>
-<script src="../site-config.js?v=20261220f"></script>
-<script src="live.js?v=20261220f"></script>
+<script src="../data.js?v=20261220g"></script>
+<script src="../questions.js?v=20261220g"></script>
+<script src="code.js?v=20261220g"></script>
+<script src="engine.js?v=20261220g"></script>
+<script src="../site-config.js?v=20261220g"></script>
+<script src="live.js?v=20261220g"></script>
+<script src="../auth.js?v=20261220g"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -286,16 +305,18 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   const findCo = name => SP.companies.find(c => c.n.toLowerCase() === String(name || "").trim().toLowerCase());
   const showCo = () => {
     const c = findCo($("co").value);
-    $("coInfo").textContent = c ? `${c.w}. Practice call: ${c.len}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
+    $("coInfo").textContent = c ? `${c.w}. Practice call: ${$("level").value === "ng" ? c.ng.len : c.len}` : ($("co").value.trim() ? "We'll use general questions for this company, plus questions for your field." : "Pick from the list or type any company.");
   };
   $("co").addEventListener("input", () => {
     showCo();
     const c = findCo($("co").value);
-    if (c && !params.get("r")) $("role").value = SP.roleFor(c.i);
+    if (c && !params.get("r")) $("role").value = SP.roleForCo ? SP.roleForCo(c) : SP.roleFor(c.i);
   });
+  $("level").addEventListener("change", showCo);
+  if (params.get("lv") === "ng") $("level").value = "ng";
   if (params.get("c")) $("co").value = params.get("c");
   const c0 = findCo($("co").value);
-  $("role").value = params.get("r") && SP.roles[params.get("r")] ? params.get("r") : (c0 ? SP.roleFor(c0.i) : "software");
+  $("role").value = params.get("r") && SP.roles[params.get("r")] ? params.get("r") : (c0 ? (SP.roleForCo ? SP.roleForCo(c0) : SP.roleFor(c0.i)) : "software");
   showCo();
 
   /* resume */
@@ -687,8 +708,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   function startLive(meta) {
     showSend(false); liveMuted = false;
     live = SPLive.start({
-      url: CFG.liveUrl, model: CFG.liveModel, voices: {Maya: CFG.liveVoice || "Aoede", Dev: CFG.liveVoiceDev || "Puck"},
-      panel: meta.panel, plan, company: meta.company, industry: meta.industry, role: meta.role, general: meta.general, roleName: meta.roleName, minutes: meta.minutes, resume,
+      url: CFG.liveUrl + (liveTicket ? (CFG.liveUrl.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(liveTicket) : ""), model: CFG.liveModel, voices: {Maya: CFG.liveVoice || "Aoede", Dev: CFG.liveVoiceDev || "Puck"},
+      panel: meta.panel, plan, company: meta.company, industry: meta.industry, role: meta.role, general: meta.general, roleName: meta.roleName, minutes: meta.minutes, level: meta.level, resume,
       isMuted: () => liveMuted,
       onReady: () => {},
       onStatus: t => status(t),
@@ -756,20 +777,71 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     try { const t = [heard(), $("typed").value].filter(Boolean).join(" ").trim(); if (current && (t || current.answer)) { current.answer += (t ? (current.answer ? "\n" : "") + t : ""); results.push({item: current, text: current.answer, score: E.scoreAnswer(current, current.answer, current.secs)}); } } catch (_) {}
     finish();
   };
+  /* accounts: sign in, show the plan, and get a ticket for each interview */
+  const AUTH = window.SPAuth, PR = (window.SP_CONFIG || {}).pricing || {};
+  let liveTicket = "";
+  const planText = u => !u || u.error ? "" : u.plan === "pro" ? `Pro · ${u.used} of ${u.limit} interviews used this month` : `Free plan · ${u.used} of ${u.limit} interview${u.limit === 1 ? "" : "s"} used`;
+  async function refreshAcct() {
+    if (!AUTH || !AUTH.enabled) return;
+    $("acct").hidden = false; $("freeN").textContent = PR.freeInterviews || 1;
+    let s = null; try { s = await AUTH.session(); } catch (e) { $("acctMsg").textContent = e.message; }
+    $("acctOut").hidden = !!s; $("acctIn").hidden = !s;
+    if (s) { $("acctEmail").textContent = s.user.email; const u = await AUTH.usage(); $("acctPlan").textContent = planText(u) || "Signed in"; }
+  }
+  if (AUTH && AUTH.enabled) {
+    refreshAcct(); AUTH.onChange(() => refreshAcct());
+    $("sendLink").addEventListener("click", async () => {
+      const em = $("email").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("acctMsg").textContent = "Enter your email address."; return; }
+      $("sendLink").disabled = true; $("acctMsg").textContent = "Sending…";
+      try { await AUTH.signIn(em); $("acctMsg").textContent = "Check your email for a sign-in link. Open it on this device."; }
+      catch (e) { $("acctMsg").textContent = "Couldn't send the link: " + (e.message || e); }
+      $("sendLink").disabled = false;
+    });
+  }
+  async function gate() {
+    $("limitMsg").hidden = true; liveTicket = "";
+    if (!AUTH || !AUTH.enabled) return true;
+    const s = await AUTH.session();
+    if (!s) { $("acct").scrollIntoView({behavior: "smooth", block: "center"}); $("acctMsg").textContent = "Sign in first. It's free."; return false; }
+    const r = await AUTH.start();
+    if (r && r.ok) { liveTicket = r.ticket || ""; return true; }
+    const lm = $("limitMsg"); lm.hidden = false;
+    if (r && r.error === "limit") lm.innerHTML = r.plan === "pro"
+      ? `You've used all ${r.limit} interviews this month. They reset at the start of next month.`
+      : `You've used your free interview. Pro gives you ${PR.proInterviews || 30} interviews a month. <a href="../#pricing" style="color:#fff">See plans</a>`;
+    else lm.textContent = "We couldn't start the interview just now. Check your connection and try again.";
+    lm.scrollIntoView({behavior: "smooth", block: "center"});
+    return false;
+  }
+
+  /* With accounts on, the first tap checks the plan and the second tap joins, so the
+     microphone and audio start from a fresh tap (phones require that). */
+  let joinReady = false;
   tap("start", () => {
+    if (AUTH && AUTH.enabled && !joinReady) {
+      $("start").disabled = true;
+      return gate().then(ok => {
+        $("start").disabled = false;
+        if (!ok) return;
+        joinReady = true; $("start").textContent = "Join now"; refreshAcct();
+      });
+    }
+    joinReady = false; $("start").textContent = "Start interview";
     const typedCo = $("co").value.trim();
     const coName = typedCo || "the company";
     const c = findCo(coName);
     const role = $("role").value;
     showParsed();
     const panel = !!(c && c.p) && role !== "general";
-    callMins = c ? c.d : 30;
-    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now(), minutes: callMins, behHeavy: !!(c && c.beh)});
+    const lv = $("level").value, L = c ? (lv === "ng" ? c.ng : c) : null;
+    callMins = L ? L.d : (lv === "ng" ? 45 : 30);
+    plan = E.buildPlan(SP, {company: c ? c.n : coName, industry: c ? c.i : null, role, resume, panel, seed: Date.now(), minutes: callMins, behHeavy: !!(L && L.beh), level: lv, present: !!(lv === "ng" && c && c.ng.pres)});
     idx = 0; results = []; log.length = 0; micMuted = !useVoice();
     $("micBtn").classList.toggle("off", micMuted);
-    $("callTitle").textContent = SP.internTitle ? SP.internTitle(c ? c.n : (typedCo || "General"), role) : `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} internship interview`;
+    $("callTitle").textContent = SP.internTitle ? SP.internTitle(c ? c.n : (typedCo || "General"), role, lv) : `${c ? c.n : (typedCo || "General")} · ${SP.roles[role].name} internship interview`;
     inCall = true;
-    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: (SP.roles[role].t || SP.roles[role].name) + " internship", panel, minutes: callMins, title: $("callTitle").textContent};
+    const meta = {company: c ? c.n : coName, industry: c ? c.i : null, role, general: !c && !typedCo, roleName: (SP.roles[role].t || SP.roles[role].name) + (lv === "ng" ? " new grad" : " internship"), level: lv, panel, minutes: callMins, title: $("callTitle").textContent};
     $("tDev").hidden = !panel;
     codeItem = plan.find(p => p.kind === "code") || null;
     $("codeBtn").hidden = !codeItem;
