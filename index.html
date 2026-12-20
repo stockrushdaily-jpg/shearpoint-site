@@ -710,7 +710,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   document.getElementById("typeList").innerHTML = [
     ["Coding", "Algorithms, explained as you go.", blue, '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'],
     ["System design", "Scored on trade-offs, not buzzwords.", sun, '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/>'],
-    ["Behavioural", "Clear STAR stories, minus the rambling.", blue, '<path d="M4 5h16v11H9l-5 4z"/>'],
+    ["Behavioral", "Clear STAR stories, minus the rambling.", blue, '<path d="M4 5h16v11H9l-5 4z"/>'],
     ["Hardware and mech", "Circuits, materials and mechanisms.", sun, '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/>']
   ].map(([t, d, [bg, fg], p]) => `<div class="type">${icon(bg, fg, p)}<h3>${t}</h3><p>${d}</p></div>`).join("");
 
