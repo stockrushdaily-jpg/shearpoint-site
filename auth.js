@@ -73,6 +73,7 @@
     const m = String((e && e.message) || e || "");
     if (/rate limit/i.test(m)) return "Too many sign-in emails were sent in the last hour. Try again later, or sign in with a password.";
     if (/invalid login credentials/i.test(m)) return "That email and password don't match. Try again, or use Forgot password.";
+    if (/already registered|already been registered|user already exists/i.test(m)) return "That email already has an account. Press Sign in, or use Forgot password.";
     if (/email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent you, then sign in.";
     if (/password should be at least|weak password/i.test(m)) return "Use a longer password, at least 8 characters.";
     if (/same.*password|different from the old/i.test(m)) return "That's already your password.";

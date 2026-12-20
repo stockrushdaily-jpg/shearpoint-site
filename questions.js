@@ -85,7 +85,7 @@
         "Fix the bracket as it's mounted in use / Apply known loads in steps with weights or an actuator and load cell / Measure deflection with a dial indicator, LVDT or DIC / Stiffness is the slope of load versus deflection in the linear range / Check the rig's own stiffness so it doesn't pollute the result"),
       Q("Mechanisms", "Explain how a gear train changes speed and torque, and what you lose.",
         "gear ratio|torque|speed|efficiency|power|teeth", "Why use a planetary gearbox?",
-        "Ratio = driven teeth / driver teeth / Speed goes down by the ratio and torque goes up by about the ratio / Power stays the same minus friction losses, often 1 to 3 percent per stage / Planetary gears share load across several planets, so they're compact with high torque", "auto robotics"),
+        "Ratio = driven teeth / driver teeth / Speed goes down by the ratio and torque goes up by about the ratio / Power stays the same minus friction losses, often 1 to 3 percent per stage / Planetary gears share load across several planets, so they're compact with high torque", "auto robotics industrial"),
       Q("Thermal-mechanical", "A circuit board warps as it heats up during soldering. Why does that happen and how would you reduce it?",
         "thermal expansion|CTE mismatch|copper|uneven|stiffener|symmetry", "How does that affect solder joints over many power cycles?",
         "Different layers expand at different rates (CTE mismatch) and heating is uneven / Unbalanced copper between layers makes it bow / Balance copper, use stiffeners or fixtures, control the heating profile / Repeated heating and cooling cracks solder joints by thermal fatigue", "semi"),
@@ -122,7 +122,7 @@
       Q("Debugging", "A board works on your bench but resets randomly in the field. How would you track it down?", "power|brownout|noise|ground|watchdog|reproduce", "What would you put a scope on first?",
         "Try to reproduce it: temperature, vibration, supply voltage, cable lengths / Check the power rail for dips during load steps that trip brownout / Look for ESD, ground bounce or noise on the reset line / Check firmware watchdogs and log the reset cause / Scope the supply rail and reset pin, triggered on reset"),
       Q("Motors", "How does a brushless DC motor work, and why do they need a controller?", "commutation|magnets|stator|hall sensors|back EMF|inverter", "What's field-oriented control in simple words?",
-        "Permanent magnets on the rotor, coils on the stator / Electronics switch current through the coils in sequence to keep pulling the rotor around, replacing brushes / Position comes from Hall sensors or back EMF / The controller is an inverter of six switches / Field-oriented control steers the current so it always pushes at the best angle for torque", "auto robotics")
+        "Permanent magnets on the rotor, coils on the stator / Electronics switch current through the coils in sequence to keep pulling the rotor around, replacing brushes / Position comes from Hall sensors or back EMF / The controller is an inverter of six switches / Field-oriented control steers the current so it always pushes at the best angle for torque", "auto robotics industrial")
     ],
     embedded: [
       Q("Interrupts", "What should and shouldn't go inside an interrupt service routine?", "short|flag|volatile|blocking|priority|latency", "How do you share data between an interrupt and the main loop safely?",
@@ -218,7 +218,7 @@
       Q("Process control", "How would you keep the level in a tank steady when the inflow keeps changing?", "feedback|valve|PID|sensor|feedforward|tuning", "Why might you use only proportional control for a surge tank?",
         "Measure level and adjust the outlet valve with a feedback controller / Add feedforward from the inflow if it's measured / Tune to avoid oscillation / For a surge tank, loose proportional control lets the level move so the outflow stays smooth"),
       Q("Materials", "How would you pick a material for a pipe carrying hot acid?", "corrosion|temperature|stainless|lining|cost|pressure", "How would you check the choice before building?",
-        "Check corrosion data for that acid, strength and temperature / Options: specific stainless grades, nickel alloys, or lined steel / Weigh cost and life / Test coupons in the real fluid and check codes", "semi energy")
+        "Check corrosion data for that acid, strength and temperature / Options: specific stainless grades, nickel alloys, or lined steel / Weigh cost and life / Test coupons in the real fluid and check codes", "semi energy industrial")
     ],
     data: [
       Q("Statistics", "How would you design an A/B test to tell whether a new checkout button raises sales?", "control|random|sample size|significance|metric|power", "What if you checked the results every day and stopped early?",
