@@ -281,13 +281,13 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   <p class="note">Feedback comes from simple checks in your browser: answer length, filler words, speaking pace, key ideas and whether your stories have a situation, action and result. The paid plan will add an AI model for smarter follow-ups and feedback.</p>
 </main>
 
-<script src="../data.js?v=20261220g"></script>
-<script src="../questions.js?v=20261220g"></script>
-<script src="code.js?v=20261220g"></script>
-<script src="engine.js?v=20261220g"></script>
-<script src="../site-config.js?v=20261220g"></script>
-<script src="live.js?v=20261220g"></script>
-<script src="../auth.js?v=20261220g"></script>
+<script src="../data.js?v=20261220h"></script>
+<script src="../questions.js?v=20261220h"></script>
+<script src="code.js?v=20261220h"></script>
+<script src="engine.js?v=20261220h"></script>
+<script src="../site-config.js?v=20261220h"></script>
+<script src="live.js?v=20261220h"></script>
+<script src="../auth.js?v=20261220h"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -780,7 +780,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
   /* accounts: sign in, show the plan, and get a ticket for each interview */
   const AUTH = window.SPAuth, PR = (window.SP_CONFIG || {}).pricing || {};
   let liveTicket = "";
-  const planText = u => !u || u.error ? "" : u.plan === "pro" ? `Pro · ${u.used} of ${u.limit} interviews used this month` : `Free plan · ${u.used} of ${u.limit} interview${u.limit === 1 ? "" : "s"} used`;
+  const planText = u => !u || u.error || u.accounts === false ? "" : u.plan === "pro" ? `Pro · ${u.used} of ${u.limit} interviews used this month` : `Free plan · ${u.used} of ${u.limit} interview${u.limit === 1 ? "" : "s"} used`;
   async function refreshAcct() {
     if (!AUTH || !AUTH.enabled) return;
     $("acct").hidden = false; $("freeN").textContent = PR.freeInterviews || 1;
