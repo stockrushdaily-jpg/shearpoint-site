@@ -497,7 +497,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </footer>
 
-<script src="data.js"></script>
+<script src="data.js?v=20261220c"></script>
 <script>
 {
 
@@ -531,6 +531,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
       <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
+      <div class="round"><b>Interviewers</b><p>${esc(c.style)} Your practice call matches this.</p></div>
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} interview</a>`;
     wireStart(c.n);
   };

@@ -76,7 +76,13 @@ window.SP = (() => {
       ]}
   };
 
-  const C = (n, i, w) => ({n, i, w});
+  /* Interview style, written from general public descriptions of each company's process.
+     panel: true means candidates usually meet two or more interviewers at once;
+     false means rounds are usually one-on-one. These are typical patterns, not rules. */
+  const PANEL_BY_IND = {tech: false, semi: true, defense: true, auto: true, energy: true, robotics: false, consult: false, korea: true};
+  const PANEL_OVERRIDE = {"Apple": true, "Nvidia": false, "Qualcomm": false, "Palantir": false, "Anduril": false, "Rivian": false,
+    "Boston Dynamics": true, "Intuitive": true, "Coupang": false, "Toss": false, "Naver": false, "Kakao": false, "Krafton": false, "Nexon": false};
+  const C = (n, i, w) => { const p = n in PANEL_OVERRIDE ? PANEL_OVERRIDE[n] : PANEL_BY_IND[i]; return {n, i, w, p, style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."}; };
   const companies = [
     C("Google", "tech", "Search, Android, cloud and AI"), C("Meta", "tech", "Facebook, Instagram, WhatsApp and VR"),
     C("Amazon", "tech", "Online shopping, logistics and AWS cloud"), C("Apple", "tech", "iPhone, Mac, chips and software"),
