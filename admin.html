@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner · Shearpoint AI</title>
+<link rel="icon" href="shearpoint-mark.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+a{color:#fff}
+h1{font:800 clamp(26px,5vw,34px)/1.1 Manrope,sans-serif;margin:20px 0 6px}
+.small{font-size:13.5px;color:#a3a3ad}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.stat{background:#141416;border:1px solid #2c2c31;border-radius:14px;padding:14px}
+.stat b{display:block;font:800 28px Manrope,sans-serif}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+input{background:#0b0b0c;border:1px solid #2c2c31;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;min-width:220px;flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;border:0;font:600 14px Inter,sans-serif;cursor:pointer;background:#26262b;color:#fff;text-decoration:none}
+.btn.main{background:#E4572E}
+.wrap{overflow-x:auto;border:1px solid #2c2c31;border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #222226;white-space:nowrap}
+th{font-size:12.5px;color:#a3a3ad;font-weight:600;background:#141416;position:sticky;top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.pro{color:#E4572E;font-weight:700}
+.card{background:#141416;border:1px solid #2c2c31;border-radius:14px;padding:16px;margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a href="account.html" class="small">← Your account</a>
+  <h1>Users and usage</h1>
+  <p class="small" id="msg">Loading…</p>
+  <div id="box" hidden>
+    <div class="stats">
+      <div class="stat"><b id="sUsers">0</b><span class="small">accounts</span></div>
+      <div class="stat"><b id="sNew">0</b><span class="small">signed up in the last 7 days</span></div>
+      <div class="stat"><b id="sActive">0</b><span class="small">signed in in the last 7 days</span></div>
+      <div class="stat"><b id="sPro">0</b><span class="small">on Pro</span></div>
+      <div class="stat"><b id="sInt">0</b><span class="small">practice interviews</span></div>
+      <div class="stat"><b id="sApp">0</b><span class="small">auto-applications</span></div>
+    </div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search by email" aria-label="Search by email">
+      <button class="btn" type="button" id="csv">Download CSV</button>
+      <button class="btn" type="button" id="reload">Refresh</button>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Email</th><th>Signed up</th><th>Last sign-in</th><th>Plan</th><th>Interviews</th><th>This month</th><th>Auto-applications</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:12px">Only accounts marked as owner in the database can see this list. "Make Pro" gives someone Pro by hand until checkout exists. You can also see every account in Supabase under Authentication, then Users.</p>
+  </div>
+</main>
+<script src="site-config.js?v=20261220i"></script>
+<script src="auth.js?v=20261220i"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), A = window.SPAuth;
+  let users = [];
+  const day = 864e5;
+  const when = t => t ? new Date(t).toLocaleDateString(undefined, {year: "numeric", month: "short", day: "numeric"}) : "Never";
+  function td(text, cls) { const c = document.createElement("td"); c.textContent = text; if (cls) c.className = cls; return c; }
+  function draw() {
+    const q = $("q").value.trim().toLowerCase();
+    const now = Date.now();
+    $("sUsers").textContent = users.length;
+    $("sNew").textContent = users.filter(u => now - new Date(u.signed_up) < 7 * day).length;
+    $("sActive").textContent = users.filter(u => u.last_sign_in && now - new Date(u.last_sign_in) < 7 * day).length;
+    $("sPro").textContent = users.filter(u => u.plan === "pro").length;
+    $("sInt").textContent = users.reduce((n, u) => n + (u.interviews || 0), 0);
+    $("sApp").textContent = users.reduce((n, u) => n + (u.applications || 0), 0);
+    const body = $("rows"); body.textContent = "";
+    for (const u of users.filter(u => !q || (u.email || "").toLowerCase().includes(q))) {
+      const tr = document.createElement("tr");
+      tr.append(td(u.email || "(no email)"), td(when(u.signed_up)), td(when(u.last_sign_in)),
+        td(u.plan === "pro" ? "Pro" : "Free", u.plan === "pro" ? "pro" : ""),
+        td(String(u.interviews), "num"), td(u.plan === "pro" ? String(u.interviews_this_month) : "", "num"), td(String(u.applications), "num"));
+      const act = document.createElement("td"), b = document.createElement("button");
+      b.className = "btn"; b.type = "button"; b.textContent = u.plan === "pro" ? "Make Free" : "Make Pro";
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        const {error} = await A.rpc("sp_admin_set_plan", {target_email: u.email, new_plan: u.plan === "pro" ? "free" : "pro"});
+        if (error) { $("msg").textContent = "Couldn't change the plan: " + error.message; b.disabled = false; return; }
+        load();
+      });
+      act.append(b); tr.append(act); body.append(tr);
+    }
+  }
+  async function load() {
+    if (!A || !A.enabled) { $("msg").textContent = "Accounts aren't turned on."; return; }
+    const s = await A.session();
+    if (!s) { $("msg").innerHTML = 'Sign in first on <a href="account.html">your account page</a>.'; return; }
+    const {data, error} = await A.rpc("sp_admin_users");
+    if (error) {
+      $("box").hidden = true;
+      $("msg").textContent = /not allowed|42501|permission/i.test(error.message + " " + (error.code || "")) ? "This page is only for the Shearpoint owner." : "Couldn't load the list: " + error.message;
+      return;
+    }
+    users = data || [];
+    $("msg").textContent = "Signed in as " + s.user.email + ". Updated " + new Date().toLocaleTimeString() + ".";
+    $("box").hidden = false;
+    draw();
+  }
+  $("q").addEventListener("input", draw);
+  $("reload").addEventListener("click", load);
+  $("csv").addEventListener("click", () => {
+    const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const lines = [["email", "signed_up", "last_sign_in", "plan", "interviews", "interviews_this_month", "auto_applications"].join(",")]
+      .concat(users.map(u => [u.email, u.signed_up, u.last_sign_in, u.plan, u.interviews, u.interviews_this_month, u.applications].map(esc).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/csv"}));
+    a.download = "shearpoint-users.csv"; a.click();
+  });
+  load();
+}
+</script>
+</body>
+</html>

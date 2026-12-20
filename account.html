@@ -17,6 +17,7 @@ h1{font:800 clamp(28px,6vw,38px)/1.1 Manrope,sans-serif;margin:24px 0 8px}
 input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;color:#fff;padding:12px 14px;font-size:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
 .main{background:#E4572E;color:#fff}.alt{background:#26262b;color:#fff}
+.note{margin:12px 0 0;font-size:13px}
 .meter{height:10px;background:#26262b;border-radius:6px;overflow:hidden;margin:8px 0 4px}.meter b{display:block;height:100%;background:#E4572E}
 [hidden]{display:none!important}
 </style>
@@ -32,6 +33,17 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     <input id="email" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu">
     <button class="btn main" type="button" id="send">Email me a link</button>
     <p class="small" id="msg"></p>
+    <p class="small note">We store your email, when you signed up, your plan and how many interviews and auto-applications you've used. We use it only to run your account and its limits, and we don't sell it. <a href="privacy.html#accounts">Privacy</a></p>
+  </div>
+  <div class="card" id="apply" hidden>
+    <b>Sign in to Shearpoint Apply</b>
+    <div id="applyForm">
+      <p class="small">Use the same email as your Shearpoint account, or a new one to make a free account. We'll email you a link that signs in the extension.</p>
+      <input id="aEmail" type="text" inputmode="email" autocomplete="email" placeholder="you@school.edu">
+      <button class="btn main" type="button" id="aSend">Email me a link</button>
+      <p class="small note">We store your email, when you signed up, your plan and how many interviews and auto-applications you've used. Your profile, resume and the jobs you apply to stay on your computer. <a href="privacy.html#accounts">Privacy</a></p>
+    </div>
+    <p class="small" id="aMsg" aria-live="polite"></p>
   </div>
   <div id="in" hidden>
     <div class="card">
@@ -45,22 +57,26 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
       <b>Auto-applications</b>
       <p class="small" id="aTxt"></p>
     </div>
+    <a class="btn alt" href="admin.html" id="ownerLink" hidden>Owner page: users and usage</a>
     <a class="btn main" href="interview/">Start an interview</a>
     <a class="btn alt" href="./#pricing">See plans</a>
     <button class="btn alt" type="button" id="signout">Sign out</button>
   </div>
 </main>
-<script src="site-config.js?v=20261220h"></script>
-<script src="auth.js?v=20261220h"></script>
+<script src="site-config.js?v=20261220i"></script>
+<script src="auth.js?v=20261220i"></script>
 <script>
 {
   const $ = id => document.getElementById(id), A = window.SPAuth;
+  const forApply = /[?&]apply=1/.test(location.search);
   async function draw() {
     if (!A.enabled) { $("off").hidden = false; return; }
+    if (forApply) return;
     const s = await A.session();
     $("out").hidden = !!s; $("in").hidden = !s;
     if (!s) return;
     $("who").textContent = s.user.email;
+    A.isAdmin().then(yes => { $("ownerLink").hidden = !yes; });
     const u = await A.usage();
     if (!u || u.error) { $("plan").textContent = "We couldn't load your plan just now."; return; }
     if (u.accounts === false) { $("plan").textContent = "Free plan"; $("iTxt").textContent = "Limits start soon"; $("aTxt").textContent = "Limits start soon"; return; }
@@ -78,6 +94,46 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
   });
   $("signout").addEventListener("click", async () => { await A.signOut(); draw(); });
   if (A.enabled) A.onChange(() => draw());
+  /* Shearpoint Apply sign-in: the emailed link comes back here with the new session in the
+     address. It is handed to the extension (through its helper on this page) and never kept
+     by the site. */
+  if (forApply && A.enabled) {
+    document.querySelector("h1").textContent = "Shearpoint Apply";
+    $("apply").hidden = false;
+    const h = new URLSearchParams(location.hash.slice(1));
+    const am = $("aMsg");
+    history.replaceState(null, "", location.pathname + location.search);
+    if (h.get("error_description")) {
+      am.textContent = "That link didn't work: " + h.get("error_description").replace(/\+/g, " ") + ". Send a new one below.";
+    } else if (h.get("access_token") && h.get("refresh_token")) {
+      $("applyForm").hidden = true;
+      let email = "";
+      try { email = JSON.parse(atob(h.get("access_token").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || ""; } catch (_) {}
+      const session = {access_token: h.get("access_token"), refresh_token: h.get("refresh_token"),
+        expires_at: Number(h.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(h.get("expires_in") || 3600), email};
+      am.textContent = "Connecting Shearpoint Apply…";
+      let done = false;
+      addEventListener("message", e => {
+        if (e.source !== window || e.origin !== location.origin || !e.data || e.data.type !== "shearpoint-apply-linked") return;
+        done = true;
+        am.innerHTML = "";
+        const b = document.createElement("b"); b.textContent = "Shearpoint Apply is signed in" + (email ? " as " + email : "") + ".";
+        am.append(b, document.createTextNode(" You can close this tab and go back to your application."));
+      });
+      let tries = 0;
+      const send = () => { if (done) return; window.postMessage({type: "shearpoint-apply-session", session}, location.origin);
+        if (++tries < 8) setTimeout(send, 500); else am.textContent = "Shearpoint Apply didn't answer. Install version 0.2 or newer, reload this page from the link in your email, or send a new link."; };
+      send();
+    }
+    $("aSend").addEventListener("click", async () => {
+      const em = $("aEmail").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { am.textContent = "Enter your email address."; return; }
+      $("aSend").disabled = true; am.textContent = "Sending…";
+      try { await A.applyLink(em); am.textContent = "Check your email and open the link on this computer, in Chrome."; }
+      catch (e) { am.textContent = "Couldn't send the link: " + (e.message || e); }
+      $("aSend").disabled = false;
+    });
+  }
   draw();
 }
 </script>
