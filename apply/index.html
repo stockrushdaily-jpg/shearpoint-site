@@ -85,7 +85,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
     <div class="card" id="addonCard">
       <h2>The Shearpoint add-on</h2>
       <div id="addonOk" hidden><span class="pill ok">Connected</span> <span class="small" id="addonText"></span></div>
-      <p class="small" id="addonOld" hidden><span id="addonOldText"></span> <a href="../shearpoint-apply-v0.5.1.zip">Download version 0.5.1</a></p>
+      <p class="small" id="addonOld" hidden><span id="addonOldText"></span> <a href="../shearpoint-apply-v0.6.0.zip">Download version 0.6.0</a></p>
       <div id="addonSignin" hidden>
         <p class="small" id="notSignedIn">The add-on is installed but not signed in.</p>
         <button class="btn main" id="connectAddon" type="button">Connect the add-on to this account</button>
@@ -95,7 +95,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
       <div id="addonMissing" hidden>
         <p class="small">Websites can't type into other companies' forms, so a small free browser add-on does the filling. It isn't in the Edge store yet. Your details and list are saved, and background applying starts once the add-on is out.</p>
         <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
-        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.5.1.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.6.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
       </div>
     </div>
 
@@ -121,8 +121,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="gradYear">Graduation year</label><input id="gradYear" inputmode="numeric" placeholder="2028"></div>
         <div><label class="lbl" for="schoolStart">When you started at this school</label><input id="schoolStart" placeholder="August 2023"></div>
         <div><label class="lbl" for="mastersGrad">Master's graduation (only if you're in a master's or BS/MS program)</label><input id="mastersGrad" placeholder="May 2029"></div>
-        <div><label class="lbl" for="gpa">GPA (optional)</label><input id="gpa"></div>
+        <div><label class="lbl" for="gpa">GPA on a 4.0 scale (forms often require it)</label><input id="gpa" inputmode="decimal" placeholder="3.6"></div>
+        <div><label class="lbl" for="mastersGpa">Master's GPA (only if you have one)</label><input id="mastersGpa" inputmode="decimal"></div>
         <div><label class="lbl" for="startDate">Earliest date you can start the internship (not your graduation)</label><input id="startDate" placeholder="May 2027"></div>
+        <div><label class="lbl" for="internEndDate">Latest date you can work until</label><input id="internEndDate" placeholder="August 2027"></div>
         <div><label class="lbl" for="currentCompany">Current or last company (optional)</label><input id="currentCompany"></div>
         <div><label class="lbl" for="currentTitle">Current or last title (optional)</label><input id="currentTitle"></div>
         <div><label class="lbl" for="workAuth">Authorized to work where the job is?</label><select id="workAuth"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
@@ -151,7 +153,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="race">Race</label><select id="race"><option value="">Ask me each time</option><option>American Indian or Alaska Native</option><option>Asian</option><option>Black or African American</option><option>Native Hawaiian or Other Pacific Islander</option><option>White</option><option>Two or more races</option><option>Decline to self-identify</option></select></div>
         <div><label class="lbl" for="veteran">Veteran status</label><select id="veteran"><option value="">Ask me each time</option><option>I am not a protected veteran</option><option>I identify as one or more of the classifications of protected veteran</option><option>I don't wish to answer</option></select></div>
         <div><label class="lbl" for="disability">Disability</label><select id="disability"><option value="">Ask me each time</option><option>No</option><option>Yes</option><option>I don't wish to answer</option></select></div>
+        <div><label class="lbl" for="internWeeks">Weeks in a row you can work full-time</label><select id="internWeeks"><option value="">Ask me each time</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17 or more</option></select></div>
+        <div><label class="lbl" for="projectMonths">Hands-on engineering experience outside class (projects, research, teams, jobs)</label><select id="projectMonths"><option value="">Ask me each time</option><option value="0">None</option><option value="2">Less than 3 months</option><option value="4">3 to 5 months</option><option value="7">6 to 9 months</option><option value="11">10 to 12 months</option><option value="18">1 to 2 years</option><option value="30">More than 2 years</option></select></div>
+        <div><label class="lbl" for="meetsQualifications">When a form asks if you meet the job's listed qualifications</label><select id="meetsQualifications"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="returningToSchool">Going back to school after the internship?</label><select id="returningToSchool"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="driversLicense">Valid driver's license?</label><select id="driversLicense"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="canLift">Can lift 25 to 50 lbs if a job needs it?</label><select id="canLift"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div class="full"><label class="lbl" for="preferredLocations">Places you'd most like to work, in order (comma separated)</label><input id="preferredLocations" placeholder="Austin, Los Angeles, Remote"></div>
         <div class="full"><label class="lbl" for="workedAt">Companies you've worked or interned at (comma separated, leave blank if none)</label><input id="workedAt" placeholder="Tesla, NASA JPL"></div>
+        <div class="full"><label class="lbl" for="appliedAt">Companies you've applied to or interviewed with before (comma separated, leave blank if none)</label><input id="appliedAt" placeholder="SpaceX"></div>
+        <div class="full"><label class="lbl" for="referredBy">Who referred you, if anyone (name; leave blank if no referral)</label><input id="referredBy"></div>
         <div class="full"><h3 class="sub">Short answers</h3><p class="small" id="shortNote">Questions like "Why do you want to join?" are different on every form. <b>Pro</b> writes a first draft of each one from your resume and the notes below, and marks it for you to check. Where a form has a cover letter box, Pro also writes a cover letter for that job from your resume, your notes and the job posting. On Free, the add-on lists the questions on each form for you to write and uses your default cover letter. Pro drafts are written with Google's Gemini (<a href="../privacy.html#apply">privacy</a>).</p></div>
         <div class="full"><label class="lbl" for="background">Notes for written answers: projects, what you want to work on, why internships matter to you</label><textarea id="background" placeholder="Led the engine test stand for our rocketry club. Want to work on propulsion and test."></textarea></div>
         <div class="full"><label class="lbl" for="coverLetter">Default cover letter (optional, used where a form has a cover letter box and Pro can't write one)</label><textarea id="coverLetter"></textarea></div>
@@ -211,9 +222,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
   </div>
   <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
 </main>
-<script src="../site-config.js?v=20261221h"></script>
-<script src="../auth.js?v=20261221h"></script>
-<script src="companies.js?v=20261221h"></script>
-<script src="apply.js?v=20261221h"></script>
+<script src="../site-config.js?v=20261221i"></script>
+<script src="../auth.js?v=20261221i"></script>
+<script src="companies.js?v=20261221i"></script>
+<script src="apply.js?v=20261221i"></script>
 </body>
 </html>

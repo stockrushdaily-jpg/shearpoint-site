@@ -11,7 +11,9 @@
     "gradMonth", "gradYear", "gpa", "startDate", "currentCompany", "currentTitle", "workAuth", "sponsorship", "relocate", "coverLetter",
     "preferredName", "zip", "citizenship", "over18", "yearInSchool", "enrolled", "internSeason", "hearAbout", "fullTime", "onsite", "backgroundCheck",
     "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state",
-    "schoolStart", "mastersGrad", "gender", "hispanic", "race", "veteran", "disability"];
+    "schoolStart", "mastersGrad", "gender", "hispanic", "race", "veteran", "disability",
+    "mastersGpa", "internEndDate", "internWeeks", "projectMonths", "meetsQualifications", "returningToSchool", "driversLicense", "canLift",
+    "preferredLocations", "appliedAt", "referredBy"];
   const LONG = {coverLetter: 5000, background: 3000};
   const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
@@ -90,7 +92,7 @@
     if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} fills school, dates and the voluntary questions. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
     updateStart();
   }
-  const LATEST_ADDON = "0.5.1";
+  const LATEST_ADDON = "0.6.0";
   function newer(a, b) {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
     for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
