@@ -14,5 +14,5 @@ window.SP_CONFIG = {
   applyAddonUrl: "",
   /* Prices shown on the site. Change these numbers to change the price everywhere.
      freeQuestions: how many reported topics per company the Free plan shows. */
-  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30, freeQuestions: 2}
+  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 50, freeQuestions: 2}
 };
