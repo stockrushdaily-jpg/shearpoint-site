@@ -17,7 +17,8 @@
   };
   const MANUAL = ["ready", "applied", "assessment", "interview", "offer", "rejected", "withdrawn"];
   const MAX_RESUME = 2 * 1024 * 1024;
-  let db = null, uid = null, jobs = [], profileRow = null, addon = null, filter = "all", poll = null;
+  let db = null, uid = null, jobs = [], profileRow = null, addon = null, filter = "all", poll = null, usage = null, found = [];
+  const PRO_PICK_MAX = 200;
 
   // Same key as the add-on, so the posting, the form and the "thank you" page match.
   function jobKey(url) {
@@ -47,6 +48,7 @@
   /* ---------- plan ---------- */
   async function showPlan() {
     const u = await A.usage();
+    usage = u;
     if (!u || !u.ok) { $("planText").textContent = "Couldn't load your plan right now."; return; }
     const pro = u.plan === "pro";
     $("planTitle").textContent = pro ? "Pro plan" : "Free plan";
@@ -96,6 +98,9 @@
     const d = (data && data.data) || {};
     FIELDS.forEach((f) => { if ($(f)) $(f).value = d[f] || ""; });
     $("resumeName").textContent = data && data.resume_name ? "Saved: " + data.resume_name : "No resume saved yet.";
+    if (d.targetField) $("fField").value = d.targetField;
+    if (d.targetLocation) $("fLoc").value = d.targetLocation;
+    if (d.interests) $("fInterests").value = d.interests;
   }
   function profileComplete() {
     const d = (profileRow && profileRow.data) || {};
@@ -107,6 +112,8 @@
     if (!data.firstName || !data.lastName || !data.email) { say("profileMsg", "Add at least your name and email.", true); return; }
     $("saveProfile").disabled = true;
     say("profileMsg", "Saving…");
+    const prev = (profileRow && profileRow.data) || {};
+    ["targetField", "targetLocation", "interests"].forEach((k) => { if (prev[k]) data[k] = prev[k]; });
     const row = {user_id: uid, data, updated_at: new Date().toISOString()};
     const file = $("resume").files[0];
     try {
@@ -185,9 +192,9 @@
     const waiting = jobs.filter((j) => j.status === "queued").length;
     const running = !!(addon && addon.queue && addon.queue.running);
     const btn = $("start");
-    btn.textContent = running ? "Filling…" : waiting ? `Apply to ${waiting} in the background` : "Apply in the background";
-    btn.disabled = running || !waiting;
-    if (!running && waiting && !(addon && addon.ok)) btn.title = "Get the add-on first";
+    const noAddon = !(addon && addon.ok);
+    btn.textContent = running ? "Filling…" : noAddon ? "Needs the add-on (coming soon)" : waiting ? `Apply to ${waiting} in the background` : "Apply in the background";
+    btn.disabled = running || !waiting || noAddon;
   }
   function start() {
     if (!profileComplete()) { say("startMsg", "Save your details first.", true); return; }
@@ -243,6 +250,122 @@
     a.click();
   }
 
+  /* ---------- find internships ---------- */
+  const FIELD_WORDS = {
+    software: /software|\bswe\b|developer|backend|back-end|frontend|front-end|full.?stack|platform|infrastructure|security|mobile|\bios\b|android|systems engineer|devops|reliability/i,
+    mech: /mechanical|manufacturing|design engineer|structures|structural|thermal|propulsion|production|materials|\btest\b|integration|mechatronics/i,
+    elec: /electrical|electronics|hardware|firmware|embedded|\brf\b|power|avionics|circuit|asic|fpga|silicon|pcb/i,
+    aero: /aerospace|propulsion|\bgnc\b|guidance|flight|avionics|structures|launch|spacecraft|mission|aero/i,
+    robotics: /robot|autonomy|autonomous|perception|controls|motion|manipulation|mechatronics|planning/i,
+    data: /data|machine learning|\bml\b|\bai\b|research|analytics|scientist|model/i,
+    chem: /chemical|chemistry|materials|battery|process|cell|electrochem/i,
+    bio: /\bbio|biolog|laborator|life science|scientist/i,
+  };
+  const INTERN = /\bintern(ship)?s?\b|co-?op\b|\bstudent\b|summer 20\d\d/i;
+  const words = (t) => String(t || "").toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 2);
+
+  async function boardJobs(c) {
+    const urls = {
+      gh: `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs`,
+      lever: `https://api.lever.co/v0/postings/${c.slug}?mode=json`,
+      ashby: `https://api.ashbyhq.com/posting-api/job-board/${c.slug}`,
+    };
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(urls[c.ats], {signal: ctl.signal});
+      if (!r.ok) return [];
+      const j = await r.json();
+      if (c.ats === "gh") return (j.jobs || []).map((x) => ({title: x.title, loc: (x.location && x.location.name) || "", url: `https://job-boards.greenhouse.io/${c.slug}/jobs/${x.id}`}));
+      if (c.ats === "lever") return (Array.isArray(j) ? j : []).map((x) => ({title: x.text, loc: [(x.categories && x.categories.location) || "", x.workplaceType === "remote" ? "Remote" : ""].join(" "), url: x.hostedUrl}));
+      return (j.jobs || []).map((x) => ({title: x.title, loc: [x.location || "", x.isRemote ? "Remote" : ""].join(" "), url: x.jobUrl}));
+    } catch (_) { return []; } finally { clearTimeout(t); }
+  }
+
+  function pickLimit() {
+    if (!usage || !usage.ok) return 0;
+    if (usage.appLimit == null) return PRO_PICK_MAX;
+    const queued = jobs.filter((j) => ["queued", "filling"].includes(j.status)).length;
+    return Math.max(0, usage.appLimit - (usage.apps || 0) - queued);
+  }
+
+  async function findInternships() {
+    const field = $("fField").value;
+    const locRaw = ($("fLoc").value || "").trim();
+    const anyLoc = !locRaw || /^any(where)?$/i.test(locRaw);
+    const locs = anyLoc ? [] : locRaw.toLowerCase().split(/[,/]| or /).map((x) => x.trim()).filter(Boolean);
+    const want = words($("fInterests").value);
+    const list = (window.SP_COMPANIES || []).filter((c) => field === "any" || c.f.includes(field) || (field === "data" && c.f.includes("software")));
+    $("findBtn").disabled = true;
+    say("findMsg", `Checking ${list.length} companies…`);
+    const res = [];
+    let done = 0;
+    for (let i = 0; i < list.length; i += 8) {
+      await Promise.all(list.slice(i, i + 8).map(async (c) => {
+        const all = await boardJobs(c);
+        for (const x of all) {
+          if (!x.title || !x.url || !/^https:\/\//.test(x.url) || !INTERN.test(x.title)) continue;
+          const loc = String(x.loc || "").toLowerCase();
+          if (!anyLoc && !locs.some((l) => loc.includes(l) || (l === "remote" && /remote/.test(loc)))) continue;
+          const fieldHit = field === "any" ? 0 : (FIELD_WORDS[field] && FIELD_WORDS[field].test(x.title) ? 3 : 0);
+          // A plain "Engineering Intern" counts for any field; another field's intern doesn't.
+          const otherField = Object.keys(FIELD_WORDS).some((k) => k !== field && FIELD_WORDS[k].test(x.title));
+          if (field !== "any" && !fieldHit && (otherField || !/engineer/i.test(x.title))) continue;
+          const text = (c.tags + " " + c.name + " " + x.title).toLowerCase();
+          const interestHit = want.filter((w) => text.includes(w)).length * 2;
+          res.push({company: c.name, title: x.title.trim(), loc: String(x.loc || "").trim(), url: x.url, score: fieldHit + interestHit});
+        }
+      }));
+      done = Math.min(list.length, i + 8);
+      say("findMsg", `Checking companies… ${done} of ${list.length}`);
+    }
+    $("findBtn").disabled = false;
+    const have = new Set(jobs.map((j) => j.job_key));
+    found = res.filter((r) => !have.has(jobKey(r.url))).sort((a, b) => b.score - a.score || a.company.localeCompare(b.company)).slice(0, 400);
+    say("findMsg", found.length ? "" : "No open internships match right now. Try Any field or Any location.");
+    renderFound();
+    saveFinderPrefs(field, locRaw, $("fInterests").value);
+  }
+
+  function renderFound() {
+    $("results").hidden = !found.length;
+    if (!found.length) return;
+    $("resCount").textContent = `${found.length} internship${found.length === 1 ? "" : "s"} found`;
+    $("resList").innerHTML = found.map((r, i) => `<label class="res"><input type="checkbox" data-i="${i}"><div><div class="t">${esc(r.title)}</div><div class="m">${esc(r.company)}${r.loc ? " · " + esc(r.loc) : ""} · <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View</a></div></div></label>`).join("");
+    updatePicked();
+  }
+  function picked() { return [...$("resList").querySelectorAll("input:checked")].map((x) => found[+x.dataset.i]); }
+  function updatePicked() {
+    const n = picked().length, max = pickLimit();
+    const pro = usage && usage.ok && usage.appLimit == null;
+    $("pickCount").textContent = max ? `${n} picked · you can pick up to ${max}` + (pro ? "" : " on Free") : "You've used your free auto-applications. Pro lets you pick up to 200.";
+    $("addPicked").disabled = !n || n > max;
+    [...$("resList").querySelectorAll("input")].forEach((x) => { x.disabled = !x.checked && n >= max; });
+  }
+  async function addPicked() {
+    const rows = picked().slice(0, pickLimit()).map((r) => ({user_id: uid, url: r.url.slice(0, 2000), job_key: jobKey(r.url), company: r.company.slice(0, 200), role: r.title.slice(0, 300), status: "queued"}));
+    if (!rows.length) return;
+    $("addPicked").disabled = true;
+    const {error} = await db.from("sp_apply_jobs").insert(rows);
+    if (error) { say("findMsg", "Couldn't add them: " + error.message, true); $("addPicked").disabled = false; return; }
+    say("findMsg", `Added ${rows.length} to your list.`);
+    await loadJobs();
+    const have = new Set(jobs.map((j) => j.job_key));
+    found = found.filter((r) => !have.has(jobKey(r.url)));
+    renderFound();
+  }
+  function pickTop() {
+    const max = pickLimit();
+    [...$("resList").querySelectorAll("input")].forEach((x, i) => { x.checked = i < max; });
+    updatePicked();
+  }
+  async function saveFinderPrefs(field, loc, interests) {
+    if (!profileRow) return;
+    const data = Object.assign({}, profileRow.data || {}, {targetField: field, targetLocation: loc.slice(0, 200), interests: String(interests || "").slice(0, 300)});
+    const {error} = await db.from("sp_apply_profiles").update({data}).eq("user_id", uid);
+    if (!error) profileRow.data = data;
+  }
+
   /* ---------- start ---------- */
   async function boot() {
     if (!A || !A.enabled) { $("off").hidden = false; return; }
@@ -258,6 +381,10 @@
   }
 
   $("saveProfile").onclick = saveProfile;
+  $("findBtn").onclick = findInternships;
+  $("addPicked").onclick = addPicked;
+  $("pickTop").onclick = pickTop;
+  $("resList").addEventListener("change", updatePicked);
   $("addLinks").onclick = addLinks;
   $("start").onclick = start;
   $("csv").onclick = csv;

@@ -46,6 +46,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
 .msg{min-height:20px;font-size:14px;color:#a3a3ad;margin-top:8px}
 .warn{color:#ffb4a8}
 [hidden]{display:none!important}
+.reslist{max-height:460px;overflow:auto;border:1px solid #2c2c31;border-radius:12px;margin-top:10px}
+.res{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 12px;border-bottom:1px solid #222226;cursor:pointer}
+.res:last-child{border-bottom:0}.res input{width:18px;height:18px;margin-top:3px;accent-color:#E4572E}
+.res .t{font-weight:600}.res .m{font-size:13px;color:#a3a3ad}
 @media (max-width:700px){.grid,.steps{grid-template-columns:1fr}.jobs .hide-sm{display:none}}
 </style>
 </head>
@@ -64,7 +68,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
 
   <div class="card" id="signedOut" hidden>
     <h2>Sign in to start</h2>
-    <p class="small">Free accounts get 2 auto-applications. Pro gets unlimited.</p>
+    <p class="small">Free accounts get 5 auto-applications. Pro gets unlimited.</p>
     <a class="btn main" href="../account.html">Sign in or create a free account</a>
     <p class="small">Then come back to this page.</p>
   </div>
@@ -85,9 +89,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <a class="btn main" href="../account.html?apply=1">Sign the add-on in</a>
       </div>
       <div id="addonMissing" hidden>
-        <p class="small">Websites can't type into other companies' forms, so a small free add-on does the filling, in your own browser. It needs your Shearpoint account to work.</p>
+        <p class="small">Websites can't type into other companies' forms, so a small free browser add-on does the filling. It isn't in the Edge store yet. Your details and list are saved, and background applying starts once the add-on is out.</p>
         <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
-        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.3.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.3.1.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
       </div>
     </div>
 
@@ -127,8 +131,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
       <p class="small">Shearpoint never answers gender, race, veteran, disability or other voluntary questions, and never ticks "I agree" or "I certify" boxes. Those stay with you.</p>
     </div>
 
+    <div class="card" id="finder">
+      <h2>Find internships for you</h2>
+      <p class="small">Tell us what you want, and Shearpoint looks through live internship openings at 70+ engineering and tech companies.</p>
+      <div class="grid">
+        <div><label class="lbl" for="fField">Field</label><select id="fField">
+          <option value="any">Any field</option><option value="software">Software</option><option value="mech">Mechanical</option>
+          <option value="elec">Electrical</option><option value="aero">Aerospace</option><option value="robotics">Robotics</option>
+          <option value="data">Data and AI</option><option value="chem">Chemical and materials</option><option value="bio">Biotech</option></select></div>
+        <div><label class="lbl" for="fLoc">Location</label><input id="fLoc" placeholder="Any, or a city, state or Remote"></div>
+        <div class="full"><label class="lbl" for="fInterests">Interests (optional)</label><input id="fInterests" placeholder="rockets, robots, electric cars, AI…"></div>
+      </div>
+      <div class="row"><button class="btn main" id="findBtn" type="button">Find internships</button><span class="msg" id="findMsg" aria-live="polite"></span></div>
+      <div id="results" hidden>
+        <div class="row" style="justify-content:space-between"><b id="resCount"></b><span class="small" id="pickCount"></span></div>
+        <div id="resList" class="reslist"></div>
+        <div class="row"><button class="btn main" id="addPicked" type="button" disabled>Add picked to my list</button><button class="btn ghost" id="pickTop" type="button">Pick the top matches</button></div>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>Add internships</h2>
+      <h2>Or paste job links</h2>
       <p class="small">Paste job links, one per line. Background filling works with Greenhouse, Lever and Ashby links, which most internships use. Other links are saved to your list to fill with the add-on button.</p>
       <textarea id="links" placeholder="https://jobs.lever.co/company/…&#10;https://job-boards.greenhouse.io/company/jobs/…"></textarea>
       <div class="row"><button class="btn alt" id="addLinks" type="button">Add to my list</button><span class="msg" id="addMsg" aria-live="polite"></span></div>
@@ -153,8 +176,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
   </div>
   <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
 </main>
-<script src="../site-config.js?v=20261221b"></script>
-<script src="../auth.js?v=20261221b"></script>
-<script src="apply.js?v=20261221b"></script>
+<script src="../site-config.js?v=20261221c"></script>
+<script src="../auth.js?v=20261221c"></script>
+<script src="companies.js?v=20261221c"></script>
+<script src="apply.js?v=20261221c"></script>
 </body>
 </html>
