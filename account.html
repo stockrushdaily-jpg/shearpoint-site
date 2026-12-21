@@ -77,6 +77,13 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
       <b>Auto-applications</b>
       <p class="small" id="aTxt"></p>
     </div>
+    <div class="card" id="codeCard">
+      <b id="codeTitle">Have a trial code?</b>
+      <p class="small" id="codeHelp">Enter it to get Pro free for 7 days. One trial per account. It goes back to Free by itself, with nothing to cancel and no card needed.</p>
+      <input id="trialCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Code" aria-labelledby="codeTitle">
+      <button class="btn main" type="button" id="redeem">Redeem</button>
+      <p class="small" id="codeMsg" aria-live="polite"></p>
+    </div>
     <div class="card" id="pwCard">
       <b id="pwTitle">Password</b>
       <p class="small" id="pwHelp">Set a password so you can sign in without waiting for an email link. You can still use links too.</p>
@@ -119,7 +126,27 @@ input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;
     $("iTxt").textContent = `${u.used} of ${u.limit} used${u.plan === "pro" ? " this month" : ""}`;
     $("iBar").style.width = Math.min(100, Math.round(u.used / Math.max(1, u.limit) * 100)) + "%";
     $("aTxt").textContent = u.plan === "pro" ? `Unlimited (${u.apps || 0} used this month)` : `${u.apps || 0} of ${u.appLimit} used`;
+    showTrial();
   }
+  /* 7-day Pro trial codes. The database checks the code and ends the trial; this page only asks. */
+  const day = t => new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"});
+  async function showTrial() {
+    const db = await A.client(); if (!db) return;
+    const {data} = await db.from("sp_trial_redemptions").select("pro_until, ended").maybeSingle();
+    if (!data) return;
+    $("codeCard").hidden = true;
+    if (!data.ended && new Date(data.pro_until) > new Date()) $("plan").textContent = `Pro trial until ${day(data.pro_until)}`;
+  }
+  $("redeem").addEventListener("click", () => busy($("redeem"), async () => {
+    const code = $("trialCode").value.trim();
+    if (!code) return say("codeMsg", "Enter your code.");
+    say("codeMsg", "Checking…");
+    const {data, error} = await A.rpc("sp_redeem_trial", {p_code: code});
+    if (error) return say("codeMsg", error.message || "That code didn't work.");
+    $("trialCode").value = "";
+    say("codeMsg", `Pro is on until ${day(data)}. Enjoy it.`);
+    draw();
+  }));
   function mode(pw) {
     $("pwRow").hidden = !pw; $("pwBtns").hidden = !pw; $("linkBtns").hidden = pw; say("msg", "");
     if (pw) ($("email").value ? $("pw") : $("email")).focus();
