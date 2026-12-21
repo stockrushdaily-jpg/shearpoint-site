@@ -94,7 +94,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
       <div id="addonMissing" hidden>
         <p class="small">Websites can't type into other companies' forms, so a small free browser add-on does the filling. It isn't in the Edge store yet. Your details and list are saved, and background applying starts once the add-on is out.</p>
         <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
-        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.4.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.5.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
       </div>
     </div>
 
@@ -118,8 +118,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="major">Major</label><input id="major" placeholder="Mechanical Engineering"></div>
         <div><label class="lbl" for="gradMonth">Graduation month</label><input id="gradMonth" placeholder="June"></div>
         <div><label class="lbl" for="gradYear">Graduation year</label><input id="gradYear" inputmode="numeric" placeholder="2028"></div>
+        <div><label class="lbl" for="schoolStart">When you started at this school</label><input id="schoolStart" placeholder="August 2023"></div>
+        <div><label class="lbl" for="mastersGrad">Master's graduation (only if you're in a master's or BS/MS program)</label><input id="mastersGrad" placeholder="May 2029"></div>
         <div><label class="lbl" for="gpa">GPA (optional)</label><input id="gpa"></div>
-        <div><label class="lbl" for="startDate">Earliest start date</label><input id="startDate" placeholder="May 2027"></div>
+        <div><label class="lbl" for="startDate">Earliest date you can start the internship (not your graduation)</label><input id="startDate" placeholder="May 2027"></div>
         <div><label class="lbl" for="currentCompany">Current or last company (optional)</label><input id="currentCompany"></div>
         <div><label class="lbl" for="currentTitle">Current or last title (optional)</label><input id="currentTitle"></div>
         <div><label class="lbl" for="workAuth">Authorized to work where the job is?</label><select id="workAuth"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
@@ -142,10 +144,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="govWorked">Worked for the U.S. government?</label><select id="govWorked"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="govOfficial">Government official, or close relative of one?</label><select id="govOfficial"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="clearance">Security clearance</label><select id="clearance"><option value="">Ask me each time</option><option>None</option><option>Secret</option><option>Top Secret</option><option>Public Trust</option></select></div>
+        <div class="full"><h3 class="sub">Voluntary questions (optional)</h3><p class="small">Many forms ask these for government reporting. Pick an answer and the add-on fills it on every form. Leave one on "Ask me each time" and it stays for you.</p></div>
+        <div><label class="lbl" for="gender">Gender</label><select id="gender"><option value="">Ask me each time</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Decline to self-identify</option></select></div>
+        <div><label class="lbl" for="hispanic">Hispanic or Latino?</label><select id="hispanic"><option value="">Ask me each time</option><option>Yes</option><option>No</option><option>Decline to self-identify</option></select></div>
+        <div><label class="lbl" for="race">Race</label><select id="race"><option value="">Ask me each time</option><option>American Indian or Alaska Native</option><option>Asian</option><option>Black or African American</option><option>Native Hawaiian or Other Pacific Islander</option><option>White</option><option>Two or more races</option><option>Decline to self-identify</option></select></div>
+        <div><label class="lbl" for="veteran">Veteran status</label><select id="veteran"><option value="">Ask me each time</option><option>I am not a protected veteran</option><option>I identify as one or more of the classifications of protected veteran</option><option>I don't wish to answer</option></select></div>
+        <div><label class="lbl" for="disability">Disability</label><select id="disability"><option value="">Ask me each time</option><option>No</option><option>Yes</option><option>I don't wish to answer</option></select></div>
         <div class="full"><label class="lbl" for="workedAt">Companies you've worked or interned at (comma separated, leave blank if none)</label><input id="workedAt" placeholder="Tesla, NASA JPL"></div>
-        <div class="full"><h3 class="sub">Short answers</h3><p class="small" id="shortNote">Questions like "Why do you want to join?" are different on every form. <b>Pro</b> writes a first draft of each one from your resume and the notes below, and marks it for you to check. On Free, the add-on lists them on each form for you to write. Pro drafts are written with Google's Gemini (<a href="../privacy.html#apply">privacy</a>).</p></div>
+        <div class="full"><h3 class="sub">Short answers</h3><p class="small" id="shortNote">Questions like "Why do you want to join?" are different on every form. <b>Pro</b> writes a first draft of each one from your resume and the notes below, and marks it for you to check. Where a form has a cover letter box, Pro also writes a cover letter for that job from your resume, your notes and the job posting. On Free, the add-on lists the questions on each form for you to write and uses your default cover letter. Pro drafts are written with Google's Gemini (<a href="../privacy.html#apply">privacy</a>).</p></div>
         <div class="full"><label class="lbl" for="background">Notes for written answers: projects, what you want to work on, why internships matter to you</label><textarea id="background" placeholder="Led the engine test stand for our rocketry club. Want to work on propulsion and test."></textarea></div>
-        <div class="full"><label class="lbl" for="coverLetter">Default cover letter (optional, used only where a form has a cover letter box)</label><textarea id="coverLetter"></textarea></div>
+        <div class="full"><label class="lbl" for="coverLetter">Default cover letter (optional, used where a form has a cover letter box and Pro can't write one)</label><textarea id="coverLetter"></textarea></div>
         <div class="full">
           <label class="lbl" for="resume">Resume (PDF or Word, up to 2 MB)</label>
           <input id="resume" type="file" accept=".pdf,.doc,.docx,application/pdf">
@@ -153,7 +161,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         </div>
       </form>
       <div class="row"><button class="btn main" id="saveProfile" type="button">Save my details</button><span class="msg" id="profileMsg" aria-live="polite"></span></div>
-      <p class="small">Shearpoint never answers gender, race, veteran, disability or other voluntary questions, and never ticks "I agree" or "I certify" boxes. Those stay with you.</p>
+      <p class="small">Voluntary questions are filled only with the answers you pick above. Shearpoint never ticks "I agree" or "I certify" boxes and never presses Submit. Those stay with you.</p>
     </div>
 
     <div class="card" id="finder">
@@ -202,9 +210,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
   </div>
   <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
 </main>
-<script src="../site-config.js?v=20261221f"></script>
-<script src="../auth.js?v=20261221f"></script>
-<script src="companies.js?v=20261221f"></script>
-<script src="apply.js?v=20261221f"></script>
+<script src="../site-config.js?v=20261221g"></script>
+<script src="../auth.js?v=20261221g"></script>
+<script src="companies.js?v=20261221g"></script>
+<script src="apply.js?v=20261221g"></script>
 </body>
 </html>
