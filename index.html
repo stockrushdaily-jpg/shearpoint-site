@@ -111,6 +111,12 @@ footer .legal{flex-basis:100%;font-size:12px;color:var(--soft);margin-top:10px;m
 .round p{font-weight:500}
 .bank .btn{margin-top:22px}
 @media(max-width:820px){.picker{grid-template-columns:minmax(0,1fr)}}
+.asked{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;font-weight:500}
+.asked .rl{font-size:14px;color:var(--soft);font-weight:500}
+.asked li.lock{filter:blur(5px);user-select:none;pointer-events:none;color:var(--soft)}
+.upsell{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--blue-soft);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.upsell p{margin:0;font-size:15px}
+.bank .upsell .btn{margin-top:0}
 
 
 /* question bank */
@@ -489,7 +495,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </footer>
 
-<script src="site-config.js?v=20261220v"></script>
+<script src="site-config.js?v=20261221a"></script>
 <script src="profiles.js?v=20261220v"></script>
 <script src="data.js?v=20261220v"></script>
 <script>
@@ -533,6 +539,26 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     chips.innerHTML = list.map(c => `<button class="chip" type="button" data-n="${esc(c.n)}" aria-pressed="${c.n === current}">${esc(c.n)}</button>`).join("");
     if (f && !list.length) showCustom(filter.trim());
   };
+  /* What past candidates were asked about at each company. Free shows the first few; Pro shows all,
+     including role-specific reports. This is a display limit in the browser, not a lock on the data. */
+  const FREE_Q = ((window.SP_CONFIG || {}).pricing || {}).freeQuestions || 2;
+  let isPro = false;
+  const LOCK_FILL = ["Hidden topic from candidate reports", "Another reported topic", "More from past candidates"];
+  const askedRows = c => {
+    const seen = new Set(), rows = [];
+    const add = (t, l) => { const k = t.trim().toLowerCase(); if (!k || seen.has(k)) return; seen.add(k); rows.push({t: t.trim(), l}); };
+    c.topics.forEach(t => add(t, ""));
+    Object.values(c.roles || {}).forEach(r => { if (r.t) r.t.split("|").forEach(t => add(t, r.label || "")); });
+    return rows;
+  };
+  const askedRound = c => {
+    const rows = askedRows(c), open = isPro ? rows : rows.slice(0, FREE_Q), locked = rows.length - open.length;
+    const li = r => `<li>${esc(r.t)}${r.l ? ` <span class="rl">(${esc(r.l)})</span>` : ""}</li>`;
+    const blur = Array.from({length: Math.min(locked, 3)}, (_, i) => `<li class="lock" aria-hidden="true">${LOCK_FILL[i]}</li>`).join("");
+    return `<div class="round"><b>What past candidates were asked about</b><ol class="asked">${open.map(li).join("")}${blur}</ol>`
+      + (locked ? `<div class="upsell"><p><strong>${locked} more for ${esc(c.n)} with Pro.</strong> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">See Pro</a></div>` : "")
+      + `</div>`;
+  };
   const showBank = n => {
     const c = SPD.companies.find(x => x.n === n); if (!c) return;
     const ind = SPD.industries[c.i];
@@ -540,7 +566,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
       <div class="round"><b>What to expect</b><p>${esc(ind.format)}</p></div>
       <div class="round"><b>Interviewers</b><p>${esc(c.style)} Your practice call matches this.</p></div>
-      ${c.rep && c.topics.length ? `<div class="round"><b>Topics past candidates report</b><p>${c.topics.map(esc).join(" · ")}</p></div>` : ""}
+      ${c.rep && c.topics.length ? askedRound(c) : ""}
       ${c.len ? `<div class="round"><b>Call length</b><p id="callLen">${esc(level === "ng" ? c.ng.len : c.len)}</p></div>` : ""}
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
     wireStart(c.n);
@@ -570,6 +596,23 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     if (hit) { current = hit.n; drawChips(q.value); showBank(hit.n); }
   });
   drawTabs(); drawChips(""); showBank(current);
+  /* Pro check: only for people already signed in on this browser, so other visitors load nothing extra. */
+  (() => {
+    const C = window.SP_CONFIG || {};
+    if (!C.supabaseUrl || !C.apiUrl) return;
+    let signedIn = false;
+    try { signedIn = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (_) {}
+    if (!signedIn) return;
+    const s = document.createElement("script");
+    s.src = "auth.js?v=20261221a";
+    s.onload = async () => {
+      try {
+        const u = window.SPAuth && await window.SPAuth.usage();
+        if (u && u.plan === "pro") { isPro = true; if (curInd !== "__general" && SPD.companies.some(c => c.n === current)) showBank(current); }
+      } catch (_) {}
+    };
+    document.head.appendChild(s);
+  })();
 
   const lines = [
     ["You", "Hi, nice to meet you both!"],
@@ -622,14 +665,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     .map(([n, v]) => `<div><span>${n}</span><span class="t"><b class="${v < 80 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`).join("");
 
   const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const PR = (window.SP_CONFIG || {}).pricing || {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30};
+  const PR = (window.SP_CONFIG || {}).pricing || {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30, freeQuestions: 2};
   const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
     {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
-     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
+     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `See the first ${PR.freeQuestions || 2} things past candidates were asked about at each company`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
      btn: ["Start free", "account.html", "alt"]},
     {n: "Pro", price: `${PR.currency}${PR.proMonthly}<span style="font-size:18px;font-weight:600"> / month</span>`, sub: `or ${PR.currency}${PR.proYearly} a year, about ${save}% less`, cls: "pro", c: "#E4572E",
-     items: [`${PR.proInterviews} practice interviews every month`, "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
+     items: [`${PR.proInterviews} practice interviews every month`, "Everything past candidates were asked about at every company, including role reports", "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
      btn: ["Checkout coming soon", "#early", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
