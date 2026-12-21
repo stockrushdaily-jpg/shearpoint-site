@@ -321,7 +321,11 @@
     }
     $("findBtn").disabled = false;
     const have = new Set(jobs.map((j) => j.job_key));
-    found = res.filter((r) => !have.has(jobKey(r.url))).sort((a, b) => b.score - a.score || a.company.localeCompare(b.company)).slice(0, 400);
+    // Best matches first, mixed across companies so the top picks aren't all one company.
+    const sorted = res.filter((r) => !have.has(jobKey(r.url))).sort((a, b) => b.score - a.score || a.company.localeCompare(b.company));
+    const seenCo = {};
+    sorted.forEach((r) => { r.rank = (seenCo[r.company] = (seenCo[r.company] || 0) + 1); });
+    found = sorted.sort((a, b) => (a.rank - b.rank) || (b.score - a.score)).slice(0, 400);
     say("findMsg", found.length ? "" : "No open internships match right now. Try Any field or Any location.");
     renderFound();
     saveFinderPrefs(field, locRaw, $("fInterests").value);
