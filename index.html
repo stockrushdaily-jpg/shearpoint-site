@@ -556,7 +556,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     const li = r => `<li>${esc(r.t)}${r.l ? ` <span class="rl">(${esc(r.l)})</span>` : ""}</li>`;
     const blur = Array.from({length: Math.min(locked, 3)}, (_, i) => `<li class="lock" aria-hidden="true">${LOCK_FILL[i]}</li>`).join("");
     return `<div class="round"><b>What past candidates were asked about</b><ol class="asked">${open.map(li).join("")}${blur}</ol>`
-      + (locked ? `<div class="upsell"><p><b>${locked} more for ${esc(c.n)} with Pro.</b> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">See Pro</a></div>` : "")
+      + (locked ? `<div class="upsell"><p><strong>${locked} more for ${esc(c.n)} with Pro.</strong> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">See Pro</a></div>` : "")
       + `</div>`;
   };
   const showBank = n => {
