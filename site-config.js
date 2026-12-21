@@ -13,5 +13,5 @@ window.SP_CONFIG = {
   /* Shearpoint Apply: paste the Microsoft Edge Add-ons store link here once it's approved. */
   applyAddonUrl: "",
   /* Prices shown on the site. Change these numbers to change the price everywhere. */
-  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 2, proInterviews: 30}
+  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30}
 };

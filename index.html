@@ -449,7 +449,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <a class="btn main" href="apply/">Start auto-applying</a>
           <a class="btn alt" href="privacy.html#apply">Privacy</a>
         </div>
-        <p class="small">Free accounts include 2 auto-applications. Pro includes unlimited.</p>
+        <p class="small">Free accounts include 5 auto-applications. Pro includes unlimited.</p>
       </div>
     </div>
   </div>
@@ -622,7 +622,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     .map(([n, v]) => `<div><span>${n}</span><span class="t"><b class="${v < 80 ? "lo" : ""}" style="width:${v}%"></b></span><em>${v}</em></div>`).join("");
 
   const tick = c => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const PR = (window.SP_CONFIG || {}).pricing || {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 2, proInterviews: 30};
+  const PR = (window.SP_CONFIG || {}).pricing || {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30};
   const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
     {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
