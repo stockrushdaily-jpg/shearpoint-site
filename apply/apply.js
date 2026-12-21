@@ -17,7 +17,7 @@
   };
   const MANUAL = ["ready", "applied", "assessment", "interview", "offer", "rejected", "withdrawn"];
   const MAX_RESUME = 2 * 1024 * 1024;
-  let db = null, uid = null, jobs = [], profileRow = null, addon = null, filter = "all", poll = null, usage = null, found = [];
+  let db = null, uid = null, myEmail = "", waitingFor = 0, jobs = [], profileRow = null, addon = null, filter = "all", poll = null, usage = null, found = [];
   const PRO_PICK_MAX = 200;
 
   // Same key as the add-on, so the posting, the form and the "thank you" page match.
@@ -68,23 +68,45 @@
     $("addonMissing").hidden = !!(st && st.ok);
     if (st && st.ok && st.signedIn) {
       const q = st.queue || {};
-      $("addonText").textContent = q.running ? `Filling in the background: ${q.ready || 0} of ${q.total || 0} ready.` : `Signed in as ${st.email || "you"}.`;
+      if (otherAccount()) {
+        $("addonText").textContent = `The add-on is signed in as ${st.email}, but your details and list are on ${myEmail}. Click the Shearpoint add-on in your browser's toolbar, sign out, then sign it in as ${myEmail}.`;
+        $("addonSignin").hidden = false;
+      } else {
+        $("addonText").textContent = q.running ? `Filling in the background: ${q.ready || 0} of ${q.total || 0} ready.` : `Signed in as ${st.email || "you"}.`;
+      }
     }
     const url = C.applyAddonUrl || "";
     if (url && /^https:\/\//.test(url)) { $("addonGet").href = url; $("addonGet").hidden = false; $("addonSoon").hidden = true; }
     $("betaBox").hidden = !/[?&]beta=1/.test(location.search);
     updateStart();
   }
+  function otherAccount() {
+    const st = addon;
+    return !!(st && st.ok && st.signedIn && st.email && myEmail && st.email.toLowerCase() !== myEmail.toLowerCase());
+  }
+  const QUEUE_MSG = {
+    profile: "The add-on couldn't find your saved details. Save your details, then press this again.",
+    signin: "Sign the add-on in again, then press this again.",
+    limit: "You've used your free auto-applications. Pro gives you unlimited ones.",
+    network: "The add-on couldn't reach Shearpoint. Check your connection and try again.",
+    error: "Something went wrong in the add-on. Reload this page and try again.",
+  };
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.origin !== location.origin || !e.data) return;
     if (e.data.type === "shearpoint-apply-status") {
       const was = addon && addon.queue && addon.queue.running;
       addon = e.data.status || null;
       showAddon();
-      if (was && !(addon && addon.queue && addon.queue.running)) { loadJobs(); showPlan(); }
+      const q = (addon && addon.queue) || {};
+      if (waitingFor && !q.running && q.at >= waitingFor) {
+        waitingFor = 0;
+        if (q.message && q.message !== "limit" && !q.total) say("startMsg", QUEUE_MSG[q.message] || QUEUE_MSG.error, true);
+        else if (q.message === "limit") say("startMsg", QUEUE_MSG.limit, true);
+      }
+      if (was && !q.running) { loadJobs(); showPlan(); }
     }
     if (e.data.type === "shearpoint-apply-started") {
-      if (e.data.ok) { say("startMsg", "Started. Keep this browser open. Filled applications appear in an orange Shearpoint tab group."); startPolling(); }
+      if (e.data.ok) { waitingFor = Date.now() - 2000; say("startMsg", "Started. Keep this browser open. Filled applications appear in an orange Shearpoint tab group."); startPolling(); }
       else say("startMsg", e.data.error === "signin" ? "Sign the add-on in first." : "The add-on didn't respond. Reload this page and try again.", true);
     }
   });
@@ -192,9 +214,9 @@
     const waiting = jobs.filter((j) => j.status === "queued").length;
     const running = !!(addon && addon.queue && addon.queue.running);
     const btn = $("start");
-    const noAddon = !(addon && addon.ok);
-    btn.textContent = running ? "Filling…" : noAddon ? "Needs the add-on (coming soon)" : waiting ? `Apply to ${waiting} in the background` : "Apply in the background";
-    btn.disabled = running || !waiting || noAddon;
+    const noAddon = !(addon && addon.ok), wrong = otherAccount();
+    btn.textContent = running ? "Filling…" : noAddon ? "Needs the add-on (coming soon)" : wrong ? "Add-on is on another account" : waiting ? `Apply to ${waiting} in the background` : "Apply in the background";
+    btn.disabled = running || !waiting || noAddon || wrong;
   }
   function start() {
     if (!profileComplete()) { say("startMsg", "Save your details first.", true); return; }
@@ -378,6 +400,7 @@
     $("signedOut").hidden = true;
     $("app").hidden = false;
     uid = s.user.id;
+    myEmail = s.user.email || "";
     db = await A.client();
     showAddon();
     askAddon();
