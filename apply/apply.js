@@ -10,7 +10,8 @@
   const FIELDS = ["firstName", "lastName", "email", "phone", "location", "country", "linkedin", "github", "portfolio", "school", "degree", "major",
     "gradMonth", "gradYear", "gpa", "startDate", "currentCompany", "currentTitle", "workAuth", "sponsorship", "relocate", "coverLetter",
     "preferredName", "zip", "citizenship", "over18", "yearInSchool", "enrolled", "internSeason", "hearAbout", "fullTime", "onsite", "backgroundCheck",
-    "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state"];
+    "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state",
+    "schoolStart", "mastersGrad", "gender", "hispanic", "race", "veteran", "disability"];
   const LONG = {coverLetter: 5000, background: 3000};
   const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
