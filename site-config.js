@@ -10,6 +10,8 @@ window.SP_CONFIG = {
   apiUrl: "https://shearpoint-live.stockrush-daily.workers.dev",
   supabaseUrl: "https://rjsptctlgxqqhzadprry.supabase.co",
   supabaseAnonKey: "sb_publishable_9yix1CX-9yk0MoTNIY1JEQ_olNKvKat",
+  /* Shearpoint Apply: paste the Microsoft Edge Add-ons store link here once it's approved. */
+  applyAddonUrl: "",
   /* Prices shown on the site. Change these numbers to change the price everywhere. */
   pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 2, proInterviews: 30}
 };

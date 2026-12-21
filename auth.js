@@ -93,5 +93,7 @@
     } catch (_) { return {ok: false, error: "network"}; }
   }
   async function onChange(fn) { const c = await sb(); if (c) c.auth.onAuthStateChange((e, s) => fn(s, e)); }
-  root.SPAuth = {enabled, session, signIn, signOut, onChange, applyLink, rpc, isAdmin, passwordSignIn, passwordSignUp, setPassword, resetPassword, applyPassword, explain, usage: () => api("/usage"), start: () => api("/start", "POST")};
+  // The signed-in Supabase client, for pages that read and write the person's own rows.
+  async function client() { return sb(); }
+  root.SPAuth = {enabled, client, session, signIn, signOut, onChange, applyLink, rpc, isAdmin, passwordSignIn, passwordSignUp, setPassword, resetPassword, applyPassword, explain, usage: () => api("/usage"), start: () => api("/start", "POST")};
 })(window);
