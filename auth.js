@@ -94,6 +94,6 @@
   }
   async function onChange(fn) { const c = await sb(); if (c) c.auth.onAuthStateChange((e, s) => fn(s, e)); }
   // The signed-in Supabase client, for pages that read and write the person's own rows.
-  async function client() { return sb(); }
-  root.SPAuth = {enabled, client, session, signIn, signOut, onChange, applyLink, rpc, isAdmin, passwordSignIn, passwordSignUp, setPassword, resetPassword, applyPassword, explain, usage: () => api("/usage"), start: () => api("/start", "POST")};
+  async function dbClient() { return sb(); }
+  root.SPAuth = {enabled, client: dbClient, session, signIn, signOut, onChange, applyLink, rpc, isAdmin, passwordSignIn, passwordSignUp, setPassword, resetPassword, applyPassword, explain, usage: () => api("/usage"), start: () => api("/start", "POST")};
 })(window);
