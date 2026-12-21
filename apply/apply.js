@@ -8,8 +8,11 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const FIELDS = ["firstName", "lastName", "email", "phone", "location", "country", "linkedin", "github", "portfolio", "school", "degree", "major",
-    "gradMonth", "gradYear", "gpa", "startDate", "currentCompany", "currentTitle", "workAuth", "sponsorship", "relocate", "coverLetter"];
-  const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$/i;
+    "gradMonth", "gradYear", "gpa", "startDate", "currentCompany", "currentTitle", "workAuth", "sponsorship", "relocate", "coverLetter",
+    "preferredName", "zip", "citizenship", "over18", "yearInSchool", "enrolled", "internSeason", "hearAbout", "fullTime", "onsite", "backgroundCheck",
+    "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state"];
+  const LONG = {coverLetter: 5000, background: 3000};
+  const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
     saved: ["Fill by hand", ""], queued: ["Waiting", ""], filling: ["Filling…", "go"], ready: ["Ready to submit", "go"],
     applied: ["Applied", "ok"], assessment: ["Assessment", "ok"], interview: ["Interview", "ok"], offer: ["Offer", "ok"],
@@ -65,12 +68,14 @@
     const st = addon;
     $("addonOk").hidden = !(st && st.ok && st.signedIn);
     $("addonSignin").hidden = !(st && st.ok && !st.signedIn);
+    $("notSignedIn").hidden = false;
     $("addonMissing").hidden = !!(st && st.ok);
     if (st && st.ok && st.signedIn) {
       const q = st.queue || {};
       if (otherAccount()) {
-        $("addonText").textContent = `The add-on is signed in as ${st.email}, but your details and list are on ${myEmail}. Click the Shearpoint add-on in your browser's toolbar, sign out, then sign it in as ${myEmail}.`;
+        $("addonText").textContent = `The add-on is signed in as ${st.email}, but your details and list are on ${myEmail}. Connect it to this account below.`;
         $("addonSignin").hidden = false;
+        $("notSignedIn").hidden = true;
       } else {
         $("addonText").textContent = q.running ? `Filling in the background: ${q.ready || 0} of ${q.total || 0} ready.` : `Signed in as ${st.email || "you"}.`;
       }
@@ -105,11 +110,36 @@
       }
       if (was && !q.running) { loadJobs(); showPlan(); }
     }
+    if (e.data.type === "shearpoint-apply-opened") {
+      say("startMsg", e.data.opened ? `Opened ${e.data.opened} filled application${e.data.opened === 1 ? "" : "s"}. Check each one and press Submit yourself.` : "The filled tabs were closed. Open them from your list below.", !e.data.opened);
+    }
     if (e.data.type === "shearpoint-apply-started") {
       if (e.data.ok) { waitingFor = Date.now() - 2000; say("startMsg", "Started. Keep this browser open. Filled applications appear in an orange Shearpoint tab group."); startPolling(); }
       else say("startMsg", e.data.error === "signin" ? "Sign the add-on in first." : "The add-on didn't respond. Reload this page and try again.", true);
     }
   });
+  // One click: give the add-on its own sign-in for the account signed in here.
+  async function connectAddon() {
+    const btn = $("connectAddon");
+    btn.disabled = true;
+    say("connectMsg", "Connecting…");
+    try {
+      const c = await A.client();
+      const {data, error} = await c.auth.refreshSession();
+      const s = data && data.session;
+      if (error || !s) throw new Error("signin");
+      const r = await fetch(C.apiUrl + "/addon-session", {method: "POST", headers: {Authorization: "Bearer " + s.access_token}});
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok || !j.access_token) throw new Error(j.error || "server");
+      const h = new URLSearchParams({access_token: j.access_token, refresh_token: j.refresh_token, expires_at: String(j.expires_at || "")});
+      location.href = "../account.html?apply=1#" + h.toString();
+    } catch (e) {
+      say("connectMsg", "That didn't work. Use the email or password link instead.", true);
+      btn.disabled = false;
+    }
+  }
+  $("connectAddon").addEventListener("click", connectAddon);
+  $("openReady").addEventListener("click", () => window.postMessage({type: "shearpoint-apply-open"}, location.origin));
   const askAddon = () => window.postMessage({type: "shearpoint-apply-hello"}, location.origin);
 
   /* ---------- profile ---------- */
@@ -130,7 +160,7 @@
   }
   async function saveProfile() {
     const data = {};
-    FIELDS.forEach((f) => { data[f] = ($(f).value || "").trim().slice(0, f === "coverLetter" ? 5000 : 300); });
+    FIELDS.forEach((f) => { data[f] = ($(f).value || "").trim().slice(0, LONG[f] || 300); });
     if (!data.firstName || !data.lastName || !data.email) { say("profileMsg", "Add at least your name and email.", true); return; }
     $("saveProfile").disabled = true;
     say("profileMsg", "Saving…");
@@ -192,7 +222,7 @@
     $("addLinks").disabled = false;
     if (error) { say("addMsg", "Couldn't add them: " + error.message, true); return; }
     $("links").value = "";
-    say("addMsg", `Added ${rows.length}.` + (other ? ` ${other} ${other === 1 ? "isn't" : "aren't"} on Greenhouse, Lever or Ashby, so open ${other === 1 ? "it" : "them"} and use the add-on's Fill this page button.` : ""));
+    say("addMsg", `Added ${rows.length}.` + (other ? ` ${other} ${other === 1 ? "isn't" : "aren't"} on Greenhouse, Lever, Ashby or Workday, so open ${other === 1 ? "it" : "them"} and use the add-on's Fill this page button.` : ""));
     loadJobs();
   }
   async function updateJob(id, fields) {
@@ -242,6 +272,9 @@
     const by = (s) => jobs.filter((j) => j.status === s).length;
     const sent = jobs.filter((j) => ["applied", "assessment", "interview", "offer"].includes(j.status)).length;
     $("counts").textContent = jobs.length ? `${sent} sent · ${by("ready")} ready to submit · ${by("queued")} waiting` : "";
+    const nReady = by("ready");
+    $("openReady").hidden = !(nReady && addon && addon.ok && addon.signedIn && !otherAccount());
+    $("openReady").textContent = `Open the ${nReady} ready to submit`;
     const list = jobs.filter(matches);
     $("empty").hidden = jobs.length > 0;
     $("rows").innerHTML = list.map((j) => {
@@ -286,12 +319,34 @@
   const INTERN = /\bintern(ship)?s?\b|co-?op\b|\bstudent\b|summer 20\d\d/i;
   const words = (t) => String(t || "").toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 2);
 
+  let wdPromise = null;
+  function wdBatch() {
+    if (wdPromise) return wdPromise;
+    const list = (window.SP_COMPANIES || []).filter((c) => c.ats === "wd").map((c) => c.slug.split("|"));
+    if (!(addon && addon.ok) || !list.length) return Promise.resolve({});
+    wdPromise = new Promise((resolve) => {
+      const id = Math.random().toString(36).slice(2);
+      const done = (jobs) => { window.removeEventListener("message", h); clearTimeout(t); resolve(jobs || {}); };
+      const h = (e) => { if (e.source === window && e.origin === location.origin && e.data && e.data.type === "shearpoint-apply-wd-jobs" && e.data.id === id) done(e.data.jobs); };
+      window.addEventListener("message", h);
+      const t = setTimeout(() => done({}), 40000);
+      window.postMessage({type: "shearpoint-apply-wd", id, list}, location.origin);
+    });
+    wdPromise.then(() => setTimeout(() => { wdPromise = null; }, 60000));
+    return wdPromise;
+  }
   async function boardJobs(c) {
     const urls = {
       gh: `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs`,
       lever: `https://api.lever.co/v0/postings/${c.slug}?mode=json`,
       ashby: `https://api.ashbyhq.com/posting-api/job-board/${c.slug}`,
     };
+    if (c.ats === "wd") {
+      // Workday boards don't let websites read them, so the add-on reads them from this browser.
+      const [host, , site] = c.slug.split("|");
+      const all = (await wdBatch())[c.slug] || [];
+      return all.map((x) => ({title: x.title, loc: x.loc || "", url: `https://${host}/en-US/${site}${x.path}`}));
+    }
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 12000);
     try {
@@ -348,7 +403,8 @@
     const seenCo = {};
     sorted.forEach((r) => { r.rank = (seenCo[r.company] = (seenCo[r.company] || 0) + 1); });
     found = sorted.sort((a, b) => (a.rank - b.rank) || (b.score - a.score)).slice(0, 400);
-    say("findMsg", found.length ? "" : "No open internships match right now. Try Any field or Any location.");
+    const wdSkipped = !(addon && addon.ok) && list.some((c) => c.ats === "wd");
+    say("findMsg", (found.length ? "" : "No open internships match right now. Try Any field or Any location. ") + (wdSkipped ? "Workday companies like Boeing and Nvidia show up once the Shearpoint add-on is installed." : ""));
     renderFound();
     saveFinderPrefs(field, locRaw, $("fInterests").value);
   }

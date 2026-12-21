@@ -22,6 +22,7 @@ h2{font:800 20px/1.2 Manrope,sans-serif;margin:0 0 4px}
 input,select,textarea{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;color:#fff;padding:11px 13px;font:16px Inter,sans-serif}
 textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset:1px;border-color:transparent}
+.sub{font-size:16px;margin:14px 0 2px}
 .lbl{display:block;font-size:13px;color:#a3a3ad;margin:0 0 4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
@@ -85,13 +86,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
       <h2>The Shearpoint add-on</h2>
       <div id="addonOk" hidden><span class="pill ok">Connected</span> <span class="small" id="addonText"></span></div>
       <div id="addonSignin" hidden>
-        <p class="small">The add-on is installed but not signed in.</p>
-        <a class="btn main" href="../account.html?apply=1">Sign the add-on in</a>
+        <p class="small" id="notSignedIn">The add-on is installed but not signed in.</p>
+        <button class="btn main" id="connectAddon" type="button">Connect the add-on to this account</button>
+        <a class="small" id="signinLink" href="../account.html?apply=1">or sign it in with an email or password</a>
+        <span class="msg" id="connectMsg" aria-live="polite"></span>
       </div>
       <div id="addonMissing" hidden>
         <p class="small">Websites can't type into other companies' forms, so a small free browser add-on does the filling. It isn't in the Edge store yet. Your details and list are saved, and background applying starts once the add-on is out.</p>
         <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
-        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.3.1.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.4.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
       </div>
     </div>
 
@@ -105,6 +108,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567"></div>
         <div><label class="lbl" for="location">City</label><input id="location" placeholder="San Diego, CA"></div>
         <div><label class="lbl" for="country">Country</label><input id="country" placeholder="United States"></div>
+        <div><label class="lbl" for="address1">Street address (Workday forms ask for it)</label><input id="address1" autocomplete="address-line1"></div>
+        <div><label class="lbl" for="state">State or province</label><input id="state" placeholder="California" autocomplete="address-level1"></div>
         <div><label class="lbl" for="linkedin">LinkedIn</label><input id="linkedin" type="url" placeholder="https://linkedin.com/in/…"></div>
         <div><label class="lbl" for="github">GitHub</label><input id="github" type="url" placeholder="https://github.com/…"></div>
         <div class="full"><label class="lbl" for="portfolio">Portfolio or website</label><input id="portfolio" type="url"></div>
@@ -120,6 +125,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="workAuth">Authorized to work where the job is?</label><select id="workAuth"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="sponsorship">Need visa sponsorship?</label><select id="sponsorship"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="relocate">Willing to relocate?</label><select id="relocate"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div class="full"><h3 class="sub">Questions most forms ask</h3><p class="small">Answer these once and the add-on fills them on every form. Anything left on "Ask me each time" stays for you to answer.</p></div>
+        <div><label class="lbl" for="preferredName">Preferred first name (optional)</label><input id="preferredName"></div>
+        <div><label class="lbl" for="zip">ZIP or postal code</label><input id="zip" autocomplete="postal-code"></div>
+        <div><label class="lbl" for="citizenship">Citizenship</label><select id="citizenship"><option value="">Ask me each time</option><option>U.S. citizen</option><option>U.S. permanent resident (green card)</option><option>Refugee or asylee</option><option>Other (on a visa or outside the U.S.)</option></select></div>
+        <div><label class="lbl" for="over18">18 or older?</label><select id="over18"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="yearInSchool">Year in school</label><select id="yearInSchool"><option value="">Ask me each time</option><option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Master's student</option><option>PhD student</option></select></div>
+        <div><label class="lbl" for="enrolled">Currently a student?</label><select id="enrolled"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="internSeason">Internship season you want</label><input id="internSeason" placeholder="Summer 2027"></div>
+        <div><label class="lbl" for="hearAbout">How you found the job</label><select id="hearAbout"><option value="">Ask me each time</option><option>Company website</option><option>LinkedIn</option><option>Handshake</option><option>Career fair or school</option><option>Job board</option><option>Referral</option><option>Social media</option></select></div>
+        <div><label class="lbl" for="fullTime">Can work full-time during the internship?</label><select id="fullTime"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="onsite">Willing to work on-site?</label><select id="onsite"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="backgroundCheck">OK with a background check or drug screen?</label><select id="backgroundCheck"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="priorInternship">Done an internship or co-op before?</label><select id="priorInternship"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="relatives">Relatives at companies you apply to?</label><select id="relatives"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="govWorked">Worked for the U.S. government?</label><select id="govWorked"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="govOfficial">Government official, or close relative of one?</label><select id="govOfficial"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="clearance">Security clearance</label><select id="clearance"><option value="">Ask me each time</option><option>None</option><option>Secret</option><option>Top Secret</option><option>Public Trust</option></select></div>
+        <div class="full"><label class="lbl" for="workedAt">Companies you've worked or interned at (comma separated, leave blank if none)</label><input id="workedAt" placeholder="Tesla, NASA JPL"></div>
+        <div class="full"><h3 class="sub">Short answers</h3><p class="small" id="shortNote">Questions like "Why do you want to join?" are different on every form. <b>Pro</b> writes a first draft of each one from your resume and the notes below, and marks it for you to check. On Free, the add-on lists them on each form for you to write. Pro drafts are written with Google's Gemini (<a href="../privacy.html#apply">privacy</a>).</p></div>
+        <div class="full"><label class="lbl" for="background">Notes for written answers: projects, what you want to work on, why internships matter to you</label><textarea id="background" placeholder="Led the engine test stand for our rocketry club. Want to work on propulsion and test."></textarea></div>
         <div class="full"><label class="lbl" for="coverLetter">Default cover letter (optional, used only where a form has a cover letter box)</label><textarea id="coverLetter"></textarea></div>
         <div class="full">
           <label class="lbl" for="resume">Resume (PDF or Word, up to 2 MB)</label>
@@ -152,7 +177,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
 
     <div class="card">
       <h2>Or paste job links</h2>
-      <p class="small">Paste job links, one per line. Background filling works with Greenhouse, Lever and Ashby links, which most internships use. Other links are saved to your list to fill with the add-on button.</p>
+      <p class="small">Paste job links, one per line. Background filling works with Greenhouse, Lever, Ashby and Workday links, which most internships use. On Workday, sign in to each company once and the add-on does the rest. Other links are saved to your list to fill with the add-on button.</p>
       <textarea id="links" placeholder="https://jobs.lever.co/company/…&#10;https://job-boards.greenhouse.io/company/jobs/…"></textarea>
       <div class="row"><button class="btn alt" id="addLinks" type="button">Add to my list</button><span class="msg" id="addMsg" aria-live="polite"></span></div>
     </div>
@@ -160,7 +185,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
     <div class="card">
       <div class="row" style="margin-top:0;justify-content:space-between">
         <div><h2>My applications</h2><div class="small" id="counts"></div></div>
-        <button class="btn main" id="start" type="button" disabled>Apply in the background</button>
+        <div class="row" style="margin-top:0"><button class="btn" id="openReady" type="button" hidden>Open the ones ready to submit</button>
+        <button class="btn main" id="start" type="button" disabled>Apply in the background</button></div>
       </div>
       <div class="msg" id="startMsg" aria-live="polite"></div>
       <div class="tabs" id="filters" role="group" aria-label="Show">
@@ -176,9 +202,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
   </div>
   <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
 </main>
-<script src="../site-config.js?v=20261221e"></script>
-<script src="../auth.js?v=20261221e"></script>
-<script src="companies.js?v=20261221e"></script>
-<script src="apply.js?v=20261221e"></script>
+<script src="../site-config.js?v=20261221f"></script>
+<script src="../auth.js?v=20261221f"></script>
+<script src="companies.js?v=20261221f"></script>
+<script src="apply.js?v=20261221f"></script>
 </body>
 </html>
