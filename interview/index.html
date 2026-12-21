@@ -294,7 +294,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 <script src="../questions.js?v=20261220v"></script>
 <script src="code.js?v=20261220v"></script>
 <script src="engine.js?v=20261220v"></script>
-<script src="../site-config.js?v=20261220v"></script>
+<script src="../site-config.js?v=20261221p"></script>
 <script src="live.js?v=20261220v"></script>
 <script src="../auth.js?v=20261220v"></script>
 <script>
@@ -824,7 +824,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
     const lm = $("limitMsg"); lm.hidden = false;
     if (r && r.error === "limit") lm.innerHTML = r.plan === "pro"
       ? `You've used all ${r.limit} interviews this month. They reset at the start of next month.`
-      : `You've used your free interview. Pro gives you ${PR.proInterviews || 30} interviews a month. <a href="../#pricing" style="color:#fff">See plans</a>`;
+      : `You've used your free interview. Pro gives you ${PR.proInterviews || 50} interviews a month. <a href="../#pricing" style="color:#fff">See plans</a>`;
     else lm.textContent = "We couldn't start the interview just now. Check your connection and try again.";
     lm.scrollIntoView({behavior: "smooth", block: "center"});
     return false;
