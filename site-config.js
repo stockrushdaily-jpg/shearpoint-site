@@ -12,6 +12,7 @@ window.SP_CONFIG = {
   supabaseAnonKey: "sb_publishable_9yix1CX-9yk0MoTNIY1JEQ_olNKvKat",
   /* Shearpoint Apply: paste the Microsoft Edge Add-ons store link here once it's approved. */
   applyAddonUrl: "",
-  /* Prices shown on the site. Change these numbers to change the price everywhere. */
-  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30}
+  /* Prices shown on the site. Change these numbers to change the price everywhere.
+     freeQuestions: how many reported topics per company the Free plan shows. */
+  pricing: {currency: "$", proMonthly: 39, proYearly: 279, freeInterviews: 1, freeApplications: 5, proInterviews: 30, freeQuestions: 2}
 };
