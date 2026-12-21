@@ -123,7 +123,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="mastersGrad">Master's graduation (only if you're in a master's or BS/MS program)</label><input id="mastersGrad" placeholder="May 2029"></div>
         <div><label class="lbl" for="gpa">GPA on a 4.0 scale (forms often require it)</label><input id="gpa" inputmode="decimal" placeholder="3.6"></div>
         <div><label class="lbl" for="mastersGpa">Master's GPA (only if you have one)</label><input id="mastersGpa" inputmode="decimal"></div>
-        <div><label class="lbl" for="startDate">Earliest date you can start the internship (not your graduation)</label><input id="startDate" placeholder="May 2027"></div>
+        <div><label class="lbl" for="startDate">Earliest date you can start the internship (not your graduation)</label><input id="startDate" placeholder="May 18, 2027"></div>
         <div><label class="lbl" for="internEndDate">Latest date you can work until</label><input id="internEndDate" placeholder="August 2027"></div>
         <div><label class="lbl" for="currentCompany">Current or last company (optional)</label><input id="currentCompany"></div>
         <div><label class="lbl" for="currentTitle">Current or last title (optional)</label><input id="currentTitle"></div>
@@ -159,6 +159,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
         <div><label class="lbl" for="returningToSchool">Going back to school after the internship?</label><select id="returningToSchool"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="driversLicense">Valid driver's license?</label><select id="driversLicense"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
         <div><label class="lbl" for="canLift">Can lift 25 to 50 lbs if a job needs it?</label><select id="canLift"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="essentialFunctions">Can you do the job's essential duties, with or without accommodation?</label><select id="essentialFunctions"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="satScore">SAT score (or "Did not take")</label><input id="satScore" list="testOpts" placeholder="1450"></div>
+        <div><label class="lbl" for="actScore">ACT score (or "Did not take")</label><input id="actScore" list="testOpts" placeholder="Did not take"></div>
+        <div><label class="lbl" for="greScore">GRE score (or "Did not take")</label><input id="greScore" list="testOpts" placeholder="Did not take"></div>
+        <div><label class="lbl" for="languages">Languages you speak (comma separated)</label><input id="languages" placeholder="English, Korean"></div>
+        <datalist id="testOpts"><option value="Did not take"></option></datalist>
         <div class="full"><label class="lbl" for="preferredLocations">Places you'd most like to work, in order (comma separated)</label><input id="preferredLocations" placeholder="Austin, Los Angeles, Remote"></div>
         <div class="full"><label class="lbl" for="workedAt">Companies you've worked or interned at (comma separated, leave blank if none)</label><input id="workedAt" placeholder="Tesla, NASA JPL"></div>
         <div class="full"><label class="lbl" for="appliedAt">Companies you've applied to or interviewed with before (comma separated, leave blank if none)</label><input id="appliedAt" placeholder="SpaceX"></div>
@@ -222,9 +228,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
   </div>
   <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
 </main>
-<script src="../site-config.js?v=20261221i"></script>
-<script src="../auth.js?v=20261221i"></script>
-<script src="companies.js?v=20261221i"></script>
-<script src="apply.js?v=20261221i"></script>
+<script src="../site-config.js?v=20261221j"></script>
+<script src="../auth.js?v=20261221j"></script>
+<script src="companies.js?v=20261221j"></script>
+<script src="apply.js?v=20261221j"></script>
 </body>
 </html>

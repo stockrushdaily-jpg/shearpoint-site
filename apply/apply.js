@@ -13,7 +13,7 @@
     "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state",
     "schoolStart", "mastersGrad", "gender", "hispanic", "race", "veteran", "disability",
     "mastersGpa", "internEndDate", "internWeeks", "projectMonths", "meetsQualifications", "returningToSchool", "driversLicense", "canLift",
-    "preferredLocations", "appliedAt", "referredBy"];
+    "preferredLocations", "appliedAt", "referredBy", "essentialFunctions", "satScore", "actScore", "greScore", "languages"];
   const LONG = {coverLetter: 5000, background: 3000};
   const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
