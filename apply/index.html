@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-apply · Shearpoint AI</title>
+<meta name="description" content="Enter your details once. Shearpoint fills your internship applications in the background, and you check and submit each one.">
+<link rel="icon" href="../shearpoint-mark.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px max(5vw,18px) 80px}
+a{color:#fff}
+h1{font:800 clamp(30px,6vw,42px)/1.1 Manrope,sans-serif;margin:22px 0 8px}
+h2{font:800 20px/1.2 Manrope,sans-serif;margin:0 0 4px}
+.small{font-size:14px;color:#a3a3ad}
+.lead{color:#c9c9cf;font-size:18px;margin:0 0 6px;max-width:640px}
+.card{background:#141416;border:1px solid #2c2c31;border-radius:18px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;color:#fff;padding:11px 13px;font:16px Inter,sans-serif}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset:1px;border-color:transparent}
+.lbl{display:block;font-size:13px;color:#a3a3ad;margin:0 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.main{background:#E4572E;color:#fff}.alt{background:#26262b;color:#fff}.ghost{background:none;color:#a3a3ad;min-height:36px;padding:0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.step{background:#141416;border:1px solid #2c2c31;border-radius:16px;padding:14px}
+.step i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#E4572E;font-style:normal;font-weight:700;font-size:14px;margin-bottom:6px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#26262b;color:#e4e4e7;white-space:nowrap}
+.pill.go{background:#E4572E;color:#fff}.pill.ok{background:#11865a;color:#fff}.pill.bad{background:#3a2224;color:#ffb4a8}
+.meter{height:8px;background:#26262b;border-radius:6px;overflow:hidden;margin:8px 0 4px;max-width:320px}.meter b{display:block;height:100%;background:#E4572E}
+.jobs{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.jobs th{text-align:left;color:#a3a3ad;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid #2c2c31}
+.jobs td{padding:10px 6px;border-bottom:1px solid #222226;vertical-align:top}
+.jobs td select{padding:6px 8px;font-size:14px;border-radius:9px;width:auto}
+.jobs td input{padding:6px 8px;font-size:14px;border-radius:9px}
+.jobs .co{font-weight:600}
+.left{margin:4px 0 0;padding-left:18px;color:#a3a3ad;font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.tabs button{background:#1b1b1e;border:1px solid #2c2c31;color:#d4d4d8;border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:#0b0b0c}
+.msg{min-height:20px;font-size:14px;color:#a3a3ad;margin-top:8px}
+.warn{color:#ffb4a8}
+[hidden]{display:none!important}
+@media (max-width:700px){.grid,.steps{grid-template-columns:1fr}.jobs .hide-sm{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <a href="../" class="small">← Shearpoint AI</a>
+  <h1>Auto-apply</h1>
+  <p class="lead">Enter your details once. Add the internships you want. Shearpoint fills every application in the background while you get on with your day, then you check each one and press Submit.</p>
+  <div class="steps">
+    <div class="step"><i>1</i><br><b>Your details, once</b><div class="small">Contact, school, links, resume and your usual answers.</div></div>
+    <div class="step"><i>2</i><br><b>Filled in the background</b><div class="small">The free Shearpoint add-on fills each application in tabs you aren't looking at.</div></div>
+    <div class="step"><i>3</i><br><b>You press Submit</b><div class="small">Check each filled tab and submit. Every application lands in your list.</div></div>
+  </div>
+
+  <p class="small" id="off" hidden>Accounts aren't turned on yet, so auto-apply isn't available.</p>
+
+  <div class="card" id="signedOut" hidden>
+    <h2>Sign in to start</h2>
+    <p class="small">Free accounts get 2 auto-applications. Pro gets unlimited.</p>
+    <a class="btn main" href="../account.html">Sign in or create a free account</a>
+    <p class="small">Then come back to this page.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card" id="planCard">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <div><h2 id="planTitle">Your plan</h2><div class="small" id="planText"></div><div class="meter" id="meter" hidden><b id="meterFill"></b></div></div>
+        <a class="btn alt" href="../#pricing" id="upgrade" hidden>See Pro</a>
+      </div>
+    </div>
+
+    <div class="card" id="addonCard">
+      <h2>The Shearpoint add-on</h2>
+      <div id="addonOk" hidden><span class="pill ok">Connected</span> <span class="small" id="addonText"></span></div>
+      <div id="addonSignin" hidden>
+        <p class="small">The add-on is installed but not signed in.</p>
+        <a class="btn main" href="../account.html?apply=1">Sign the add-on in</a>
+      </div>
+      <div id="addonMissing" hidden>
+        <p class="small">Websites can't type into other companies' forms, so a small free add-on does the filling, in your own browser. It needs your Shearpoint account to work.</p>
+        <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.3.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Your details</h2>
+      <p class="small">Saved in your Shearpoint account. Only you can see them.</p>
+      <form id="profile" class="grid" autocomplete="on">
+        <div><label class="lbl" for="firstName">First name</label><input id="firstName" autocomplete="given-name"></div>
+        <div><label class="lbl" for="lastName">Last name</label><input id="lastName" autocomplete="family-name"></div>
+        <div><label class="lbl" for="email">Email for applications</label><input id="email" type="email" autocomplete="email"></div>
+        <div><label class="lbl" for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567"></div>
+        <div><label class="lbl" for="location">City</label><input id="location" placeholder="San Diego, CA"></div>
+        <div><label class="lbl" for="country">Country</label><input id="country" placeholder="United States"></div>
+        <div><label class="lbl" for="linkedin">LinkedIn</label><input id="linkedin" type="url" placeholder="https://linkedin.com/in/…"></div>
+        <div><label class="lbl" for="github">GitHub</label><input id="github" type="url" placeholder="https://github.com/…"></div>
+        <div class="full"><label class="lbl" for="portfolio">Portfolio or website</label><input id="portfolio" type="url"></div>
+        <div class="full"><label class="lbl" for="school">School</label><input id="school"></div>
+        <div><label class="lbl" for="degree">Degree</label><input id="degree" placeholder="Bachelor's"></div>
+        <div><label class="lbl" for="major">Major</label><input id="major" placeholder="Mechanical Engineering"></div>
+        <div><label class="lbl" for="gradMonth">Graduation month</label><input id="gradMonth" placeholder="June"></div>
+        <div><label class="lbl" for="gradYear">Graduation year</label><input id="gradYear" inputmode="numeric" placeholder="2028"></div>
+        <div><label class="lbl" for="gpa">GPA (optional)</label><input id="gpa"></div>
+        <div><label class="lbl" for="startDate">Earliest start date</label><input id="startDate" placeholder="May 2027"></div>
+        <div><label class="lbl" for="currentCompany">Current or last company (optional)</label><input id="currentCompany"></div>
+        <div><label class="lbl" for="currentTitle">Current or last title (optional)</label><input id="currentTitle"></div>
+        <div><label class="lbl" for="workAuth">Authorized to work where the job is?</label><select id="workAuth"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="sponsorship">Need visa sponsorship?</label><select id="sponsorship"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div><label class="lbl" for="relocate">Willing to relocate?</label><select id="relocate"><option value="">Ask me each time</option><option>Yes</option><option>No</option></select></div>
+        <div class="full"><label class="lbl" for="coverLetter">Default cover letter (optional, used only where a form has a cover letter box)</label><textarea id="coverLetter"></textarea></div>
+        <div class="full">
+          <label class="lbl" for="resume">Resume (PDF or Word, up to 2 MB)</label>
+          <input id="resume" type="file" accept=".pdf,.doc,.docx,application/pdf">
+          <div class="small" id="resumeName"></div>
+        </div>
+      </form>
+      <div class="row"><button class="btn main" id="saveProfile" type="button">Save my details</button><span class="msg" id="profileMsg" aria-live="polite"></span></div>
+      <p class="small">Shearpoint never answers gender, race, veteran, disability or other voluntary questions, and never ticks "I agree" or "I certify" boxes. Those stay with you.</p>
+    </div>
+
+    <div class="card">
+      <h2>Add internships</h2>
+      <p class="small">Paste job links, one per line. Background filling works with Greenhouse, Lever and Ashby links, which most internships use. Other links are saved to your list to fill with the add-on button.</p>
+      <textarea id="links" placeholder="https://jobs.lever.co/company/…&#10;https://job-boards.greenhouse.io/company/jobs/…"></textarea>
+      <div class="row"><button class="btn alt" id="addLinks" type="button">Add to my list</button><span class="msg" id="addMsg" aria-live="polite"></span></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <div><h2>My applications</h2><div class="small" id="counts"></div></div>
+        <button class="btn main" id="start" type="button" disabled>Apply in the background</button>
+      </div>
+      <div class="msg" id="startMsg" aria-live="polite"></div>
+      <div class="tabs" id="filters" role="group" aria-label="Show">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="todo" aria-pressed="false">To do</button>
+        <button type="button" data-f="ready" aria-pressed="false">Ready to submit</button>
+        <button type="button" data-f="sent" aria-pressed="false">Sent</button>
+      </div>
+      <table class="jobs"><thead><tr><th>Job</th><th>Status</th><th class="hide-sm">Notes</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="small" id="empty" hidden>No jobs yet. Paste some links above.</p>
+      <div class="row"><button class="btn ghost" id="csv" type="button">Download as CSV</button></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:28px"><a href="../privacy.html#apply">Privacy</a> · Shearpoint isn't affiliated with any employer or job site.</p>
+</main>
+<script src="../site-config.js?v=20261221a"></script>
+<script src="../auth.js?v=20261221a"></script>
+<script src="apply.js?v=20261221a"></script>
+</body>
+</html>
