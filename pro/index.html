@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Pro access · Shearpoint AI</title>
+<meta name="description" content="Join the early access list for Shearpoint Pro: real reported interview questions for every company, AI interview panels and unlimited auto-applications.">
+<link rel="icon" href="../shearpoint-mark.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px max(5vw,18px) 60px}
+a{color:#fff}
+.top{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:800 20px Manrope,sans-serif}
+.top img{width:30px;height:30px}
+.tag{display:inline-block;margin-top:28px;background:#E4572E22;color:#ff8a62;border:1px solid #E4572E55;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;letter-spacing:.02em}
+h1{font:800 clamp(30px,7vw,44px)/1.08 Manrope,sans-serif;margin:14px 0 10px}
+.lead{color:#c9c9d1;margin:0 0 6px}
+.small{font-size:14px;color:#a3a3ad}
+.card{background:#141416;border:1px solid #2c2c31;border-radius:18px;padding:20px;margin-top:20px}
+ul{list-style:none;padding:0;margin:6px 0 0}
+li{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+li svg{flex:none;margin-top:3px}
+.price{font:800 30px Manrope,sans-serif;margin:4px 0 0}
+.price span{font:600 16px Inter,sans-serif;color:#a3a3ad}
+.lbl{display:block;font-size:13px;color:#a3a3ad;margin:14px 0 4px}
+input{width:100%;background:#0b0b0c;border:1px solid #2c2c31;border-radius:12px;color:#fff;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid #E4572E;border-color:transparent}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:12px;border:0;font:700 17px Inter,sans-serif;text-decoration:none;cursor:pointer;margin-top:12px;background:#E4572E;color:#fff}
+.btn[disabled]{opacity:.6;cursor:default}
+.msg{margin:12px 0 0;font-size:15px}
+.ok{color:#7ee2a2}.err{color:#ff8a8a}
+.note{font-size:13px;color:#8d8d96;margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="top" href="../"><img src="../shearpoint-mark.svg" alt="">Shearpoint AI</a>
+  <span class="tag">EARLY PRO ACCESS</span>
+  <h1>Be first in line for Shearpoint Pro.</h1>
+  <p class="lead">Pro checkout opens soon. Join the early list with your email and you'll hear first when it opens.</p>
+
+  <div class="card">
+    <b>What Pro includes</b>
+    <ul id="items"></ul>
+    <div class="price" id="price"></div>
+  </div>
+
+  <div class="card" id="form">
+    <b>Join the early Pro list</b>
+    <label class="lbl" for="email">Email</label>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@school.edu">
+    <button class="btn" type="button" id="join">Get early access</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="note">This makes you a free Shearpoint account and marks you for early Pro. We email you a link to confirm. We store your email and that you asked for early Pro, use them only for your account and Pro news, and don't sell them. <a href="../privacy.html#accounts">Privacy</a></p>
+  </div>
+
+  <div class="card" id="off" hidden>
+    <b>Want early Pro?</b>
+    <p class="small">Sign-ups are paused for a moment. Message us on Instagram and we'll add you to the list.</p>
+    <a class="btn" href="https://ig.me/m/shearpoint.ai">Message @shearpoint.ai</a>
+  </div>
+
+  <p class="small" style="margin-top:22px">Already have an account? <a href="../account.html">Sign in</a> · <a href="../interview/">Try a free practice interview</a></p>
+</main>
+<script src="../site-config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const C = window.SP_CONFIG || {};
+  const PR = C.pricing || {currency: "$", proMonthly: 39, proYearly: 279, proInterviews: 30};
+  const tick = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E4572E"/><path d="M5.5 10.3l3 3 6-6.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const items = [
+    `${PR.proInterviews} practice interviews every month`,
+    "Everything past candidates were asked about at every company, including role reports",
+    "Unlimited auto-applications",
+    "Natural AI voice, interview panels and the live coding pad",
+    "Engineering, finance and consulting tracks"
+  ];
+  document.getElementById("items").innerHTML = items.map(i => `<li>${tick}<span>${i}</span></li>`).join("");
+  document.getElementById("price").innerHTML = `${PR.currency}${PR.proMonthly} <span>a month, or ${PR.currency}${PR.proYearly} a year</span>`;
+
+  const form = document.getElementById("form"), off = document.getElementById("off");
+  if (!C.supabaseUrl || !C.supabaseAnonKey) { form.hidden = true; off.hidden = false; return; }
+
+  const q = new URLSearchParams(location.search);
+  const source = (q.get("src") || q.get("utm_source") || "direct").replace(/[^a-z0-9_-]/gi, "").slice(0, 30) || "direct";
+  const msg = document.getElementById("msg"), btn = document.getElementById("join"), email = document.getElementById("email");
+  const say = (t, cls) => { msg.textContent = t; msg.className = "msg " + (cls || ""); };
+  let client = null;
+  const load = () => new Promise((ok, no) => {
+    if (window.supabase && window.supabase.createClient) return ok();
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+    s.onload = ok; s.onerror = () => no(new Error("Sign-up couldn't load. Check your connection and try again."));
+    document.head.appendChild(s);
+  });
+  async function join() {
+    const e = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { say("Enter a valid email address.", "err"); email.focus(); return; }
+    btn.disabled = true; say("Sending…");
+    try {
+      await load();
+      if (!client) client = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {auth: {persistSession: true, flowType: "implicit"}});
+      const back = location.origin + location.pathname.replace(/pro\/?(index\.html)?$/, "") + "account.html";
+      const {error} = await client.auth.signInWithOtp({email: e, options: {emailRedirectTo: back, data: {early_pro: true, early_pro_source: source}}});
+      if (error) throw error;
+      say("You're on the list. Check your email for a link to confirm your account.", "ok");
+      email.value = "";
+    } catch (err) {
+      say((err && err.message) || "Something went wrong. Try again in a minute.", "err");
+    } finally { btn.disabled = false; }
+  }
+  btn.addEventListener("click", join);
+  email.addEventListener("keydown", ev => { if (ev.key === "Enter") join(); });
+})();
+</script>
+</body>
+</html>
