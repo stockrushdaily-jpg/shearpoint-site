@@ -649,7 +649,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         const saved = Array.isArray((user.user_metadata || {}).sp_companies) ? user.user_metadata.sp_companies : [];
         const merged = [...new Set([...saved, ...seenCos(), ...readList("sp_free_companies")])].filter(x => typeof x === "string");
         try { localStorage.setItem(coKey, JSON.stringify(merged)); } catch (_) {}
-        saveAcct = list => { cl.auth.updateUser({data: {sp_companies: list}}).catch(() => {}); };
+        let saving = Promise.resolve(); /* one save at a time, so the newest list lands last */
+        saveAcct = list => { const copy = list.slice(); saving = saving.then(() => cl.auth.updateUser({data: {sp_companies: copy}})).catch(() => {}); };
         if (merged.length !== saved.length) saveAcct(merged);
         if (curInd !== "__general" && SPD.companies.some(c => c.n === current)) showBank(current, true);
       } catch (_) {}
