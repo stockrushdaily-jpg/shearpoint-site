@@ -13,8 +13,9 @@
     "priorInternship", "relatives", "govWorked", "govOfficial", "clearance", "workedAt", "background", "address1", "state",
     "schoolStart", "mastersGrad", "gender", "hispanic", "race", "veteran", "disability",
     "mastersGpa", "internEndDate", "internWeeks", "projectMonths", "meetsQualifications", "returningToSchool", "driversLicense", "canLift",
-    "preferredLocations", "appliedAt", "referredBy", "essentialFunctions", "satScore", "actScore", "greScore", "languages"];
-  const LONG = {coverLetter: 5000, background: 3000};
+    "preferredLocations", "appliedAt", "referredBy", "essentialFunctions", "satScore", "actScore", "greScore", "languages",
+    "resumeText", "resumeNotes", "tailorResume"];
+  const LONG = {coverLetter: 5000, background: 3000, resumeText: 12000, resumeNotes: 3000};
   const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|^jobs\.smartrecruiters\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
     saved: ["Fill by hand", ""], queued: ["Waiting", ""], filling: ["Filling…", "go"], ready: ["Ready to submit", "go"],
@@ -93,7 +94,7 @@
     if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} fills Workday sign-up for you (email in, Chrome makes the password) and SmartRecruiters forms. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
     updateStart();
   }
-  const LATEST_ADDON = "0.8.0";
+  const LATEST_ADDON = "0.9.0";
   function newer(a, b) {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
     for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
@@ -179,7 +180,7 @@
     $("saveProfile").disabled = true;
     say("profileMsg", "Saving…");
     const prev = (profileRow && profileRow.data) || {};
-    ["targetField", "targetLocation", "interests"].forEach((k) => { if (prev[k]) data[k] = prev[k]; });
+    ["targetField", "targetLocation", "interests", "tailoredJobs"].forEach((k) => { if (prev[k]) data[k] = prev[k]; });
     const row = {user_id: uid, data, updated_at: new Date().toISOString()};
     const file = $("resume").files[0];
     try {
@@ -205,6 +206,131 @@
     } finally {
       $("saveProfile").disabled = false;
     }
+  }
+
+  /* ---------- tailored resumes ---------- */
+  const FREE_TAILORED = 5;
+  let lastTailor = null;
+  function tailoredDone() { const d = (profileRow && profileRow.data) || {}; return Array.isArray(d.tailoredJobs) ? d.tailoredJobs : []; }
+  function isPro() { return !!(usage && usage.ok && usage.plan === "pro"); }
+  function showTailorCount() {
+    const el = $("tailorCount"); if (!el) return;
+    if (!usage || !usage.ok) { el.textContent = ""; return; }
+    el.textContent = isPro() ? "Pro: unlimited tailored resumes." : `${Math.min(FREE_TAILORED, tailoredDone().length)} of ${FREE_TAILORED} free tailored resumes used.`;
+  }
+  function hashKey(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return "posting:" + (h >>> 0).toString(36); }
+
+  // Read the text of the saved resume PDF, in this browser, with Mozilla's PDF.js.
+  async function pullResumeText() {
+    if (!(profileRow && profileRow.resume_path)) { say("pullMsg", "Save a resume file first.", true); return; }
+    if (!/\.pdf$/i.test(profileRow.resume_name || profileRow.resume_path)) { say("pullMsg", "This works with PDF resumes. For Word, copy the text from Word and paste it above.", true); return; }
+    say("pullMsg", "Reading your resume…");
+    try {
+      const {data, error} = await db.storage.from("resumes").download(profileRow.resume_path);
+      if (error) throw new Error(error.message);
+      const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+      const doc = await pdfjs.getDocument({data: new Uint8Array(await data.arrayBuffer())}).promise;
+      const out = [];
+      for (let n = 1; n <= Math.min(doc.numPages, 3); n++) {
+        const page = await doc.getPage(n);
+        const tc = await page.getTextContent();
+        const rows = [];
+        for (const it of tc.items) {
+          if (!it.str || !it.str.trim()) continue;
+          const y = Math.round(it.transform[5]), x = it.transform[4];
+          let row = rows.find((r) => Math.abs(r.y - y) <= 2);
+          if (!row) { row = {y, parts: []}; rows.push(row); }
+          row.parts.push({x, s: it.str, w: it.width || 0});
+        }
+        rows.sort((a, b) => b.y - a.y);
+        for (const r of rows) {
+          r.parts.sort((a, b) => a.x - b.x);
+          let line = "", end = null;
+          for (const p of r.parts) { if (end != null && p.x - end > 2) line += p.x - end > 40 ? "    " : " "; line += p.s; end = p.x + p.w; }
+          out.push(line.replace(/\s+$/, ""));
+        }
+      }
+      const text = out.join("\n").replace(/^[\u2022\u25cf\u25aa\u2013\-]\s*/gm, "• ").replace(/[ ]{5,}/g, "    ");
+      $("resumeText").value = text;
+      say("pullMsg", "Copied. Check it, fix anything that came out wrong, then press Save my details.");
+    } catch (e) {
+      say("pullMsg", "Couldn't read it here. Copy the text from your resume and paste it above.", true);
+    }
+  }
+
+  async function runTailor() {
+    const text = ($("resumeText").value || "").trim();
+    const posting = ($("posting").value || "").trim();
+    if (text.length < 300) { say("tailorMsg", "Add your resume as text above first (and save).", true); return; }
+    if (posting.length < 300) { say("tailorMsg", "Paste the whole posting, with its requirements.", true); return; }
+    const key = hashKey(posting.replace(/\s+/g, " ").toLowerCase());
+    const done = tailoredDone();
+    if (!isPro() && !done.includes(key) && done.length >= FREE_TAILORED) { say("tailorMsg", `You've used your ${FREE_TAILORED} free tailored resumes. Pro tailors every one.`, true); return; }
+    const r = window.SPTailor.tailor(text, posting, {notes: $("resumeNotes").value || ""});
+    lastTailor = r;
+    if (!r.report.items.length) { say("tailorMsg", "This posting names no specific skills or tools, so there's nothing to tailor it to. Your saved resume is the right one to send.", true); $("tailorOut").hidden = true; return; }
+    if (!isPro() && !done.includes(key) && profileRow) {
+      const data = Object.assign({}, profileRow.data || {}, {tailoredJobs: done.concat(key).slice(-500)});
+      const {error} = await db.from("sp_apply_profiles").update({data}).eq("user_id", uid);
+      if (!error) profileRow.data = data;
+    }
+    showTailorCount();
+    const rep = r.report;
+    $("tMatch").textContent = `Matches ${rep.matchAfter}% of the skills the posting names`;
+    const req = rep.required.after, pref = rep.preferred.after;
+    $("tMatchSub").textContent = `Your saved resume: ${rep.matchBefore}%.` + (req.of ? ` Required: ${req.have} of ${req.of}.` : "") + (pref.of ? ` Preferred: ${pref.have} of ${pref.of}.` : "") + (rep.matchAfter < 40 ? " This job is a weak match for what's on your resume." : "");
+    $("tGaps").textContent = rep.gaps.length ? rep.gaps.map((g) => g.name + (g.section === "req" ? " (required)" : g.section === "pref" ? " (preferred)" : "")).join(", ") : "Nothing. Every skill it names is on your resume.";
+    const ch = rep.changes.map((c) => `<li>${esc(c.to)}</li>`).join("");
+    const via = rep.items.filter((i) => i.via).map((i) => `${esc(i.form)} (from ${esc(i.via)})`).join(", ");
+    $("tChanges").innerHTML = (ch ? `<b>Reworded with the posting's terms</b><ul class="left">${ch}</ul>` : "<b>No wording changes.</b> Your bullets already use the posting's terms, or don't mention them.") +
+      (via ? `<div style="margin-top:6px">Counted as skills you have: ${via}.</div>` : "") +
+      (rep.dropped.length ? `<div style="margin-top:6px">Left out to keep one page: ${rep.dropped.map(esc).join("; ")}</div>` : "") + "<div style=\"margin-top:6px\">Bullets and projects that match the posting are now first.</div>";
+    $("tText").value = r.text;
+    $("tailorOut").hidden = false;
+    say("tailorMsg", "");
+    offerAi(r).catch(() => {});
+  }
+
+  // Chrome's built-in AI, on this computer only: suggestions you accept one by one.
+  async function offerAi(r) {
+    const box = $("tAi");
+    const a = await window.SPTailor.aiAvailable();
+    if (a !== "available" && a !== "downloadable" && a !== "downloading") { box.hidden = true; return; }
+    const top = [];
+    for (const s of r.resume.sections) for (const e of s.entries) for (const b of e.bullets.slice(0, 2)) if (b.hits && b.hits.length) top.push(b);
+    if (!top.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<b>Smoother wording, on your computer</b> <button class="btn ghost" id="aiGo" type="button">Suggest rewordings</button><div id="aiList"></div>`;
+    $("aiGo").onclick = async () => {
+      $("aiGo").disabled = true;
+      const list = $("aiList"); list.innerHTML = "Working…";
+      const rows = [];
+      for (const b of top.slice(0, 5)) {
+        try {
+          const s = await window.SPTailor.aiSuggest(b.text, b.hits, (p) => { list.textContent = `Getting Chrome's built-in AI ready: ${Math.round(p * 100)}%`; });
+          if (s && s.ok && s.text !== b.text) rows.push({b, s});
+        } catch (_) {}
+      }
+      list.innerHTML = rows.length ? rows.map((x, i) => `<div style="margin-top:8px">${esc(x.s.text)} <button class="btn ghost" data-ai="${i}" type="button">Use this</button></div>`).join("") : "No safe rewordings. Every suggestion changed a fact, so your wording stays.";
+      list.querySelectorAll("button[data-ai]").forEach((btn) => btn.onclick = () => {
+        const x = rows[Number(btn.dataset.ai)];
+        x.b.text = x.s.text;
+        $("tText").value = window.SPTailor.toText(r.resume);
+        btn.textContent = "Used"; btn.disabled = true;
+      });
+    };
+  }
+
+  function downloadTailored() {
+    if (!lastTailor) return;
+    const p = window.SPTailor.pdfDataUrl(lastTailor.resume);
+    const d = (profileRow && profileRow.data) || {};
+    const a = document.createElement("a");
+    a.href = p.dataUrl;
+    a.download = ([d.firstName, d.lastName].filter(Boolean).join("_").replace(/[^A-Za-z0-9_-]+/g, "") || "Resume") + "_Resume.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    if (!p.fits) say("tailorMsg", "It runs past one page. Cut a bullet or two from your resume text.", true);
   }
 
   /* ---------- jobs ---------- */
@@ -475,9 +601,13 @@
     showAddon();
     askAddon();
     await Promise.all([loadProfile(), loadJobs(), showPlan()]);
+    showTailorCount();
   }
 
   $("saveProfile").onclick = saveProfile;
+  $("pullText").onclick = pullResumeText;
+  $("tailorBtn").onclick = runTailor;
+  $("tPdf").onclick = downloadTailored;
   $("findBtn").onclick = findInternships;
   $("addPicked").onclick = addPicked;
   $("pickTop").onclick = pickTop;
