@@ -201,10 +201,19 @@
 
   // Every changed line must keep the same numbers and claim no tool or skill the original
   // (or the person's own notes, for the skills list) didn't already have.
+  // Verbs that claim more ownership than the person may have had.
+  const OWN = ["led", "lead", "managed", "owned", "directed", "spearheaded", "headed", "founded", "architected", "designed", "developed", "built", "created", "invented", "launched", "supervised", "oversaw", "drove"];
+  const FLUFF = /\b(utiliz\w*|leverag\w*|spearhead\w*|synerg\w*|passionate|robust|cutting[- ]edge|state[- ]of[- ]the[- ]art|seamless\w*|dynamic|results[- ]driven|innovative)\b/i;
+  const words = (t) => new Set(String(t).toLowerCase().match(/[a-z]+/g) || []);
   function check(original, changed, allowed) {
     if (numbersOf(original) !== numbersOf(changed)) return "a number changed";
     const before = termSet(original + " " + (allowed || ""));
     for (const n of termSet(changed)) if (!before.has(n)) return "added " + n;
+    const after = termSet(changed);
+    for (const n of termSet(original)) if (!after.has(n)) return "dropped " + n;
+    const w0 = words(original), w1 = words(changed);
+    for (const v of OWN) if (w1.has(v) && !w0.has(v)) return "claims more (" + v + ")";
+    if (FLUFF.test(changed) && !FLUFF.test(original)) return "added a buzzword";
     if (/[\u2014\u2013]/.test(changed) && !/[\u2014\u2013]/.test(original)) return "added a dash";
     if (changed.length > original.length * 1.6 + 40) return "grew too much";
     return "";
@@ -457,12 +466,13 @@
     const LM = root.LanguageModel;
     if (!LM) return null;
     const session = await LM.create({
-      initialPrompts: [{ role: "system", content: "You reword one resume bullet so it reads naturally for a job posting. Keep every fact, number, tool and claim exactly as given. Never add a tool, skill, number, result or responsibility. Never make the person sound more senior. Plain past-tense resume style, one sentence, no dashes, under 30 words. Reply with the bullet only." }],
+      initialPrompts: [{ role: "system", content: "You reword one resume bullet so it reads naturally for a job posting. Keep every fact, number, tool and claim exactly as given. Never add a tool, skill, number, result or responsibility. Never make the person sound more senior. Never change who did the work: keep the same main verb unless a plainer word means exactly the same. Keep acronyms in parentheses as given. Plain past-tense resume style, one sentence, no dashes, no buzzwords like utilize or leverage, under 30 words. Reply with the bullet only." }],
       monitor(m) { if (onProgress) m.addEventListener("downloadprogress", (e) => onProgress(e.loaded)); },
     });
     try {
       const t = await session.prompt(`Bullet: ${bullet}\nPosting words it already supports: ${terms.join(", ") || "none"}\nReworded bullet:`);
-      const s = String(t || "").replace(/^[-•*\s"]+|["\s]+$/g, "").split("\n")[0];
+      let s = String(t || "").replace(/^[-•*\s"]+|["\s]+$/g, "").split("\n")[0];
+      if (!/[.]$/.test(bullet)) s = s.replace(/[.]+$/, "");
       const why = check(bullet, s);
       return why ? { ok: false, why, text: s } : { ok: true, text: s };
     } finally { try { session.destroy(); } catch (_) {} }
