@@ -543,17 +543,25 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
      including role-specific reports. This is a display limit in the browser, not a lock on the data. */
   const FREE_Q = ((window.SP_CONFIG || {}).pricing || {}).freeQuestions || 2;
   let isPro = false;
-  /* Free plan: full company details for a few companies. Remembered per account (or per browser when signed out)
-     in this browser's storage, so it is a soft limit, not a lock on the data. */
-  const FREE_CO = ((window.SP_CONFIG || {}).pricing || {}).freeCompanies || 3;
-  const coKey = (() => {
-    let id = "";
-    try { const k = Object.keys(localStorage).find(x => /^sb-.+-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); id = (v && (v.user || (v.currentSession || {}).user) || {}).id || ""; } catch (_) {}
-    return "sp_free_companies" + (id ? ":" + id : "");
+  /* Free plan: full company details for a few companies. Signed out: the first few, counted in this browser.
+     Free account: a few more, counted on the account (Supabase user data), so clearing the browser doesn't reset it.
+     Pro: no limit. It's a soft limit in the page, not a lock on the data. */
+  const PRC = (window.SP_CONFIG || {}).pricing || {};
+  const ANON_CO = PRC.freeCompaniesSignedOut || 2, FREE_CO = PRC.freeCompanies || 5;
+  const uid = (() => {
+    try { const k = Object.keys(localStorage).find(x => /^sb-.+-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); return (v && (v.user || (v.currentSession || {}).user) || {}).id || ""; } catch (_) { return ""; }
   })();
-  const seenCos = () => { try { const a = JSON.parse(localStorage.getItem(coKey) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
-  const canOpen = n => isPro || seenCos().includes(n) || seenCos().length < FREE_CO;
-  const markSeen = n => { if (isPro) return; const a = seenCos(); if (!a.includes(n)) { a.push(n); try { localStorage.setItem(coKey, JSON.stringify(a)); } catch (_) {} } };
+  const coKey = "sp_free_companies" + (uid ? ":" + uid : "");
+  const readList = k => { try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (_) { return []; } };
+  const seenCos = () => readList(coKey);
+  const coLimit = () => uid ? FREE_CO : ANON_CO;
+  const canOpen = n => isPro || seenCos().includes(n) || seenCos().length < coLimit();
+  let saveAcct = null; /* set once the account's saved list has loaded */
+  const markSeen = n => {
+    if (isPro) return; const a = seenCos(); if (a.includes(n)) return;
+    a.push(n); try { localStorage.setItem(coKey, JSON.stringify(a)); } catch (_) {}
+    if (saveAcct) saveAcct(a);
+  };
   let firstShow = true;
   const LOCK_FILL = ["Hidden question from candidate reports", "Another reported question", "More from past candidates"];
   const askedRows = c => {
@@ -574,14 +582,17 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   };
   const showLocked = c => {
     const seen = seenCos();
+    const box = uid
+      ? `<div class="upsell"><p><strong>Unlock Pro to read all companies.</strong> Your free account shows the interview rounds, what to expect and reported questions for ${FREE_CO} companies. Yours: ${seen.map(esc).join(", ")}.</p><a class="btn alt" href="#pricing">Unlock Pro</a></div>`
+      : `<div class="upsell"><p><strong>Sign in free to open ${FREE_CO - ANON_CO} more companies.</strong> Without an account you can read ${ANON_CO} companies in full. Yours: ${seen.map(esc).join(", ")}. Pro unlocks every company.</p><a class="btn alt" href="account.html">Sign in free</a></div>`;
     bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
-      <div class="upsell"><p><strong>Unlock Pro to read all companies.</strong> Free shows the interview rounds, what to expect and reported questions for ${FREE_CO} companies. Yours: ${seen.map(esc).join(", ")}.</p><a class="btn alt" href="#pricing">Unlock Pro</a></div>
+      ${box}
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
     wireStart(c.n);
   };
-  const showBank = n => {
+  const showBank = (n, quiet) => {
     const c = SPD.companies.find(x => x.n === n); if (!c) return;
-    const auto = firstShow; firstShow = false;
+    const auto = quiet || firstShow; firstShow = false;
     if (!canOpen(c.n)) { showLocked(c); return; }
     if (!auto) markSeen(c.n);
     const ind = SPD.industries[c.i];
@@ -631,7 +642,16 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     s.onload = async () => {
       try {
         const u = window.SPAuth && await window.SPAuth.usage();
-        if (u && u.plan === "pro") { isPro = true; if (curInd !== "__general" && SPD.companies.some(c => c.n === current)) showBank(current); }
+        if (u && u.plan === "pro") { isPro = true; if (curInd !== "__general" && SPD.companies.some(c => c.n === current)) showBank(current, true); return; }
+        /* Free account: join this browser's list with the one saved on the account, and keep the account copy current. */
+        const cl = window.SPAuth && await window.SPAuth.client(); if (!cl || !uid) return;
+        const {data} = await cl.auth.getUser(); const user = data && data.user; if (!user || user.id !== uid) return;
+        const saved = Array.isArray((user.user_metadata || {}).sp_companies) ? user.user_metadata.sp_companies : [];
+        const merged = [...new Set([...saved, ...seenCos(), ...readList("sp_free_companies")])].filter(x => typeof x === "string");
+        try { localStorage.setItem(coKey, JSON.stringify(merged)); } catch (_) {}
+        saveAcct = list => { cl.auth.updateUser({data: {sp_companies: list}}).catch(() => {}); };
+        if (merged.length !== saved.length) saveAcct(merged);
+        if (curInd !== "__general" && SPD.companies.some(c => c.n === current)) showBank(current, true);
       } catch (_) {}
     };
     document.head.appendChild(s);
@@ -692,7 +712,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
     {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
-     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `Full interview details for ${PR.freeCompanies || 3} companies, with the first ${PR.freeQuestions || 2} reported questions at each`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
+     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `Full interview details for ${PR.freeCompanies || 5} companies (${PR.freeCompaniesSignedOut || 2} without signing in), with the first ${PR.freeQuestions || 2} reported questions at each`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
      btn: ["Start free", "account.html", "alt"]},
     {n: "Pro", price: `${PR.currency}${PR.proMonthly}<span style="font-size:18px;font-weight:600"> / month</span>`, sub: `or ${PR.currency}${PR.proYearly} a year, about ${save}% less`, cls: "pro", c: "#E4572E",
      items: [`${PR.proInterviews} practice interviews every month`, "Full interview details for every company: rounds, what to expect and interviewers", "Every question past candidates reported at every company, including role reports", "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
