@@ -168,7 +168,7 @@ window.SP = (() => {
   /* Real interview format per company, from what candidates report on Glassdoor, Reddit and similar sites (Dec 2026).
      f: beh = behavioral only, tech = straight technical, proj = mostly a deep dive into your projects, mixed = some of each.
      d: minutes. p: panel. t: topics they ask about (matched against the question bank). n: note for the AI interviewer.
-     src: what the reports say, in our words. ng: the same for new grad (full-time) roles. Written in our own words. */
+     src: what the reports say, in our words. q: questions candidates report, in our words, "question|who it was reported for". ng: the same for new grad (full-time) roles. Written in our own words. */
   const PROFILE = (typeof window !== "undefined" && window.SP_PROFILES) || {};
   const FMT_TEXT = {beh: "behavioral questions only", tech: "technical questions only, start to finish", proj: "mostly a deep dive into your own projects, then a few technical questions", code: "mostly coding"};
   const lenNote = (d, p, beh, src, i, fmt, rep) => `About ${d} minutes${p ? " with a panel" : ""}, ${FMT_TEXT[fmt] || (i === "consult" ? "mostly a case interview with a few fit questions" : i === "finance" ? "fit questions plus finance or math questions" : beh ? "mostly behavioral questions with a few technical ones" : "mostly technical questions with a little behavioral")}. ${src || ""}${rep ? "" : (src ? " " : "") + "Few public reports for this company, so this is estimated from similar companies."}`;
@@ -183,8 +183,8 @@ window.SP = (() => {
     const rep = !!(P.src || (f.src && !/^Estimated/.test(f.src)));
     const ngd = PG.d || g.d || NG_BY_IND[i] || 45, ngfmt = PG.f || (g.beh ? "beh-lean" : fmt), ngbeh = ngfmt === "beh" || ngfmt === "beh-lean" || (ngfmt == null && (g.beh != null ? g.beh : beh));
     const ngrep = !!(PG.src || (g.src && !/^Estimated/.test(g.src)));
-    const topics = P.t ? P.t.split("|") : [];
-    return {n, i, w, p, d, beh, fmt: fmt || (beh ? "beh-lean" : "mixed"), topics, note: P.n || "", rep, roles: P.roles || {}, len: lenNote(d, p, beh, f.src, i, fmt, rep),
+    const topics = P.t ? P.t.split("|") : [], qs = Array.isArray(P.q) ? P.q : [];
+    return {n, i, w, p, d, beh, fmt: fmt || (beh ? "beh-lean" : "mixed"), topics, qs, note: P.n || "", rep, roles: P.roles || {}, len: lenNote(d, p, beh, f.src, i, fmt, rep),
       ng: {d: ngd, beh: ngbeh, fmt: ngfmt || (ngbeh ? "beh-lean" : "mixed"), pres: !!(PG.pres != null ? PG.pres : g.pres), rep: ngrep, len: lenNote(ngd, p, ngbeh, g.src, i, ngfmt, ngrep || (!g.src && rep))},
       style: p ? "Often a panel: two or more interviewers in the same room or call." : "Usually one-on-one rounds with a single interviewer."};
   };
