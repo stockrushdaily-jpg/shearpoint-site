@@ -543,7 +543,19 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
      including role-specific reports. This is a display limit in the browser, not a lock on the data. */
   const FREE_Q = ((window.SP_CONFIG || {}).pricing || {}).freeQuestions || 2;
   let isPro = false;
-  const LOCK_FILL = ["Hidden topic from candidate reports", "Another reported topic", "More from past candidates"];
+  /* Free plan: full company details for a few companies. Remembered per account (or per browser when signed out)
+     in this browser's storage, so it is a soft limit, not a lock on the data. */
+  const FREE_CO = ((window.SP_CONFIG || {}).pricing || {}).freeCompanies || 3;
+  const coKey = (() => {
+    let id = "";
+    try { const k = Object.keys(localStorage).find(x => /^sb-.+-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); id = (v && (v.user || (v.currentSession || {}).user) || {}).id || ""; } catch (_) {}
+    return "sp_free_companies" + (id ? ":" + id : "");
+  })();
+  const seenCos = () => { try { const a = JSON.parse(localStorage.getItem(coKey) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+  const canOpen = n => isPro || seenCos().includes(n) || seenCos().length < FREE_CO;
+  const markSeen = n => { if (isPro) return; const a = seenCos(); if (!a.includes(n)) { a.push(n); try { localStorage.setItem(coKey, JSON.stringify(a)); } catch (_) {} } };
+  let firstShow = true;
+  const LOCK_FILL = ["Hidden question from candidate reports", "Another reported question", "More from past candidates"];
   const askedRows = c => {
     const seen = new Set(), rows = [];
     const add = (t, l) => { const k = t.trim().toLowerCase(); if (!k || seen.has(k)) return; seen.add(k); rows.push({t: t.trim(), l}); };
@@ -557,11 +569,21 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     const li = r => `<li>${esc(r.t)}${r.l ? ` <span class="rl">(${esc(r.l)})</span>` : ""}</li>`;
     const blur = Array.from({length: Math.min(locked, 3)}, (_, i) => `<li class="lock" aria-hidden="true">${LOCK_FILL[i]}</li>`).join("");
     return `<div class="round"><b>What past candidates were asked about</b><ol class="asked">${open.map(li).join("")}${blur}</ol>`
-      + (locked ? `<div class="upsell"><p><strong>${locked} more for ${esc(c.n)} with Pro.</strong> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">See Pro</a></div>` : "")
+      + (locked ? `<div class="upsell"><p><strong>Unlock Pro to view the other ${locked} for ${esc(c.n)}.</strong> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">Unlock Pro</a></div>` : "")
       + `</div>`;
+  };
+  const showLocked = c => {
+    const seen = seenCos();
+    bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
+      <div class="upsell"><p><strong>Unlock Pro to read all companies.</strong> Free shows the interview rounds, what to expect and reported questions for ${FREE_CO} companies. Yours: ${seen.map(esc).join(", ")}.</p><a class="btn alt" href="#pricing">Unlock Pro</a></div>
+      ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
+    wireStart(c.n);
   };
   const showBank = n => {
     const c = SPD.companies.find(x => x.n === n); if (!c) return;
+    const auto = firstShow; firstShow = false;
+    if (!canOpen(c.n)) { showLocked(c); return; }
+    if (!auto) markSeen(c.n);
     const ind = SPD.industries[c.i];
     bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
       <div class="round"><b>Typical rounds</b><p>${ind.rounds.map(esc).join(" · ")}</p></div>
@@ -670,10 +692,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
     {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
-     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `See the first ${PR.freeQuestions || 2} things past candidates were asked about at each company`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
+     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `Full interview details for ${PR.freeCompanies || 3} companies, with the first ${PR.freeQuestions || 2} reported questions at each`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
      btn: ["Start free", "account.html", "alt"]},
     {n: "Pro", price: `${PR.currency}${PR.proMonthly}<span style="font-size:18px;font-weight:600"> / month</span>`, sub: `or ${PR.currency}${PR.proYearly} a year, about ${save}% less`, cls: "pro", c: "#E4572E",
-     items: [`${PR.proInterviews} practice interviews every month`, "Everything past candidates were asked about at every company, including role reports", "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
+     items: [`${PR.proInterviews} practice interviews every month`, "Full interview details for every company: rounds, what to expect and interviewers", "Every question past candidates reported at every company, including role reports", "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
      btn: ["Get early Pro access", "pro/", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
