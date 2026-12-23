@@ -15,7 +15,7 @@
     "mastersGpa", "internEndDate", "internWeeks", "projectMonths", "meetsQualifications", "returningToSchool", "driversLicense", "canLift",
     "preferredLocations", "appliedAt", "referredBy", "essentialFunctions", "satScore", "actScore", "greScore", "languages"];
   const LONG = {coverLetter: 5000, background: 3000};
-  const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
+  const QUEUE_HOSTS = /(^|\.)greenhouse\.io$|(^|\.)lever\.co$|^jobs\.ashbyhq\.com$|^jobs\.smartrecruiters\.com$|\.myworkdayjobs\.com$|\.myworkdaysite\.com$/i;
   const STATUS = {
     saved: ["Fill by hand", ""], queued: ["Waiting", ""], filling: ["Filling…", "go"], ready: ["Ready to submit", "go"],
     applied: ["Applied", "ok"], assessment: ["Assessment", "ok"], interview: ["Interview", "ok"], offer: ["Offer", "ok"],
@@ -58,12 +58,13 @@
     if (!u || !u.ok) { $("planText").textContent = "Couldn't load your plan right now."; return; }
     const pro = u.plan === "pro";
     $("planTitle").textContent = pro ? "Pro plan" : "Free plan";
-    if (u.appLimit == null) { $("planText").textContent = "Unlimited auto-applications."; $("meter").hidden = true; $("upgrade").hidden = true; return; }
+    if (u.appLimit == null) { $("planText").textContent = "Unlimited auto-applications."; $("meter").hidden = true; $("upgrade").hidden = true; $("proPitch").hidden = true; return; }
     const used = u.apps || 0;
     $("planText").textContent = `${used} of ${u.appLimit} free auto-applications used.` + (used >= u.appLimit ? " Pro gives you unlimited ones." : "");
     $("meter").hidden = false;
     $("meterFill").style.width = Math.min(100, (used / u.appLimit) * 100) + "%";
     $("upgrade").hidden = false;
+    $("proPitch").hidden = pro;
   }
 
   /* ---------- add-on ---------- */
@@ -89,10 +90,10 @@
     // An older add-on is still installed: say so, with the download, since it can't fill the newer questions.
     const old = st && st.ok && st.version && newer(LATEST_ADDON, st.version);
     $("addonOld").hidden = !old;
-    if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} fills school, dates and the voluntary questions. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
+    if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} also fills SmartRecruiters forms, Ashby yes/no questions and date boxes. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
     updateStart();
   }
-  const LATEST_ADDON = "0.6.0";
+  const LATEST_ADDON = "0.7.0";
   function newer(a, b) {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
     for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
