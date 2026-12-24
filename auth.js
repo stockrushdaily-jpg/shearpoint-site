@@ -8,7 +8,7 @@
   const load = () => loading || (loading = new Promise((ok, no) => {
     if (root.supabase && root.supabase.createClient) return ok();
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js";
     s.onload = ok; s.onerror = () => no(new Error("Sign-in couldn't load. Check your connection."));
     document.head.appendChild(s);
   }));

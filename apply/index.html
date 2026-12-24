@@ -5,10 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-apply · Shearpoint AI</title>
 <meta name="description" content="Enter your details once. Shearpoint fills your internship applications in the background, and you check and submit each one.">
+<link rel="canonical" href="https://stockrushdaily-jpg.github.io/shearpoint-site/apply/">
+<meta property="og:title" content="Auto-apply · Shearpoint AI">
+<meta property="og:description" content="Enter your details once. Shearpoint fills your internship applications in the background, and you check and submit each one.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shearpoint AI">
+<meta property="og:url" content="https://stockrushdaily-jpg.github.io/shearpoint-site/apply/">
+<meta property="og:image" content="https://stockrushdaily-jpg.github.io/shearpoint-site/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../shearpoint-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0c;color:#f4f4f5;font:16px/1.5 Inter,system-ui,sans-serif}
@@ -230,7 +242,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
     <div class="card">
       <h2>Or paste job links</h2>
       <p class="small">Paste job links, one per line. Background filling works with Greenhouse, Lever, Ashby and Workday links, which most internships use. On Workday, sign in to each company once and the add-on does the rest. Other links are saved to your list to fill with the add-on button.</p>
-      <textarea id="links" placeholder="https://jobs.lever.co/company/…&#10;https://job-boards.greenhouse.io/company/jobs/…"></textarea>
+      <textarea id="links" aria-label="Job links, one per line" placeholder="https://jobs.lever.co/company/…&#10;https://job-boards.greenhouse.io/company/jobs/…"></textarea>
       <div class="row"><button class="btn alt" id="addLinks" type="button">Add to my list</button><span class="msg" id="addMsg" aria-live="polite"></span></div>
     </div>
 

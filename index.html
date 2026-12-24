@@ -3,12 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shearpoint AI</title>
+<title>Shearpoint AI · Mock interviews built from real candidate reports</title>
+<meta name="description" content="Practice engineering interviews the way each company actually runs them. Voice mock interviews built from what past candidates report, a scored report after each session, and free auto-apply for internships.">
+<link rel="canonical" href="https://stockrushdaily-jpg.github.io/shearpoint-site/">
+<meta property="og:title" content="Shearpoint AI · Mock interviews built from real candidate reports">
+<meta property="og:description" content="Practice engineering interviews the way each company actually runs them. Voice mock interviews built from what past candidates report, a scored report after each session, and free auto-apply for internships.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shearpoint AI">
+<meta property="og:url" content="https://stockrushdaily-jpg.github.io/shearpoint-site/">
+<meta property="og:image" content="https://stockrushdaily-jpg.github.io/shearpoint-site/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A one-page website for Shearpoint AI, an AI coach for engineering job interviews. It lets you pick the company you are interviewing with, see its typical interview rounds and start a voice mock interview, offers free auto-apply that fills internship applications in the background for you to check and submit, previews a live mode with two AI video interviewers, and explains voice mock interviews before the real one and a scored report after each session, a free daily puzzle, and a simple free and pro plan preview. Clean black and white layout with one red-orange accent, a black square s logo, rounded cards and a sample session report. Also a landing page, startup homepage or interview prep product site.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%230a0a0a%22/%3E%3Cpath d=%22M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2246.10%22 cy=%2243.60%22 r=%223.4%22 fill=%22%23E4572E%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0b0b0c);
@@ -46,9 +59,10 @@ nav .wrap{display:flex;align-items:center;gap:12px}
 nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
 nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--soft);font-weight:500;font-size:15px}
 nav ul a:hover{color:var(--ink);background:var(--tint)}
-@media(max-width:760px){nav ul{display:none}}
+@media(max-width:760px){nav ul li:not(.keep){display:none}nav ul a{padding:0 8px}.logo svg{height:28px}}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap}
+@media(max-width:400px){.btn{white-space:normal;text-align:center;max-width:100%}}
 .btn.main{background:var(--ink);color:var(--bg)}
 .btn.main:hover{background:var(--blue);color:#fff}
 .btn.alt{background:var(--tint);color:var(--ink)}
@@ -272,9 +286,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <li><a href="#apply">Auto-apply</a></li>
       <li><a href="#live">Live mode</a></li>
       <li><a href="#pricing">Pricing</a></li>
-      <li><a href="account.html">Sign in</a></li>
+      <li class="keep"><a href="account.html">Sign in</a></li>
     </ul>
-    <a class="btn main sm" href="#early">Get early access</a>
+    <a class="btn main sm" href="interview/">Start free</a>
   </div>
 </nav>
 
@@ -490,7 +504,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <footer>
   <div class="wrap">
     <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M27.785326086956523 47.0C35.28532608695652 47.0 40.502717391304344 43.25 40.502717391304344 37.516304347826086C40.502717391304344 33.30434782608695 37.83967391304348 30.804347826086953 32.05163043478261 29.663043478260867L26.616847826086957 28.603260869565215C24.41576086956522 28.141304347826086 23.13858695652174 27.190217391304344 23.13858695652174 25.72282608695652C23.13858695652174 24.01086956521739 24.796195652173914 22.679347826086953 27.54076086956522 22.679347826086953C30.366847826086953 22.679347826086953 32.32336956521739 24.391304347826086 32.377717391304344 26.70108695652174H39.796195652173914C39.63315217391304 20.72282608695652 34.74184782608695 17.0 27.32336956521739 17.0C19.850543478260867 17.0 15.14945652173913 20.58695652173913 15.14945652173913 26.02173913043478C15.14945652173913 30.478260869565215 18.11141304347826 33.30434782608695 23.682065217391305 34.391304347826086L28.70923913043478 35.369565217391305C31.046195652173914 35.83152173913043 32.432065217391305 36.72826086956522 32.432065217391305 38.25C32.432065217391305 40.016304347826086 30.611413043478258 41.266304347826086 27.649456521739133 41.266304347826086C24.524456521739133 41.266304347826086 22.67663043478261 39.77173913043478 22.377717391304348 37.27173913043478H14.497282608695652C14.986413043478262 43.440217391304344 20.339673913043477 47.0 27.785326086956523 47.0Z" fill="#fff"/><circle cx="46.10" cy="43.60" r="3.4" fill="#E4572E"/></svg>© 2026 Shearpoint AI</span>
-    <span><a href="#how">How it works</a> · <a href="#pricing">Pricing</a> · <a href="#early">Early access</a></span>
+    <span><a href="#how">How it works</a> · <a href="#pricing">Pricing</a> · <a href="pro/">Pro</a> · <a href="account.html">Sign in</a> · <a href="privacy.html">Privacy</a> · <a href="#early">Early access</a></span>
     <p class="legal">Shearpoint AI is an independent practice tool. It is not affiliated with, endorsed by or sponsored by any company named on this site. All company names and trademarks belong to their owners. Interview formats are based on public candidate reports, and all practice questions are original.</p>
   </div>
 </footer>
