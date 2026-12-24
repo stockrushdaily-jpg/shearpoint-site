@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
     <div class="card" id="addonCard">
       <h2>The Shearpoint add-on</h2>
       <div id="addonOk" hidden><span class="pill ok">Connected</span> <span class="small" id="addonText"></span></div>
-      <p class="small" id="addonOld" hidden><span id="addonOldText"></span> <a href="../shearpoint-apply-v0.8.0.zip">Download version 0.8.0</a></p>
+      <p class="small" id="addonOld" hidden><span id="addonOldText"></span> <a href="../shearpoint-apply-v0.9.0.zip">Download version 0.9.0</a></p>
       <div id="addonSignin" hidden>
         <p class="small" id="notSignedIn">The add-on is installed but not signed in.</p>
         <button class="btn main" id="connectAddon" type="button">Connect the add-on to this account</button>
@@ -98,7 +98,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
       <div id="addonMissing" hidden>
         <p class="small">Websites can't type into other companies' forms, so a small free browser add-on does the filling. It isn't in the Edge store yet. Your details and list are saved, and background applying starts once the add-on is out.</p>
         <div class="row"><a class="btn main" id="addonGet" href="#" hidden>Get the free add-on for Microsoft Edge</a><span class="pill" id="addonSoon">Coming soon to Microsoft Edge Add-ons</span></div>
-        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.8.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
+        <p class="small" id="betaBox" hidden>Test version for the Shearpoint team: <a href="../shearpoint-apply-v0.9.0.zip">download</a>, unzip, then in Edge or Chrome open the extensions page, turn on Developer mode and load the unzipped folder.</p>
       </div>
     </div>
 
@@ -180,9 +180,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
           <input id="resume" type="file" accept=".pdf,.doc,.docx,application/pdf">
           <div class="small" id="resumeName"></div>
         </div>
+        <div class="full"><h3 class="sub">Tailored resumes</h3><p class="small">Shearpoint can send a resume tailored to each job instead of the same file every time. It puts your bullets and projects that match the posting first, uses the posting's own words for skills you already list (finite element analysis becomes finite element analysis (FEA)), puts matching skills first and keeps it to one page. It never adds a job, a number or a skill you didn't write. It's made on your computer, so nothing is sent to an AI service. Free accounts get 5 tailored resumes, Pro gets unlimited.</p></div>
+        <div class="full"><label class="lbl" for="resumeText">Your resume as text (one line per bullet; start bullets with •)</label><textarea id="resumeText" style="min-height:220px" placeholder="Paste your resume's text here, or press the button below to copy it from your saved resume."></textarea>
+          <div class="row" style="margin-top:6px"><button class="btn alt" id="pullText" type="button">Copy text from my saved resume</button><span class="msg" id="pullMsg" aria-live="polite"></span></div></div>
+        <div class="full"><label class="lbl" for="resumeNotes">More true things about you that aren't on your resume (tools, classes, projects). Only used to add a skill to your skills list when a posting asks for it.</label><textarea id="resumeNotes" placeholder="Used Siemens NX in my ME 302 lab. Took GD&amp;T in ME 338."></textarea></div>
+        <div><label class="lbl" for="tailorResume">Resume to send</label><select id="tailorResume"><option value="">Tailored to each job (plain one-page layout)</option><option value="No">Always my saved file</option></select></div>
       </form>
       <div class="row"><button class="btn main" id="saveProfile" type="button">Save my details</button><span class="msg" id="profileMsg" aria-live="polite"></span></div>
       <p class="small">Voluntary questions are filled only with the answers you pick above. Shearpoint never ticks "I agree" or "I certify" boxes and never presses Submit. Those stay with you.</p>
+    </div>
+
+    <div class="card" id="tailorCard">
+      <h2>Tailor your resume to a job</h2>
+      <p class="small">Paste a job posting to see your tailored resume, what it matches and what's missing. The add-on does this for every job it fills. <span id="tailorCount"></span></p>
+      <textarea id="posting" style="min-height:140px" placeholder="Paste the whole job posting here: the duties, the requirements and the preferred skills."></textarea>
+      <div class="row"><button class="btn main" id="tailorBtn" type="button">Tailor my resume</button><span class="msg" id="tailorMsg" aria-live="polite"></span></div>
+      <div id="tailorOut" hidden>
+        <div class="grid">
+          <div><b id="tMatch"></b><div class="small" id="tMatchSub"></div></div>
+          <div><b>Not on your resume</b><div class="small" id="tGaps"></div></div>
+        </div>
+        <div id="tChanges" class="small" style="margin-top:12px"></div>
+        <div id="tAi" class="small" style="margin-top:12px" hidden></div>
+        <label class="lbl" for="tText" style="margin-top:12px">Your tailored resume</label>
+        <textarea id="tText" readonly style="min-height:260px;font-size:14px"></textarea>
+        <div class="row"><button class="btn main" id="tPdf" type="button">Download the PDF</button><span class="small">Read it before you send it. If a skill shows up as missing and you really have it, add it to the notes above and tailor again.</span></div>
+      </div>
     </div>
 
     <div class="card" id="finder">
@@ -234,6 +257,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #E4572E;outline-offset
 <script src="../site-config.js?v=20261223b"></script>
 <script src="../auth.js?v=20261223b"></script>
 <script src="companies.js?v=20261223b"></script>
-<script src="apply.js?v=20261223b"></script>
+<script src="tailor.js?v=20261223t"></script>
+<script src="apply.js?v=20261223t"></script>
 </body>
 </html>

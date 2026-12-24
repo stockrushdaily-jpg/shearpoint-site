@@ -455,7 +455,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <a class="btn main" href="apply/">Start auto-applying</a>
           <a class="btn alt" href="privacy.html#apply">Privacy</a>
         </div>
-        <p class="small">Free accounts include 5 auto-applications. Pro includes unlimited.</p>
+        <p class="small">Free accounts include 5 auto-applications and 5 resumes tailored to the job. Pro includes unlimited.</p>
       </div>
     </div>
   </div>
@@ -713,10 +713,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const save = Math.round((1 - PR.proYearly / (PR.proMonthly * 12)) * 100);
   const plans = [
     {n: "Free", price: `${PR.currency}0`, sub: "Make a free account to start", cls: "", c: "#0a0a0a",
-     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `Full interview details for ${PR.freeCompanies || 5} companies (${PR.freeCompaniesSignedOut || 2} without signing in), with the first ${PR.freeQuestions || 2} reported questions at each`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
+     items: [`${PR.freeInterviews} practice interview with AI interviewers`, `Full interview details for ${PR.freeCompanies || 5} companies (${PR.freeCompaniesSignedOut || 2} without signing in), with the first ${PR.freeQuestions || 2} reported questions at each`, `${PR.freeApplications} auto-applications with Shearpoint Apply`, `${PR.freeTailored || 5} resumes tailored to the job posting`, "Internship and new grad interviews at 270+ companies", "Daily Torque puzzle"],
      btn: ["Start free", "account.html", "alt"]},
     {n: "Pro", price: `${PR.currency}${PR.proMonthly}<span style="font-size:18px;font-weight:600"> / month</span>`, sub: `or ${PR.currency}${PR.proYearly} a year, about ${save}% less`, cls: "pro", c: "#E4572E",
-     items: [`${PR.proInterviews} practice interviews every month`, "Full interview details for every company: rounds, what to expect and interviewers", "Every question past candidates reported at every company, including role reports", "Unlimited auto-applications", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
+     items: [`${PR.proInterviews} practice interviews every month`, "Full interview details for every company: rounds, what to expect and interviewers", "Every question past candidates reported at every company, including role reports", "Unlimited auto-applications", "Unlimited resumes tailored to each job posting", "Natural AI voice, panels and the live coding pad", "Engineering, finance and consulting tracks"],
      btn: ["Get early Pro access", "pro/", "main"]}
   ];
   document.getElementById("plans").innerHTML = plans.map(p => `
