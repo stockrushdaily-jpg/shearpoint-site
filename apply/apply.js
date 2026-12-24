@@ -91,10 +91,10 @@
     // An older add-on is still installed: say so, with the download, since it can't fill the newer questions.
     const old = st && st.ok && st.version && newer(LATEST_ADDON, st.version);
     $("addonOld").hidden = !old;
-    if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} fills three applications at once, fills every application tab you have open with one click, and helps with Workday sign-up. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
+    if (old) $("addonOldText").textContent = `Your add-on is version ${st.version}. Version ${LATEST_ADDON} puts every filled application in one review list, prefills Workday sign-up, and keeps filling the others when a site asks you to prove you are human. Download it, unzip it, then on chrome://extensions remove the old one and load the new folder.`;
     updateStart();
   }
-  const LATEST_ADDON = "0.9.1";
+  const LATEST_ADDON = "0.9.2";
   function newer(a, b) {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
     for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
