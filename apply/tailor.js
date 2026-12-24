@@ -478,6 +478,6 @@
     } finally { try { session.destroy(); } catch (_) {} }
   }
 
-  const SPTailor = { tailor, readResume, readPosting, check, toText, pdfBytes, pdfDataUrl, aiAvailable, aiSuggest, FREE_LIMIT: 5 };
+  const SPTailor = { tailor, readResume, readPosting, findTerms, check, toText, pdfBytes, pdfDataUrl, aiAvailable, aiSuggest, FREE_LIMIT: 5 };
   root.SPTailor = SPTailor;
 })(typeof window !== "undefined" ? window : globalThis);
