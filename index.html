@@ -510,7 +510,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 </footer>
 
 <script src="site-config.js?v=20261221a"></script>
-<script src="profiles.js?v=20261224b"></script>
+<script src="profiles.js?v=20261224c"></script>
 <script src="data.js?v=20261223q"></script>
 <script>
 {
@@ -525,7 +525,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   const levelSel = () => `<label class="small" for="pickLevel" style="display:block;margin-top:18px">Level</label><select id="pickLevel" class="rolesel"><option value="in"${level === "in" ? " selected" : ""}>Internship</option><option value="ng"${level === "ng" ? " selected" : ""}>New grad (full-time)</option></select>`;
   const roleSel = () => levelSel() + `<label class="small" for="pickTitle" style="display:block;margin-top:18px">Role you applied for</label><input id="pickTitle" class="rolesel" type="text" maxlength="80" placeholder="e.g. Propulsion Engineering Intern" autocomplete="off"><p class="small" id="roleHint" style="margin-top:6px"></p><label class="small" for="pickRole" style="display:block;margin-top:14px">Closest field</label><select id="pickRole" class="rolesel">${Object.entries(SPD.roles).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("")}</select>`;
   const startLink = (name, role, rt) => `interview/?c=${encodeURIComponent(name)}&r=${encodeURIComponent(role)}&lv=${level}${rt ? "&rt=" + encodeURIComponent(rt) : ""}`;
-  const wireStart = name => {
+  const wireStart = (name, locked) => {
     const sel = document.getElementById("pickRole"), a = document.getElementById("startCo");
     const c = SPD.companies.find(x => x.n === name);
     sel.value = c ? (SPD.roleForCo ? SPD.roleForCo(c) : SPD.roleFor(c.i)) : "general";
@@ -535,7 +535,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     ti.addEventListener("input", () => { const k = SPD.matchRole ? SPD.matchRole(rtv()) : null; if (k && SPD.roles[k]) sel.value = k; upd(); });
     const upd = () => {
       level = lv.value; a.href = startLink(name, sel.value, rtv());
-      const RI = c && level === "in" && SPD.roleInfo ? SPD.roleInfo(c, sel.value) : null;
+      const RI = !locked && c && level === "in" && SPD.roleInfo ? SPD.roleInfo(c, sel.value) : null;
       hint.textContent = RI ? `We have reports for ${RI.label || SPD.roles[sel.value].name + " roles"} at ${c.n}: ${RI.len}` : (c && rtv() ? `No reports for this exact role at ${c.n} yet, so the call uses its usual format and asks about this role's work.` : "Type your role and the interview shapes around it.");
       a.textContent = `Start ${name} ${level === "ng" ? "new grad" : "internship"} interview`;
       const len = document.getElementById("callLen");
@@ -590,7 +590,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     const rows = askedRows(c), open = isPro ? rows : rows.slice(0, FREE_Q), locked = rows.length - open.length;
     const li = r => `<li>${esc(r.t)}${r.l ? ` <span class="rl">(${esc(r.l)})</span>` : ""}</li>`;
     const blur = Array.from({length: Math.min(locked, 3)}, (_, i) => `<li class="lock" aria-hidden="true">${LOCK_FILL[i]}</li>`).join("");
-    return `<div class="round"><b>What past candidates were asked about</b><ol class="asked">${open.map(li).join("")}${blur}</ol>`
+    return `<div class="round"><b>What past candidates were asked about</b>${isPro ? `<p class="small">You're signed in with Pro, so every company and question is open. Sign out, or use a private window, to see the free view.</p>` : ""}<ol class="asked">${open.map(li).join("")}${blur}</ol>`
       + (locked ? `<div class="upsell"><p><strong>Unlock Pro to view the other ${locked} for ${esc(c.n)}.</strong> Free shows the first ${FREE_Q} for each company.</p><a class="btn alt" href="#pricing">Unlock Pro</a></div>` : "")
       + `</div>`;
   };
@@ -602,7 +602,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     bank.innerHTML = `<h3>${esc(c.n)}</h3><p class="fmt">${esc(c.w)}</p>
       ${box}
       ${roleSel()}<a class="btn main" id="startCo" href="#">Start ${esc(c.n)} internship interview</a>`;
-    wireStart(c.n);
+    wireStart(c.n, true);
   };
   const showBank = (n, quiet) => {
     const c = SPD.companies.find(x => x.n === n); if (!c) return;
@@ -644,6 +644,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     if (hit) { current = hit.n; drawChips(q.value); showBank(hit.n); }
   });
   drawTabs(); drawChips(""); showBank(current);
+  /* Signed in on this browser: say so in the menu, so the full Pro view isn't mistaken for the signed-out one. */
+  try { if (Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) {
+    document.querySelectorAll('a[href="account.html"]').forEach(x => { if (x.textContent.trim() === "Sign in") x.textContent = "Account"; });
+    const sf = document.querySelector('nav a.btn.main.sm'); if (sf && sf.textContent.trim() === "Start free") sf.textContent = "Start interview";
+  } } catch (_) {}
   /* Pro check: only for people already signed in on this browser, so other visitors load nothing extra. */
   (() => {
     const C = window.SP_CONFIG || {};
