@@ -2994,5 +2994,1080 @@ window.SP_PROFILES = {
   "q": [
    "If you were asked to do market research, what would you do first?"
   ]
+ },
+ "OpenAI": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Design an asynchronous text-to-video generation service.|Machine learning engineers",
+   "Vectorize one-nearest-neighbor and write it as a neural network forward pass.|Machine learning engineers",
+   "Build a simple key-value store with insert, select and delete, structured like an LSM tree with a memtable and tombstones.|Software engineers",
+   "How does liquid cooling affect AI racks, and how does power flow from the utility to the rack?|Data center roles"
+  ]
+ },
+ "Scale AI": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "A LeetCode medium in 30 minutes, solved three different ways.|Software engineers",
+   "Design a distributed task queue for millions of data labeling jobs.|Software engineers",
+   "Find the top k most frequent items in a stream of events.|Software engineers",
+   "Tell me about a time you used data to make a decision.|Program managers"
+  ]
+ },
+ "Figma": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "LeetCode-medium style problems on graphs, trees and hash maps, often with a Figma twist and tricky follow-ups.|Software interns",
+   "Implement functions inside a class structure they give you.|Software interns",
+   "Design a solution to a made-up product scenario, then build part of it.|Software interns",
+   "Tell us about the project that best shows your programming: goal, your role and the key technology.|Software interns",
+   "Why Figma, and which team do you see yourself on?|Software interns"
+  ]
+ },
+ "SK hynix": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Which courses did you take, and have you taken a verification course?|Verification interns"
+  ]
+ },
+ "Western Digital": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about yourself, your experience and your projects.",
+   "How does a hard drive work, and how does a PVD system work?|Engineers"
+  ]
+ },
+ "Cerebras": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you worked as part of a team and what your part was.|Hardware interns",
+   "What problem did your project solve, and why did it matter to users?|Software engineers",
+   "Multithreading questions.|Kernel engineers"
+  ]
+ },
+ "Bell Textron": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why Bell, and why do you want to join us?",
+   "Tell me about your last internship and the projects you worked on.",
+   "Across your aerospace experiences, what problem kept coming up and how would you improve it?|Aerospace engineering interns",
+   "What leadership roles have you held, and what did you own in them?|Mechanical engineering interns",
+   "How would you analyze a composite structure?|Structural engineers"
+  ]
+ },
+ "Shield AI": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is a deadlock, what commonly causes it, and how do you fix it?|Software interns",
+   "Why do you want to intern at Shield AI?|Software interns"
+  ]
+ },
+ "Saronic": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk through your resume, then build a distributed key-value store or a battleship simulator in Rust.|Software engineers",
+   "What are the key parts of an autonomous system?|Mission operations engineers",
+   "Design a system to clear mines from a waterway and weigh the options.|Forward deployed engineers"
+  ]
+ },
+ "Firefly Aerospace": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is choked flow?",
+   "Give a mechanical analogy for how an accelerometer works.",
+   "How did you make the parts in your portfolio? Do you have GD&T experience?",
+   "Why Firefly Aerospace?",
+   "In-depth questions on your past experience.|Propulsion interns"
+  ]
+ },
+ "Sierra Space": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you had to change strategy or push back on stakeholders.|Software engineers",
+   "Briefly introduce yourself.|Test engineers"
+  ]
+ },
+ "Axiom Space": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a project on your resume.",
+   "What do you know about Axiom, and what interests you about it?",
+   "Tell me about a time things didn't go to plan and you had to adapt.|Systems engineers"
+  ]
+ },
+ "Varda Space": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How do you implement a stack and a queue? Thread vs process.|Flight software interns",
+   "Why did you choose Varda?|Software engineers"
+  ]
+ },
+ "Astranis": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you lower the natural frequency of a cantilevered bracket, or raise a beam's second moment of inertia?|Mechanical engineering interns",
+   "Design a mount for an antenna on a satellite, sketch it and defend your choices.|Mechanical engineering interns",
+   "At what natural frequency could a bar mounted on a satellite fail?|Mechanical engineering interns",
+   "Draw the shear and moment diagram for a supported beam with a load.|Mechanical engineering interns",
+   "Find the moments and stresses in a wrench under an applied torque.|Mechanical engineering interns",
+   "What happens if you sample a 100 kHz square wave at 5 MHz?|Electrical engineering interns",
+   "What is the standard impedance used in RF?|RF interns"
+  ]
+ },
+ "Archer Aviation": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What power electronics work did you do at your last company?",
+   "Describe an electrochemical-thermal battery life model from its governing equations.|Battery engineers"
+  ]
+ },
+ "Boom Supersonic": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a stress-strain curve."
+  ]
+ },
+ "Airbus": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What materials make up a plane?",
+   "Write a factorial program in Python.",
+   "Which of our values fits you best, and describe a project you are proud of.",
+   "What processes are applied to the metal in an airliner's landing gear?|Graduate engineers",
+   "How did you think you did in the group exercise? What are your strengths and weaknesses?|Graduate engineers"
+  ]
+ },
+ "BMW": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you bring circular economy ideas into future vehicle design?",
+   "Explain your project experience and the algorithms you used.",
+   "Why BMW?",
+   "If you joined the team, what AI feature would you add to the car?|Data science interns"
+  ]
+ },
+ "Mercedes-Benz": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Operating system questions: caches and algorithms.",
+   "Tell me about a conflict with a coworker or teammate.",
+   "How would you handle a coworker who disagrees with you?",
+   "Why Mercedes-Benz, and why did you choose your major?",
+   "A graph search on template code, like counting islands.|Software engineers"
+  ]
+ },
+ "BorgWarner": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk through a project you have worked on.",
+   "What inspired you to go into engineering?",
+   "Your experience and coursework for the role.|Electrical engineering interns",
+   "Core embedded questions and writing C code.|Embedded engineers"
+  ]
+ },
+ "Harley-Davidson": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk us through your resume.",
+   "Why do you want this internship with Harley-Davidson?",
+   "What ideas do you have for a project the team is working on?"
+  ]
+ },
+ "Siemens Energy": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why Siemens Energy, and how do you like to work?",
+   "What are the biggest challenges and benefits in building out clean energy?"
+  ]
+ },
+ "NextEra Energy": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a project you completed and its results.",
+   "What is the difference between AC and DC, and how do voltage, current and resistance relate?",
+   "Tell us about a time you were challenged on a team.",
+   "What makes you different from other applicants?",
+   "What got you interested in renewable energy?"
+  ]
+ },
+ "Duke Energy": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell us about an issue in the energy industry.",
+   "Describe a time you led a team.",
+   "How do you handle team conflicts?",
+   "Tell me about a time you went against what a colleague wanted. Was it the right call?",
+   "Which class do you enjoy most, and why?"
+  ]
+ },
+ "Southern Company": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a mistake you made and how you handled it.",
+   "Why Southern Company?",
+   "Tell me about a conflict and how you handled it.",
+   "How do you take input from people with different backgrounds?",
+   "Why did you choose your field, such as nuclear engineering?",
+   "What technical skills will help you in this role?|Technology interns"
+  ]
+ },
+ "ConocoPhillips": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about explaining a technical issue to your team.",
+   "Tell me about a time you had to learn a new skill.",
+   "Why oil and gas, and what are your career interests?|Engineering interns",
+   "What project did you complete on your own?|Engineering interns",
+   "Describe a time you went above and beyond.|IT interns"
+  ]
+ },
+ "SLB": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "A low-level system design question.",
+   "Find a cycle in a linked list.|Software engineering interns",
+   "Tell me about a conflict in your team on a project.|Software engineering interns",
+   "What do you know about SLB?|Software engineering interns",
+   "Introduce yourself, then a group discussion with other candidates.|Software engineering interns"
+  ]
+ },
+ "Westinghouse": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why are you interested in working in nuclear energy?",
+   "Which tools have you used, such as SolidWorks or MATLAB?",
+   "Tell me about a disagreement with a teammate and how you resolved it.|Mechanical engineering interns",
+   "Describe a challenge you ran into and how you got past it.|Electrical engineering interns",
+   "What were your favorite classes in school?|Mechanical engineering interns"
+  ]
+ },
+ "TerraPower": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why do you want to work at TerraPower?",
+   "Tell me about managing a complex, cross-functional program under tight constraints.|Project managers"
+  ]
+ },
+ "Commonwealth Fusion Systems": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk through your design process on a past project.",
+   "How would you approach a computational physics problem, and what software would you use for electromagnetics?|Electrical engineers"
+  ]
+ },
+ "Helion": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a time you acted as a leader.",
+   "Thermal intuition: what happens when hot coffee meets cold milk?|Mechanical engineers",
+   "How does a spring's constant change with its length?|Mechanical engineers",
+   "Where is the maximum stress and moment in a cantilever beam?|Mechanical engineers",
+   "Expect heavy focus on mechanical fundamentals and how you approach projects.|Entry-level mechanical engineers"
+  ]
+ },
+ "Fervo Energy": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What are your strengths and weaknesses?",
+   "How would you perform the role you applied for?"
+  ]
+ },
+ "First Solar": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why First Solar?",
+   "Describe a hard decision where you had to weigh a tradeoff.",
+   "How did you take on a challenging task and get it done?",
+   "Why did you apply for the R&D development engineer role?|Process development engineers"
+  ]
+ },
+ "Enphase": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a conflict you faced in your current role.|Thermal engineers"
+  ]
+ },
+ "Form Energy": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk through your previous work and the projects you worked on.|Equipment engineers"
+  ]
+ },
+ "QuantumScape": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Have you used data to improve yield and throughput? What data, and how?|Manufacturing engineers",
+   "Tell me about a conflict with a coworker.|Metrology engineers",
+   "How do you explain a technical idea to a non-technical audience?|Data engineers"
+  ]
+ },
+ "Redwood Materials": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What interests you about Redwood?",
+   "Talk me through your best project.|Mechanical engineering interns",
+   "Why did you choose mechanical engineering?|Mechanical engineering interns"
+  ]
+ },
+ "Boston Dynamics": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How do you handle a stakeholder who disagrees with the project's direction?|Project managers"
+  ]
+ },
+ "Aurora": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "LeetCode medium problems on stacks, DFS and BFS.|Software engineers",
+   "Design a music streaming service like Spotify, then a couple of LeetCode mediums.|Software engineers",
+   "Easy to medium coding questions in the first round; later rounds are technical and math-heavy.|Software engineering interns"
+  ]
+ },
+ "Nuro": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Design questions tied to what the team builds, plus C++ questions.|Software engineers"
+  ]
+ },
+ "Figure": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you design a bracket or mount for a camera? (open-ended)|Mechanical engineers",
+   "Share a time you showed technical depth to your team.|Deployment engineers",
+   "Questions about humanoid robots.|Software engineers"
+  ]
+ },
+ "Agility Robotics": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you increase a beam's area moment of inertia?",
+   "Explain whole-body control for humanoid robots.|Software engineers"
+  ]
+ },
+ "Apptronik": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "LeetCode and system design questions.|Software engineers",
+   "Walk through past projects, teamwork and the challenges involved.|Full-time roles"
+  ]
+ },
+ "1X": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you troubleshoot hardware in these hypothetical scenarios?|Technicians",
+   "Tell me about a quality issue you ran into and how you handled it.|Technicians"
+  ]
+ },
+ "Amazon Robotics": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Behavioral questions built around Amazon's Leadership Principles.",
+   "Have you improved a product by changing the original design to raise its quality?",
+   "A LeetCode-style problem about fitting packages into spaces.|Software engineering interns",
+   "Describe a time you disagreed with a teammate and how you resolved it.|Robotics engineers",
+   "How would you apply your research on multi-robot coordination here?|Applied scientist interns",
+   "Explain GPT vs BERT style models and why sinusoidal positional encodings are used.|Applied scientist interns"
+  ]
+ },
+ "Symbotic": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Write a program for an elevator and explain how you would test it.|Software engineering interns",
+   "How would you optimize a game-state checker for a snake game?|Software engineering interns",
+   "How would you improve the design of one of your previous projects?|Software engineering interns",
+   "Why Symbotic?|New grad engineers"
+  ]
+ },
+ "Skydio": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Where would you mount a camera on a drone, and what would concern you?|Engineers"
+  ]
+ },
+ "Zipline": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why Zipline and this specific role?",
+   "Does a rope's natural frequency go up or down as you make it longer?|Controls engineering interns",
+   "How would this circuit work, what could go wrong, and how would you debug it?|Electrical engineering interns",
+   "Which resistor parameters do you need to know?|Electrical engineering interns"
+  ]
+ },
+ "iRobot": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "You're in a canoe in a pool holding a bowling ball. Drop it in the water: what happens to the pool's level?",
+   "Describe one project from start to finish and the problems you hit.",
+   "Why iRobot? Describe a time you dealt with critical feedback.",
+   "A live programming question, not very hard.",
+   "Walk through the steps you follow to test a new product.|Test engineers"
+  ]
+ },
+ "Path Robotics": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Present projects from your CV, with in-depth questions on related ML concepts.",
+   "What about Path Robotics interests you?"
+  ]
+ },
+ "Gecko Robotics": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Which point on a cantilevered beam sees the most stress?|Mechanical engineering interns",
+   "What project got you excited and kept you passionate?|Mechanical engineering interns",
+   "A probability question about picking the matching sock from a group.|Software engineers",
+   "Describe a project you worked on with a tight deadline.|New grad engineers"
+  ]
+ },
+ "Honeywell": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What do you need to consider when designing a system that runs at cryogenic temperatures?",
+   "Describe the McCabe-Thiele method.",
+   "Explain a project you worked on, your role and the tools you used.",
+   "Why do you want to intern at Honeywell?",
+   "Basics of C and embedded systems.",
+   "OOP and C++ along with data structures and algorithms.|Software engineering interns",
+   "Tell me about a time you went above and beyond.|Software engineering interns"
+  ]
+ },
+ "ABB": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Given a situation and some data, find industrial engineering numbers such as the bottleneck and defect rate (ppm).",
+   "How would you present a topic to users who know nothing about it versus users who already do?",
+   "What would you do if you got into a conflict? Tell me about working under pressure.",
+   "Algorithms and computation time, and terms like overfitting.",
+   "What do you know about ABB?|R&D interns"
+  ]
+ },
+ "Schneider Electric": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How is the shift to renewables affecting the grid?",
+   "What is the difference between analog and digital?",
+   "Why do you want to work at Schneider Electric?",
+   "Explain your past internship experience.|Electronics engineering interns"
+  ]
+ },
+ "Illinois Tool Works": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you showed leadership.",
+   "Tell me about working with others and what you learned.",
+   "How do you organize your time?",
+   "How do you make a big decision?|Manufacturing engineers"
+  ]
+ },
+ "Procter & Gamble": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Expect about seven behavioral \"tell me about a time\" questions per interview.",
+   "Tell me about a time you were open to feedback.",
+   "Tell me about a project you led and are proud of, and a time something went wrong.",
+   "A manufacturing delay hits, but a big retail customer expects the order on time. How do you handle it?|Sales interns",
+   "Questions built on P&G's success factors, plus situational questions.|R&D interns"
+  ]
+ },
+ "DuPont": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What's an engineering problem you overcame, and how?",
+   "Tell me about a challenge on a project. Answer in the STAR format.",
+   "How do you work under pressure?"
+  ]
+ },
+ "Burns & McDonnell": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about the most challenging engineering project you've worked on.|Engineering interns",
+   "Why Burns & McDonnell, and what makes you better than other candidates?|Engineering interns",
+   "Why are you interested in this group, such as the Federal group?|Electrical engineering interns",
+   "How can you contribute to the team?|Engineering interns"
+  ]
+ },
+ "Black & Veatch": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a time two projects were due around the same time and how you managed them.",
+   "Describe a time you had conflicting ideas with someone and how you resolved it.",
+   "Tell me about a time you procrastinated and how it turned out.",
+   "Describe responding quickly to a client request while working with other disciplines.|Full-time roles"
+  ]
+ },
+ "HDR": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would your experience on an FSAE car carry over to a building's electrical wiring?",
+   "What steps do you take to solve a problem?",
+   "Which classes have you taken that relate to your field?",
+   "What experience do you have with data centers?|Mechanical engineers"
+  ]
+ },
+ "WSP": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about projects you've worked on and your role. Why WSP?",
+   "Tell us about your leadership experience and a difficult situation you handled.",
+   "Describe a time you handled conflict in a team.",
+   "What structural engineering classes have you taken so far?|Structural engineering interns"
+  ]
+ },
+ "Stantec": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you route power?",
+   "Tell me about a time you faced ambiguity on a project.",
+   "How would you prioritize different tasks?",
+   "Why Stantec, and why this role?"
+  ]
+ },
+ "Kimley-Horn": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What technical skills do you bring from previous experience?|Civil engineering interns",
+   "What software are you familiar with?|Engineering interns",
+   "Tell me about a project and how you worked with teammates.|Civil engineering interns",
+   "How would you balance school and work?|Civil engineering interns",
+   "Why Kimley-Horn?|Engineering interns"
+  ]
+ },
+ "Turner Construction": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a mistake and what you learned from it.",
+   "What kind of people do you find hardest to work with, and why?",
+   "Why Turner, and why the construction industry?|Engineering interns",
+   "Do you prefer working on your own or on a team, and why?|Engineering interns"
+  ]
+ },
+ "Skanska USA": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What do you want to get out of an internship with Skanska?",
+   "Do you want to be a field engineer or a project engineer?",
+   "Why did you choose civil engineering, and what was your favorite course?",
+   "Tell me about a conflict on a team project and how you handled it."
+  ]
+ },
+ "Clark Construction": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a time you took a leadership role in a group project.",
+   "Tell me about a time you worked on a team and got past the problems you hit.",
+   "Why construction, and why Clark?",
+   "Tell us about a time you failed."
+  ]
+ },
+ "Mortenson": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a problem you hit on a technical project and how you solved it.|Electrical engineering interns",
+   "Tell me about working on a team: your role and the outcome.|Electrical engineering interns",
+   "Why Mortenson? Describe a time you had conflicting due dates.|Field engineering interns",
+   "What's one mistake you made and how did you learn from it?|Engineering interns"
+  ]
+ },
+ "Whiting-Turner": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why are you interested in project management?|Engineering interns",
+   "Tell me about a conflict with someone and how you resolved it.|Field engineering interns",
+   "What did you learn from your construction background?|Engineering interns",
+   "What interests you about working in construction?|Project engineers"
+  ]
+ },
+ "Gilbane": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What was a problem you faced on a project, and how did you solve it?",
+   "Do you follow the rules or are you willing to take risks?",
+   "How do you see project management in your future?",
+   "Give an example of how you have led in the past."
+  ]
+ },
+ "Thornton Tomasetti": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Explain the structural layout of a building.|Engineering interns",
+   "What do you know about forensic engineering? How do you feel about site visits?|Engineering interns",
+   "Which engineering design classes have you taken, and which do you plan to take?|Structural engineering interns",
+   "Tell us about a serious struggle and how you got through it.|Engineering interns"
+  ]
+ },
+ "Walter P Moore": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Draw shear force and bending moment diagrams, with design code and load questions.",
+   "How do structural members behave under different loading conditions?",
+   "Which seismic design categories have you worked in?|Structural engineers",
+   "How have you handled a difficult situation under pressure?|Design engineers"
+  ]
+ },
+ "Siemens Healthineers": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What were the biggest challenges in your previous jobs?",
+   "Tell me about times you worked in a team.",
+   "How would you handle stressful situations?",
+   "Find the largest connected run of 1s in a 2D binary matrix.|Graduate apprentices"
+  ]
+ },
+ "Philips": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe a time your plan suddenly changed. What did you do and learn?",
+   "A leadership question with one minute to prepare and two minutes to answer.",
+   "What was your biggest achievement?",
+   "What is the difference between a struct in C and in C++? Write a C++ class using OOP ideas.|Software engineering interns",
+   "What is tunneling in networking?|Software engineering interns"
+  ]
+ },
+ "BD": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you finish a project under pressure?",
+   "What's your favorite project you've worked on?",
+   "Tell me about yourself and why you want to work at BD."
+  ]
+ },
+ "Zimmer Biomet": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Describe how your past experience fits this job.",
+   "What are you hoping to learn from this internship?",
+   "How much do you know about risk assessment?",
+   "What makes you interested in this industry?"
+  ]
+ },
+ "Baxter": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you troubleshoot a machine that stopped working?",
+   "Describe an experience that shows your analysis skills.",
+   "Questions on time management and problem solving.",
+   "Why did you want to work at Baxter?"
+  ]
+ },
+ "Dexcom": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why Dexcom?",
+   "What are your strengths and weaknesses, and how do you handle tough situations?",
+   "Tell me about a conflict with a teammate on one of your projects.|Process engineering interns"
+  ]
+ },
+ "Insulet": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you had to manage multiple tasks.|Engineering co-ops",
+   "How do you manage different priorities, and why Insulet?|Full-time roles"
+  ]
+ },
+ "Danaher": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you had to change course.",
+   "Have you ever not been the leader in a project group?",
+   "Tell us about working with a team on something.",
+   "How do you manage multiple priorities?|Scientists"
+  ]
+ },
+ "Accenture": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Walk through the projects on your resume.",
+   "What would you like to work on during the internship?",
+   "Why Accenture, what keeps you motivated, and what are you passionate about?|Consulting roles",
+   "A coding question on Java streams.|Software engineers"
+  ]
+ },
+ "Kearney": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Why Kearney, and why consulting?",
+   "Tell me about a big challenge, and a failure you faced.",
+   "A case interview, often market sizing in the first round.|Business analyst interns",
+   "How did you deal with a team member who wouldn't do the work?|Business analyst interns"
+  ]
+ },
+ "EY-Parthenon": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Market sizing, such as cosmetics in a given country.",
+   "Describe a time you faced conflict.",
+   "Why do you want to work in consulting?",
+   "Give an overview of the Medicare industry.|Strategy consulting interns"
+  ]
+ },
+ "PwC Strategy&": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about a time you handled conflict.",
+   "How do you keep up with the news?",
+   "Describe a time you showed you could adapt.|Full-time roles"
+  ]
+ },
+ "L.E.K. Consulting": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Market sizing: how many drinking glasses are bought in the UK each year?",
+   "Estimate the market for alcoholic drinks served on airplanes.",
+   "A case study on baby sleeping bags, plus market sizing.",
+   "Your background: why L.E.K. and why consulting?"
+  ]
+ },
+ "ZS Associates": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Solve a business case using a slide deck they prepared.|Consulting interns",
+   "A typical case interview plus behavioral questions.|Consulting interns"
+  ]
+ },
+ "Alvarez & Marsal": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Valuation methods, and how to value a business's potential and actual losses.",
+   "A basic case study on financials.",
+   "What is the difference between Chapter 11 and Chapter 7 bankruptcy?|Restructuring interns",
+   "How does depreciation affect the three financial statements?|Restructuring interns",
+   "What is your interest in restructuring?|Restructuring interns"
+  ]
+ },
+ "Roland Berger": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Estimate the number of hobby planes in the US.",
+   "How would you measure the height of a TV tower without a ruler?|Consulting co-ops",
+   "Tell me about a time your team went through a crisis.|Consulting interns",
+   "Why consulting, and why Roland Berger?|Consulting interns"
+  ]
+ },
+ "Guidehouse": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What does consulting mean to you?",
+   "Why this role, and why Guidehouse?",
+   "A case about a transportation system.|Consulting interns",
+   "How would you structure a solution for a company launching, and what regulatory issues would you consider?|Associate consultants"
+  ]
+ },
+ "Simon-Kucher": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Mostly pricing and profitability cases, with some quick math.",
+   "What pricing strategies do you know? What feedback did you get in past internships?",
+   "Why Simon-Kucher, and why consulting?",
+   "A 30-minute case on credit card pricing.|Consulting interns"
+  ]
+ },
+ "Slalom": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How do vector embeddings get generated and used?|AI/ML roles",
+   "Tell me about competing priorities. What are your views on AI?|Consultants"
+  ]
+ },
+ "Bank of America": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Tell me about something in geopolitics and how it affects markets.",
+   "Lots of mental math questions.",
+   "Tell me about a time you solved a problem before you were asked.",
+   "Name a current event that would affect you as an analyst at BofA.|Analyst interns",
+   "Valuation basics such as multiples and DCF, plus a brain teaser.|Analyst interns"
+  ]
+ },
+ "Citi": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Breadth-first and depth-first traversal of a binary tree.",
+   "Motivation questions plus questions on different types of derivatives.",
+   "Explain ACID, and why isolation matters for concurrent financial transactions.|Software engineers",
+   "Why Citi, and why investment banking?|Investment banking interns"
+  ]
+ },
+ "Wells Fargo": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How are the three financial statements linked?",
+   "What is a municipal bond?",
+   "Tell me about a time you had to work with limited information.",
+   "A sliding window coding problem at LeetCode medium level.|Engineers",
+   "What is CI/CD and how have you used it? Describe a full stack app you built.|Software engineering interns"
+  ]
+ },
+ "Barclays": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Explain a resume project in detail: your role, the tools, the challenges and the result.",
+   "Core C and C++ questions with project experience.",
+   "What is your view on a region's macro outlook, such as Japan?",
+   "Why did you pick this framework over another?|Technology interns"
+  ]
+ },
+ "UBS": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is put-call parity?",
+   "How do low interest rates affect UBS?",
+   "Tell me about a recent development in financial markets, such as a deal UBS led.",
+   "Why UBS, why this role, and tell me about a mistake.",
+   "Pitch a stock as buy, hold or sell.|Global markets interns"
+  ]
+ },
+ "RBC Capital Markets": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Compare an established industrial company with a newer tech company using the ratios given.",
+   "Why RBC Capital Markets and why this business area?",
+   "Tell me about yourself and tie it to the role."
+  ]
+ },
+ "Jefferies": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What do you know about Jefferies and its risk team?",
+   "Tell me about an interesting financial topic and your takeaway.",
+   "What project are you most proud of?",
+   "Teamwork, your biggest challenges and the work setting you prefer."
+  ]
+ },
+ "Evercore": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "A business scenario with follow-up questions on working capital.",
+   "Tell me about three recent M&A deals.",
+   "Why investment banking, and why Evercore?"
+  ]
+ },
+ "Lazard": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What recent deals has Lazard worked on? Give several examples.",
+   "Why do financial and strategic buyers value a company differently? Walk through the LBO process.|M&A interns",
+   "What drives the M&A market outlook for the coming year?|M&A interns",
+   "What do you understand about Lazard's restructuring business?|Spring week",
+   "How would you describe Lazard to someone who knows nothing about investment banking?|Spring week"
+  ]
+ },
+ "Centerview Partners": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What are some ways to value a company?",
+   "Brain teasers and math questions; one report had a full hour of brain teasers.",
+   "What do you think of the efficient market hypothesis?",
+   "Why Centerview, and what sets it apart?"
+  ]
+ },
+ "PJT Partners": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "If a company issues a dividend, what happens to equity value? How do you adjust for investments in associates in the EV bridge?",
+   "How would you value a company like Tesla?",
+   "Walk me through a DCF, with LBO questions using the numbers they give.",
+   "Tell me about a time you faced an ethical dilemma.",
+   "Walk me through how $10 of depreciation flows through the financial statements.|Analysts"
+  ]
+ },
+ "Moelis": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is the difference between enterprise value and equity value?",
+   "Which gives a higher valuation on average, a DCF or an LBO, and why?",
+   "Walk me through a DCF.",
+   "Walk through $10 of depreciation on the three statements.",
+   "Why Moelis, and why investment banking?"
+  ]
+ },
+ "Houlihan Lokey": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is EBITDA, how do you calculate it, and why? How do you account for accrued expenses?",
+   "What would you look at before lending to a company?",
+   "Name five things you'd want to know about a distressed company.",
+   "Give examples of companies with negative betas.",
+   "Why Houlihan Lokey, and why M&A?"
+  ]
+ },
+ "Guggenheim": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How do the financial statements relate to each other?",
+   "Time value of money and a lot of accounting.",
+   "DCF and LBO questions.",
+   "How do you get from EBITDA to unlevered free cash flow?|Analysts"
+  ]
+ },
+ "KKR": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What discount rate would you use for the present value of future cash flows?",
+   "What is the value creation plan for this company?",
+   "Pitch a stock from an industry you are interested in.",
+   "Walk me through how the financial statements connect.",
+   "Several coding questions on stacks, binary trees and dynamic programming.|Software engineering interns"
+  ]
+ },
+ "Apollo": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Two easy to medium coding questions on stacks and arrays, and a LinkedList vs ArrayList comparison.",
+   "Have you taken any courses that link to financial modeling?",
+   "Why does investor relations interest you?"
+  ]
+ },
+ "Carlyle": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "A paper LBO, plus questions on the real estate market.",
+   "Why do you want to work at Carlyle?",
+   "What project are you most proud of?|Engineers"
+  ]
+ },
+ "BlackRock": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "SQL indexes and logistic regression.",
+   "Why BlackRock, and what recent BlackRock news caught your attention?",
+   "Check whether the parentheses in a string are valid.|Software engineering interns",
+   "Count the vowels in a string.|Software engineering interns",
+   "Typical DP, graph or sliding window questions.|Software engineering interns"
+  ]
+ },
+ "Fidelity": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "A Two Sum variation and a simple debugging question.",
+   "How do you run multiple threads in Python?",
+   "Network security questions, such as how TLS works.",
+   "LeetCode medium coding and SQL, plus resume and project questions.",
+   "How did you handle an ambiguous task?"
+  ]
+ },
+ "Vanguard": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is the difference between a stack and a queue?",
+   "What are the three main financial statements?",
+   "What is the Vanguard 500 index fund?",
+   "How do you handle a difficult manager? Why finance?",
+   "Formal, structured STAR-style questions."
+  ]
+ },
+ "Bridgewater": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "If you could save only 1,000 people in a city, how would you choose?",
+   "If you could stop aging, would you?|Investment engineering interns",
+   "If you could press a button to freeze technology where it is today, would you? Why or why not?|Investment associates"
+  ]
+ },
+ "Point72": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How many diapers are sold in the UK each year?",
+   "Pitch a stock you would buy, and be ready for a thorough stock pitch.",
+   "A long/short case study with a peak sales estimate.",
+   "How would you design an algorithm to generate a maze?",
+   "An easy coding question made harder by requiring linear time."
+  ]
+ },
+ "Millennium": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Pitch a stock.|Analysts"
+  ]
+ },
+ "Citadel": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Design a data structure that converts between two currencies given a set of exchange rates.|Software engineering interns",
+   "Design an override system for a trading system. What do you need to consider?|Software engineering interns",
+   "Build a class that finds items with values between a low and a high bound.|Software engineering interns",
+   "What is the overhead of using a map and a string?|Software engineering interns",
+   "System design: a trader downloads a large amount of trading data every day.|Software engineering interns",
+   "Design a thread-safe shared counter that scales under heavy concurrent access.|Software engineers"
+  ]
+ },
+ "Citadel Securities": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Which is more likely: 40 to 60 heads in 100 flips, or 400 to 600 heads in 1,000 flips?|Quant trading interns",
+   "A group market-making game with expected value and different information for each player.|Quant trading interns",
+   "Price an option based on a geometric distribution.|Quant research interns",
+   "What models would you use to fit prices of financial instruments?|Quant research interns",
+   "Why Citadel, and why quant trading?|Quant trading interns"
+  ]
+ },
+ "Two Sigma": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Find the shortest path from (0, 0) to (x, y) in a grid with obstacles.|Software engineering interns",
+   "Implement your own hash map.|Software engineering interns",
+   "LeetCode's Word Search II.|Software engineering interns",
+   "Predict house or rental prices starting from a given dataset.|Quant research interns",
+   "Describe how you resolved a disagreement with your manager.|Software engineering interns"
+  ]
+ },
+ "D. E. Shaw": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "How would you find where two linked lists intersect?|Software engineering interns",
+   "A backtracking problem followed by a dynamic programming one.|Software engineering interns",
+   "Design a system that hands out task IDs, scaling up to a distributed system.|Systems engineering interns",
+   "What is the total weight of all mammals on Earth?|Generalist interns",
+   "How would you spend $100,000? Or invest $10,000 in a past project and say how you'd measure the return.|Generalist interns"
+  ]
+ },
+ "Hudson River Trading": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Implement a pool allocator in C++.|Software engineering interns",
+   "Depth-first search of an n-ary tree.|Algo developer interns",
+   "Statistics questions, then code up a simulation.|Algo developer interns",
+   "Build a game like Dots and Boxes.|Software engineering interns",
+   "Abstract system design: given an API, how would you implement the system behind it?|Software engineering interns"
+  ]
+ },
+ "Jump Trading": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Merge two time series given as lists of tuples into one.|Software engineering interns",
+   "Expected value of the maximum of n dice rolls.|Quant research interns",
+   "Expected time for a random walk on a circle to visit every point.|Quant research interns",
+   "Implement a decorator in Python.|Software engineering interns",
+   "Does swapping the loop order over a 2D array change performance?|Software engineering interns"
+  ]
+ },
+ "IMC Trading": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "True or false: binary search on a linked list runs in O(log n).|Software engineering interns",
+   "Finish a half-completed class in an OOP exercise.|Software engineering interns",
+   "Dice and expected-value problems, including the best strategy in a turn-based game.|Quant trading interns",
+   "Game theory questions about equilibria.|Quant trading interns",
+   "Why IMC, and why quant?|Quant trading interns"
+  ]
+ },
+ "DRW": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "What is the PDF of the normal distribution?",
+   "How is a vector implemented in C++? What is an iterator?|Software engineering interns",
+   "How does a separate-chaining hash map handle collisions?|Software engineering interns",
+   "A market-making game on a country's population.|Quant trading interns",
+   "Expected value questions using confidence intervals and the variance formula.|Quant trading interns"
+  ]
+ },
+ "Akuna Capital": {
+  "src": "Questions below come from candidate reports on Glassdoor (read Dec 2026). Few reports describe the interview format, so the length and style are estimated from similar companies.",
+  "q": [
+   "Sum the numbers from 1 to 100 that contain no 7 or 8.",
+   "Write a class with methods that handles streaming trades.",
+   "How does Python do garbage collection? What is the difference between is and ==?|Software engineering interns",
+   "What are Python decorators?|Software engineering interns",
+   "Merge three sorted lists into one sorted list.|Software engineering interns",
+   "Make a market on the weather in Chicago.|Quant traders"
+  ]
  }
 };
