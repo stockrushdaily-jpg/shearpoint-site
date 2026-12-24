@@ -30,7 +30,7 @@ window.SP_PROFILES = {
     "d": 30,
     "t": "Fluids and propellant flow|Thermodynamics|Deep dive on one project",
     "n": "No behavioral warm up. Start straight into a deep dive on one project the candidate picks, then fluids and thermodynamics questions such as flow between tanks at different pressures or how a fluid behaves when it is heated in a line. Push on first principles.",
-    "src": "Only a few candidate reports (6 on Glassdoor) for propulsion interns. They describe two 30 minute technical interviews with propulsion engineers: a project deep dive, then fluids and thermodynamics questions, with no behavioral questions."
+    "src": "A small number of candidate reports on Glassdoor for propulsion interns. They describe two 30 minute technical interviews with propulsion engineers: a project deep dive, then fluids and thermodynamics questions, with no behavioral questions."
    }
   }
  },
@@ -99,7 +99,7 @@ window.SP_PROFILES = {
     "p": true,
     "t": "Background and experience|Teamwork and leadership|Light questions on past code",
     "n": "A relaxed hour with two interviewers who take turns, one often the manager. Ask mostly about background, school projects and teamwork. Keep technical depth light, only follow ups on code they wrote.",
-    "src": "Only a few candidate reports (14 on Glassdoor) for software interns. They describe one behavioral interview of about an hour, often with the manager, about background and experience, and not very technical."
+    "src": "A small number of candidate reports on Glassdoor for software interns. They describe one behavioral interview of about an hour, often with the manager, about background and experience, and not very technical."
    },
    "aero": {
     "label": "Systems engineering interns",
@@ -108,7 +108,7 @@ window.SP_PROFILES = {
     "p": true,
     "t": "STAR behavioral|Situational questions|Past work experience",
     "n": "A 30 minute panel with two or three engineers. Use STAR behavioral and situational questions about past work, teamwork and handling ambiguity. Let the candidate ask about daily work at the end.",
-    "src": "Only a few candidate reports (14 on Glassdoor) for systems engineering interns. They describe a virtual panel of two or three engineers asking mainly behavioral and situational questions in STAR format."
+    "src": "A small number of candidate reports on Glassdoor for systems engineering interns. They describe a virtual panel of two or three engineers asking mainly behavioral and situational questions in STAR format."
    }
   }
  },
@@ -135,7 +135,7 @@ window.SP_PROFILES = {
     "d": 30,
     "t": "STAR behavioral|Teamwork stories|Why Boeing",
     "n": "Behavioral, often after a short campus screen. Use simple STAR questions about teamwork, challenges and why Boeing. At most one light technical question on their field.",
-    "src": "Candidate reports (35 on Glassdoor) for engineering interns describe campus screens and behavioral interviews with managers, mostly STAR questions and rarely technical."
+    "src": "Candidate reports on Glassdoor for engineering interns describe campus screens and behavioral interviews with managers, mostly STAR questions and rarely technical."
    },
    "software": {
     "label": "Software engineering interns",
@@ -143,7 +143,7 @@ window.SP_PROFILES = {
     "d": 20,
     "t": "Why computer science|Most technical project|Leadership and group work",
     "n": "A short behavioral screen. Ask why computer science, the most technically difficult project they did and how they worked in a group. No coding.",
-    "src": "Only a few candidate reports (9 on Glassdoor) for software interns. They describe a short phone or campus interview with STAR questions about projects, leadership and group work, and no technical questions."
+    "src": "A small number of candidate reports on Glassdoor for software interns. They describe a short phone or campus interview with STAR questions about projects, leadership and group work, and no technical questions."
    }
   }
  },
@@ -188,7 +188,7 @@ window.SP_PROFILES = {
     "d": 30,
     "t": "Signals and filters|Resume deep dive|Circuit questions",
     "n": "Grill the resume first, then technical questions such as what a filter does to a step input. Several short 30 minute calls with the manager and team members.",
-    "src": "Only a few candidate reports (3 on Glassdoor) for hardware interns. They describe several 30 minute calls with the manager and team: resume deep dive, then technical questions like signals and filters."
+    "src": "A small number of candidate reports on Glassdoor for hardware interns. They describe several 30 minute calls with the manager and team: resume deep dive, then technical questions like signals and filters."
    },
    "mech": {
     "label": "Mechanical engineering interns",
@@ -196,7 +196,7 @@ window.SP_PROFILES = {
     "d": 30,
     "t": "Mechanical design questions|Past experience|Technical questions from several engineers",
     "n": "Technical, in short 30 minute talks with several engineers. Ask about previous experience, then mechanical design questions. It is fine to say you don't know, then reason it out.",
-    "src": "Only a few candidate reports (5 on Glassdoor) for mechanical interns. They describe rounds of six people at 30 minutes each, mostly technical questions about design and past experience."
+    "src": "A small number of candidate reports on Glassdoor for mechanical interns. They describe rounds of six people at 30 minutes each, mostly technical questions about design and past experience."
    },
    "software": {
     "label": "Software engineering interns",
@@ -204,7 +204,7 @@ window.SP_PROFILES = {
     "d": 45,
     "t": "Medium coding problems|Resume and projects|System design or debugging",
     "n": "Varies by team. Ask about resume projects in detail, then a medium coding problem written for the interview. For some teams add a debugging or system design question.",
-    "src": "Candidate reports (19 on Glassdoor) for software interns describe non standard interviews by team: two rounds of medium coding problems, deep resume talks, and sometimes system design or debugging."
+    "src": "Candidate reports on Glassdoor for software interns describe non standard interviews by team: two rounds of medium coding problems, deep resume talks, and sometimes system design or debugging."
    }
   }
  },
@@ -254,7 +254,7 @@ window.SP_PROFILES = {
     "d": 45,
     "t": "Statics, stress and strain|Beams and degrees of freedom|Open ended design problem",
     "n": "Open with why Tesla, then go fully technical. Ask about degrees of freedom, stress and strain, and a cantilever beam. Add one open ended design question with no single answer and push on first principles thinking.",
-    "src": "Candidate reports (29 on Glassdoor) for mechanical interns describe two rigorous technical rounds on engineering fundamentals like stress, strain and beams, plus an open ended problem that tests first principles thinking."
+    "src": "Candidate reports on Glassdoor for mechanical interns describe two rigorous technical rounds on engineering fundamentals like stress, strain and beams, plus an open ended problem that tests first principles thinking."
    },
    "software": {
     "label": "Software engineering interns",
@@ -262,7 +262,7 @@ window.SP_PROFILES = {
     "d": 60,
     "t": "Resume deep dive|Coding|Computer science theory",
     "n": "Start with a resume deep dive, then a coding problem, then theory questions about the languages and systems the candidate used. Keep behavioral questions short.",
-    "src": "Only a few candidate reports (12 on Glassdoor) for software interns. They describe a recruiter screen, a hiring manager call, then technical rounds with a resume deep dive, coding and theory questions."
+    "src": "A small number of candidate reports on Glassdoor for software interns. They describe a recruiter screen, a hiring manager call, then technical rounds with a resume deep dive, coding and theory questions."
    }
   }
  },
@@ -290,7 +290,7 @@ window.SP_PROFILES = {
     "d": 45,
     "t": "Digital design basics|Setup and hold timing|Resume projects",
     "n": "Technical. Ask about resume projects, then digital design basics like adders, flip flops, setup and hold time and a small logic design problem. Interviewers are often the future mentor and manager.",
-    "src": "Only a few candidate reports (6 on Glassdoor) for hardware interns. They describe an online test and interviews with the mentor and manager on digital design fundamentals and resume projects."
+    "src": "A small number of candidate reports on Glassdoor for hardware interns. They describe an online test and interviews with the mentor and manager on digital design fundamentals and resume projects."
    },
    "software": {
     "label": "Software interns",
@@ -298,7 +298,7 @@ window.SP_PROFILES = {
     "d": 45,
     "t": "Operating systems and memory|Caches and latency|One coding problem",
     "n": "Spend about half the time on operating system concepts like page tables, memory, caches and the kernel, then one coding problem. Expect questions beyond class material.",
-    "src": "Candidate reports (23 on Glassdoor) for software interns describe several technical interviews, often half operating systems questions on memory, caches and kernels and half a coding problem."
+    "src": "Candidate reports on Glassdoor for software interns describe several technical interviews, often half operating systems questions on memory, caches and kernels and half a coding problem."
    },
    "data": {
     "label": "Deep learning interns",
@@ -306,7 +306,7 @@ window.SP_PROFILES = {
     "d": 45,
     "t": "Deep dive on an ML project|How the model works|Short Python coding",
     "n": "Deep dive on one machine learning project: how the model works, why each choice, how training was tuned. Then a short practical Python coding task.",
-    "src": "Only a few candidate reports (5 on Glassdoor) for deep learning interns. They describe a resume and project deep dive on how models work, plus short Python coding."
+    "src": "A small number of candidate reports on Glassdoor for deep learning interns. They describe a resume and project deep dive on how models work, plus short Python coding."
    }
   }
  },
